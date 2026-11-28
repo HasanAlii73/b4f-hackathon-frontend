@@ -8,6 +8,7 @@ TODO: project description, to be set once the idea is chosen.
 - [React](https://react.dev/) 19
 - [TypeScript](https://www.typescriptlang.org/) 6
 - [Tailwind CSS](https://tailwindcss.com/) 4 (via `@tailwindcss/vite`)
+- [React Router](https://reactrouter.com/) 7
 - [Cairo](https://fontsource.org/fonts/cairo) font (`@fontsource-variable/cairo`)
 - ESLint and Prettier
 
@@ -36,6 +37,15 @@ npm run dev
 | `npm run lint`    | Run ESLint.                           |
 | `npm run format`  | Format the codebase with Prettier.    |
 | `npm run preview` | Preview the production build locally. |
+
+## Routes
+
+| Path              | Page                                  |
+| ----------------- | ------------------------------------- |
+| `/login`          | Login                                 |
+| `/register`       | Register                              |
+| `/`               | Dashboard                             |
+| `/dev/components` | Component showcase (development only) |
 
 ## Folder structure
 

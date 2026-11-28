@@ -8,9 +8,10 @@
   --color-surface: #004742;
   --color-surface-dark: #002c2a;
   --color-foreground: #eceef2;
-  --color-muted: #a8b6ba;
+  --color-muted: #b8c5c9;
   --color-border: #60a88f;
   --color-border-muted: #468f73;
+  --color-danger: #ffa198;
 
   --font-sans: 'Cairo Variable', 'Cairo', system-ui, sans-serif;
 }
