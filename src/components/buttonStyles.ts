@@ -11,7 +11,8 @@ const baseClasses = [
 
 const variantClasses: Record<ButtonVariant, string> = {
   primary: 'bg-primary text-primary-foreground not-disabled:hover:bg-primary/85',
-  secondary: 'bg-secondary text-foreground border border-border-muted not-disabled:hover:bg-surface-dark',
+  secondary:
+    'bg-secondary text-foreground border border-border-muted not-disabled:hover:bg-surface-dark',
   ghost: 'bg-transparent text-foreground not-disabled:hover:bg-surface',
 }
 

@@ -1,6 +1,8 @@
 import { createBrowserRouter } from 'react-router'
 import { AuthLayout } from '@/layouts/AuthLayout'
 import { AppLayout } from '@/layouts/AppLayout'
+import { GuestRoute } from '@/features/auth/GuestRoute'
+import { ProtectedRoute } from '@/features/auth/ProtectedRoute'
 import { LoginPage } from '@/features/auth/LoginPage'
 import { RegisterPage } from '@/features/auth/RegisterPage'
 import { DashboardPage } from '@/features/dashboard/DashboardPage'
@@ -13,18 +15,29 @@ export const router = createBrowserRouter([
     errorElement: <ErrorPage />,
     children: [
       {
-        element: <AuthLayout />,
+        element: <GuestRoute />,
         children: [
-          { path: 'login', element: <LoginPage /> },
-          { path: 'register', element: <RegisterPage /> },
+          {
+            element: <AuthLayout />,
+            children: [
+              { path: 'login', element: <LoginPage /> },
+              { path: 'register', element: <RegisterPage /> },
+            ],
+          },
         ],
       },
-      // TODO: wrap AppLayout routes in ProtectedRoute once auth exists
       {
-        element: <AppLayout />,
+        element: <ProtectedRoute />,
         children: [
-          { index: true, element: <DashboardPage /> },
-          ...(import.meta.env.DEV ? [{ path: 'dev/components', element: <ShowcasePage /> }] : []),
+          {
+            element: <AppLayout />,
+            children: [
+              { index: true, element: <DashboardPage /> },
+              ...(import.meta.env.DEV
+                ? [{ path: 'dev/components', element: <ShowcasePage /> }]
+                : []),
+            ],
+          },
         ],
       },
       { path: '*', element: <NotFoundPage /> },
