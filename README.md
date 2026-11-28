@@ -1,75 +1,57 @@
-# React + TypeScript + Vite
+# b4f-hackathon-frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+TODO: project description, to be set once the idea is chosen.
 
-Currently, two official plugins are available:
+## Tech stack
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- [Vite](https://vite.dev/) 8
+- [React](https://react.dev/) 19
+- [TypeScript](https://www.typescriptlang.org/) 6
+- [Tailwind CSS](https://tailwindcss.com/) 4 (via `@tailwindcss/vite`)
+- [Cairo](https://fontsource.org/fonts/cairo) font (`@fontsource-variable/cairo`)
+- ESLint and Prettier
 
-## React Compiler
+The UI is Arabic and right-to-left (`<html lang="ar" dir="rtl">`). Prefer logical Tailwind utilities (`ms-*`, `me-*`, `ps-*`, `pe-*`, `start-*`, `end-*`) over `ml-*`/`mr-*`.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Getting started
 
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+npm install
+cp .env.example .env
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+## Environment variables
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+| Variable       | Description                  | Default                 |
+| -------------- | ---------------------------- | ----------------------- |
+| `VITE_API_URL` | Base URL of the backend API. | `http://localhost:3000` |
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Scripts
+
+| Script            | Description                           |
+| ----------------- | ------------------------------------- |
+| `npm run dev`     | Start the Vite dev server.            |
+| `npm run build`   | Type-check and build for production.  |
+| `npm run lint`    | Run ESLint.                           |
+| `npm run format`  | Format the codebase with Prettier.    |
+| `npm run preview` | Preview the production build locally. |
+
+## Folder structure
 
 ```
+src/
+  app/         App-level setup: providers, router, global configuration.
+  components/  Shared, reusable UI components used across features.
+  features/    Feature modules; each folder holds its own components, hooks and logic.
+  layouts/     Page layouts (shells, headers, sidebars) that wrap pages.
+  lib/         Generic utilities and helpers with no app-specific logic.
+  services/    API clients and calls to the backend (uses `VITE_API_URL`).
+  types/       Shared TypeScript types and interfaces.
+  index.css    Tailwind import, `@theme` tokens and base styles.
+  main.tsx     Application entry point.
+```
+
+## Backend
+
+Backend repository: TODO: add link to the backend repo.
