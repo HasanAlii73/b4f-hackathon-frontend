@@ -4,7 +4,7 @@ import { MyTrucksPage } from './MyTrucksPage'
 import { MyTripsPage } from './MyTripsPage'
 import { RequestsPage } from './RequestsPage'
 import { TripDetailsPage } from './TripDetailsPage'
-import { AddTripPage } from './pages/AddTripPage'
+import { AddTripPage } from './AddTripPage'
 
 // absolute paths; role protection is applied where these are mounted in src/app/router.tsx
 export const driverRoutes: RouteObject[] = [
