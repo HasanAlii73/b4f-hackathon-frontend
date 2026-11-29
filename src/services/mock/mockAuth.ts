@@ -9,7 +9,7 @@ import {
   type TokenPair,
 } from '@/types/domain'
 
-type MockUser = User & { password: string; ratingAvg: number | null; ratingCount: number }
+export type MockUser = User & { password: string; ratingAvg: number | null; ratingCount: number }
 
 export const DEMO_PASSWORD = 'Demo@1234567'
 
@@ -75,7 +75,7 @@ function delay() {
   return new Promise<void>((resolve) => setTimeout(resolve, LATENCY_MS))
 }
 
-function writeUsers(users: MockUser[]) {
+export function writeMockUsers(users: MockUser[]) {
   try {
     localStorage.setItem(USERS_KEY, JSON.stringify(users))
   } catch {
@@ -83,14 +83,15 @@ function writeUsers(users: MockUser[]) {
   }
 }
 
-function readUsers(): MockUser[] {
+// exported for the shared mock backend (ratings, user summaries)
+export function readMockUsers(): MockUser[] {
   try {
     const raw = localStorage.getItem(USERS_KEY)
     if (raw) return JSON.parse(raw) as MockUser[]
   } catch {
     // corrupted or unavailable storage, fall back to the seed
   }
-  writeUsers(seedUsers)
+  writeMockUsers(seedUsers)
   return seedUsers
 }
 
@@ -106,7 +107,7 @@ function normalizeEmail(email: string) {
 function findUserByToken(token: string | null, prefix: string): MockUser | undefined {
   if (!token?.startsWith(prefix)) return undefined
   const id = token.slice(prefix.length)
-  return readUsers().find((candidate) => candidate.id === id)
+  return readMockUsers().find((candidate) => candidate.id === id)
 }
 
 function toUser({ id, email, role, name, phone }: MockUser): User {
@@ -136,7 +137,7 @@ export function requireMockUser(): User {
 
 export async function login({ email, password }: LoginPayload): Promise<TokenPair> {
   await delay()
-  const user = readUsers().find(
+  const user = readMockUsers().find(
     (candidate) =>
       normalizeEmail(candidate.email) === normalizeEmail(email) && candidate.password === password,
   )
@@ -155,7 +156,7 @@ export async function register({
   if (!REGISTERABLE_ROLES.includes(role)) {
     throw new AppError('نوع الحساب غير صالح', undefined, 400)
   }
-  const users = readUsers()
+  const users = readMockUsers()
   if (users.some((candidate) => normalizeEmail(candidate.email) === normalizeEmail(email))) {
     throw new AppError('هذا البريد الإلكتروني مسجل مسبقًا', 'EMAIL_TAKEN', 409)
   }
@@ -169,7 +170,7 @@ export async function register({
     ratingAvg: null,
     ratingCount: 0,
   }
-  writeUsers([...users, user])
+  writeMockUsers([...users, user])
   return toTokenPair(user)
 }
 

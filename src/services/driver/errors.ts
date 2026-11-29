@@ -27,7 +27,8 @@ type ErrorBody = {
 
 function toMessages(message: unknown): string[] {
   if (typeof message === 'string') return [message]
-  if (Array.isArray(message)) return message.filter((item): item is string => typeof item === 'string')
+  if (Array.isArray(message))
+    return message.filter((item): item is string => typeof item === 'string')
   return []
 }
 

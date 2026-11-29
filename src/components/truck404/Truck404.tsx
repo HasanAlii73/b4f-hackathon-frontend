@@ -1,9 +1,9 @@
-import "./Truck404.css";
+import './Truck404.css'
 
 type Truck404Props = {
-  className?: string;
-  message?: string;
-};
+  className?: string
+  message?: string
+}
 
 function TruckWheel() {
   return (
@@ -19,15 +19,17 @@ function TruckWheel() {
         </div>
       </div>
     </div>
-  );
+  )
 }
 
 export default function Truck404({
-  className = "",
-  message = "Uh Oh! Page not found!",
+  className = '',
+  message = 'Uh Oh! Page not found!',
 }: Truck404Props) {
   return (
-    <main className={`flex min-h-screen w-full items-center justify-center overflow-hidden bg-[#f4f6ff] ${className}`}>
+    <main
+      className={`flex min-h-screen w-full items-center justify-center overflow-hidden bg-[#f4f6ff] ${className}`}
+    >
       <div className="truck404-content">
         <h1 className="truck404-four truck404-first">4</h1>
 
@@ -40,5 +42,5 @@ export default function Truck404({
         <p className="truck404-message">{message}</p>
       </div>
     </main>
-  );
+  )
 }

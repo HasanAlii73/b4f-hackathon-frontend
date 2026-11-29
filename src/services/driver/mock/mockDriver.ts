@@ -80,9 +80,27 @@ function seedStore(user: MockAuthUser): Store {
   const shipper2 = shipper('user-shipper-2', 'أبو محمد', '+963944444444')
 
   const trucks: StoredTruck[] = [
-    { id: 'truck-1', ownerId: user.id, type: 'covered', capacityKg: 3000, plateNumber: 'اللاذقية 123456' },
-    { id: 'truck-2', ownerId: user.id, type: 'open', capacityKg: 2000, plateNumber: 'طرطوس 654321' },
-    { id: 'truck-3', ownerId: user.id, type: 'refrigerated', capacityKg: 1200, plateNumber: 'حمص 777777' },
+    {
+      id: 'truck-1',
+      ownerId: user.id,
+      type: 'covered',
+      capacityKg: 3000,
+      plateNumber: 'اللاذقية 123456',
+    },
+    {
+      id: 'truck-2',
+      ownerId: user.id,
+      type: 'open',
+      capacityKg: 2000,
+      plateNumber: 'طرطوس 654321',
+    },
+    {
+      id: 'truck-3',
+      ownerId: user.id,
+      type: 'refrigerated',
+      capacityKg: 1200,
+      plateNumber: 'حمص 777777',
+    },
   ]
 
   const publicTruck = (truck: StoredTruck): Truck => ({
@@ -263,7 +281,13 @@ function seedStore(user: MockAuthUser): Store {
     },
   ]
 
-  return { cities: SEED_CITIES.map((city) => ({ ...city })), trucks, trips, requests, deliverAttempts: {} }
+  return {
+    cities: SEED_CITIES.map((city) => ({ ...city })),
+    trucks,
+    trips,
+    requests,
+    deliverAttempts: {},
+  }
 }
 
 function requireUser(): MockAuthUser {
@@ -327,7 +351,8 @@ function findCity(store: Store, cityId: string) {
 
 function findTruck(store: Store, truckId: string) {
   const truck = store.trucks.find((candidate) => candidate.id === truckId)
-  if (!truck) throw new DriverApiError('الشاحنة غير موجودة', { code: 'TRUCK_NOT_FOUND', status: 404 })
+  if (!truck)
+    throw new DriverApiError('الشاحنة غير موجودة', { code: 'TRUCK_NOT_FOUND', status: 404 })
   return truck
 }
 
@@ -433,7 +458,12 @@ function generateDeliveryCode(requests: Request[]) {
 }
 
 function toPublicTruck(truck: StoredTruck): Truck {
-  return { id: truck.id, type: truck.type, capacityKg: truck.capacityKg, plateNumber: truck.plateNumber }
+  return {
+    id: truck.id,
+    type: truck.type,
+    capacityKg: truck.capacityKg,
+    plateNumber: truck.plateNumber,
+  }
 }
 
 export async function getCities(): Promise<City[]> {
@@ -455,8 +485,13 @@ export async function createTruck(payload: CreateTruckPayload): Promise<Truck> {
   await delay()
   const user = requireUser()
   const validTypes: TruckType[] = ['open', 'covered', 'refrigerated']
-  if (!validTypes.includes(payload.type)) throw new DriverApiError('نوع الشاحنة غير صالح', { status: 400 })
-  if (!Number.isInteger(payload.capacityKg) || payload.capacityKg < 100 || payload.capacityKg > 40000) {
+  if (!validTypes.includes(payload.type))
+    throw new DriverApiError('نوع الشاحنة غير صالح', { status: 400 })
+  if (
+    !Number.isInteger(payload.capacityKg) ||
+    payload.capacityKg < 100 ||
+    payload.capacityKg > 40000
+  ) {
     throw new DriverApiError('السعة يجب أن تكون بين 100 و40000 كغ', { status: 400 })
   }
   if (!payload.plateNumber.trim()) throw new DriverApiError('رقم اللوحة مطلوب', { status: 400 })
@@ -504,7 +539,8 @@ export async function createTrip(payload: CreateTripPayload): Promise<Trip> {
     let previousTime = Number.NEGATIVE_INFINITY
     const stops = payload.stops.map((stop, index) => {
       const city = findCity(store, stop.cityId)
-      if (cityIds.has(stop.cityId)) throw new DriverApiError('لا يمكن تكرار المدينة في الرحلة', { status: 400 })
+      if (cityIds.has(stop.cityId))
+        throw new DriverApiError('لا يمكن تكرار المدينة في الرحلة', { status: 400 })
       cityIds.add(stop.cityId)
       const time = Date.parse(stop.expectedTime)
       if (Number.isNaN(time) || time <= previousTime) {
@@ -531,7 +567,10 @@ export async function createTrip(payload: CreateTripPayload): Promise<Trip> {
         stops[0].cityId === originalLast.cityId &&
         Date.parse(stops[0].expectedTime) > Date.parse(originalLast.expectedTime)
       if (!valid) {
-        throw new DriverApiError('رحلة العودة غير صالحة', { code: 'INVALID_RETURN_TRIP', status: 409 })
+        throw new DriverApiError('رحلة العودة غير صالحة', {
+          code: 'INVALID_RETURN_TRIP',
+          status: 409,
+        })
       }
     }
 
@@ -564,7 +603,10 @@ export async function getTrip(tripId: string): Promise<Trip> {
   return toTrip(trip, store.requests)
 }
 
-export async function updateTripStatus(tripId: string, payload: UpdateTripStatusPayload): Promise<Trip> {
+export async function updateTripStatus(
+  tripId: string,
+  payload: UpdateTripStatusPayload,
+): Promise<Trip> {
   await delay()
   const user = requireUser()
   return mutate(user, (store) => {
@@ -572,10 +614,14 @@ export async function updateTripStatus(tripId: string, payload: UpdateTripStatus
     assertTripOwner(trip, user)
 
     const allowed =
-      (trip.status === 'scheduled' && (payload.status === 'in_progress' || payload.status === 'cancelled')) ||
+      (trip.status === 'scheduled' &&
+        (payload.status === 'in_progress' || payload.status === 'cancelled')) ||
       (trip.status === 'in_progress' && payload.status === 'completed')
     if (!allowed) {
-      throw new DriverApiError('تغيير الحالة غير مسموح', { code: 'INVALID_STATUS_TRANSITION', status: 409 })
+      throw new DriverApiError('تغيير الحالة غير مسموح', {
+        code: 'INVALID_STATUS_TRANSITION',
+        status: 409,
+      })
     }
 
     if (payload.status === 'cancelled') {
@@ -690,9 +736,15 @@ export async function deliverRequest(
       if (attemptActive) {
         attempt.count += 1
       } else {
-        store.deliverAttempts[requestId] = { count: 1, firstAttemptAt: new Date(nowMs).toISOString() }
+        store.deliverAttempts[requestId] = {
+          count: 1,
+          firstAttemptAt: new Date(nowMs).toISOString(),
+        }
       }
-      throw new DriverApiError('رمز التسليم غير صحيح', { code: 'INVALID_DELIVERY_CODE', status: 400 })
+      throw new DriverApiError('رمز التسليم غير صحيح', {
+        code: 'INVALID_DELIVERY_CODE',
+        status: 400,
+      })
     }
 
     request.status = 'delivered'
@@ -709,7 +761,10 @@ export async function getCorridorStats(): Promise<CorridorStats> {
   const store = readStore(user)
   const deliveredRequests = store.requests.filter((request) => request.status === 'delivered')
   const deliveredKg = deliveredRequests.reduce((total, request) => total + request.weightKg, 0)
-  const sharedCostTotal = deliveredRequests.reduce((total, request) => total + request.totalPrice, 0)
+  const sharedCostTotal = deliveredRequests.reduce(
+    (total, request) => total + request.totalPrice,
+    0,
+  )
   const platformAvgCostPerKg = deliveredKg > 0 ? sharedCostTotal / deliveredKg : 0
   const savingsPercent =
     BASELINE_COST_PER_KG > 0
@@ -725,13 +780,17 @@ export async function getCorridorStats(): Promise<CorridorStats> {
     )
   const avgOccupancyPercent =
     occupancyPercents.length > 0
-      ? Math.round(occupancyPercents.reduce((total, value) => total + value, 0) / occupancyPercents.length)
+      ? Math.round(
+          occupancyPercents.reduce((total, value) => total + value, 0) / occupancyPercents.length,
+        )
       : 0
 
   const returnTripsWithLoad = store.trips.filter(
     (trip) =>
       trip.returnOfTripId !== null &&
-      store.requests.some((request) => request.tripId === trip.id && request.status === 'delivered'),
+      store.requests.some(
+        (request) => request.tripId === trip.id && request.status === 'delivered',
+      ),
   ).length
 
   return {

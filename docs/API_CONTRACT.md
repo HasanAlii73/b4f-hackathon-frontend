@@ -13,17 +13,17 @@ change this file first (in a PR the team sees) before changing behavior.
 
 ## 1. Conventions
 
-| Topic | Rule |
-| --- | --- |
-| Field names | `camelCase` |
-| IDs | MongoDB ObjectId as a 24-char hex **string**, always exposed as `id` (never `_id`, never `__v`) |
-| Dates | ISO 8601 UTC strings, e.g. `2026-12-01T06:00:00.000Z` |
-| Weight | Kilograms, integer, field names end in `Kg` |
-| Money | Syrian pounds (SYP), integer, no decimals |
-| Phone | E.164 with `+`, e.g. `+963912345678`. The frontend builds the WhatsApp link as `https://wa.me/963912345678` (digits only) |
-| Lists | Plain JSON arrays (no pagination in the MVP) |
-| Empty results | `200` with `[]`, never `404` |
-| Timestamps | Every document has `createdAt` and `updatedAt` |
+| Topic         | Rule                                                                                                                      |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Field names   | `camelCase`                                                                                                               |
+| IDs           | MongoDB ObjectId as a 24-char hex **string**, always exposed as `id` (never `_id`, never `__v`)                           |
+| Dates         | ISO 8601 UTC strings, e.g. `2026-12-01T06:00:00.000Z`                                                                     |
+| Weight        | Kilograms, integer, field names end in `Kg`                                                                               |
+| Money         | Syrian pounds (SYP), integer, no decimals                                                                                 |
+| Phone         | E.164 with `+`, e.g. `+963912345678`. The frontend builds the WhatsApp link as `https://wa.me/963912345678` (digits only) |
+| Lists         | Plain JSON arrays (no pagination in the MVP)                                                                              |
+| Empty results | `200` with `[]`, never `404`                                                                                              |
+| Timestamps    | Every document has `createdAt` and `updatedAt`                                                                            |
 
 ### 1.1 Authentication
 
@@ -37,11 +37,11 @@ Uses the JWT auth that already exists in `src/auth`.
 
 ### 1.2 Roles
 
-| Role | Who | Notes |
-| --- | --- | --- |
-| `shipper` | Farmer or trader who owns a load | |
-| `driver` | Truck driver who publishes trips | |
-| `admin` | Existing seeded admin | Keeps access to `/users`. No admin screens in the MVP |
+| Role      | Who                              | Notes                                                 |
+| --------- | -------------------------------- | ----------------------------------------------------- |
+| `shipper` | Farmer or trader who owns a load |                                                       |
+| `driver`  | Truck driver who publishes trips |                                                       |
+| `admin`   | Existing seeded admin            | Keeps access to `/users`. No admin screens in the MVP |
 
 Each endpoint below lists the role allowed to call it. A wrong role gets `403`.
 
@@ -65,25 +65,25 @@ machine-readable `code` for business errors:
 - Validation errors (`400`) keep Nest's default: `message` is an **array** of
   strings and there is no `code`.
 
-| Status | When |
-| --- | --- |
-| `400` | Body or query failed validation |
-| `401` | Missing, invalid or expired access token |
-| `403` | Wrong role, or the resource belongs to someone else |
-| `404` | Resource does not exist |
-| `409` | Valid request, but the current state does not allow it (see codes per endpoint) |
-| `429` | Rate limited (e.g. too many delivery-code attempts) |
+| Status | When                                                                            |
+| ------ | ------------------------------------------------------------------------------- |
+| `400`  | Body or query failed validation                                                 |
+| `401`  | Missing, invalid or expired access token                                        |
+| `403`  | Wrong role, or the resource belongs to someone else                             |
+| `404`  | Resource does not exist                                                         |
+| `409`  | Valid request, but the current state does not allow it (see codes per endpoint) |
+| `429`  | Rate limited (e.g. too many delivery-code attempts)                             |
 
 ---
 
 ## 2. Enums
 
 ```ts
-type UserRole      = 'admin' | 'shipper' | 'driver';
-type TruckType     = 'open' | 'covered' | 'refrigerated';
-type TripStatus    = 'scheduled' | 'in_progress' | 'completed' | 'cancelled';
-type LoadStatus    = 'open' | 'matched' | 'delivered' | 'cancelled';
-type RequestStatus = 'pending' | 'accepted' | 'rejected' | 'delivered' | 'cancelled';
+type UserRole = 'admin' | 'shipper' | 'driver'
+type TruckType = 'open' | 'covered' | 'refrigerated'
+type TripStatus = 'scheduled' | 'in_progress' | 'completed' | 'cancelled'
+type LoadStatus = 'open' | 'matched' | 'delivered' | 'cancelled'
+type RequestStatus = 'pending' | 'accepted' | 'rejected' | 'delivered' | 'cancelled'
 ```
 
 ### Status flows
@@ -94,7 +94,7 @@ Request:  pending ──accept──▶ accepted ──deliver(code)──▶ de
              └──cancel (shipper)──▶ cancelled
 
 Load:     open ──request accepted──▶ matched ──request delivered──▶ delivered
-            ▲                           
+            ▲
             └── request rejected / cancelled (load goes back to open)
 
 Trip:     scheduled ──▶ in_progress ──▶ completed
@@ -144,13 +144,13 @@ existing requests.
 
 ### 3.4 Contact details and delivery code (privacy)
 
-| Data | Shipper sees it | Driver sees it |
-| --- | --- | --- |
-| Driver `name`, rating | Always | — |
-| Driver `phone` | Only when request is `accepted` or `delivered` | — |
-| Shipper `name` | — | Always |
-| Shipper `phone` | — | Only when request is `accepted` or `delivered` |
-| `deliveryCode` | Only when request is `accepted` | **Never** |
+| Data                  | Shipper sees it                                | Driver sees it                                 |
+| --------------------- | ---------------------------------------------- | ---------------------------------------------- |
+| Driver `name`, rating | Always                                         | —                                              |
+| Driver `phone`        | Only when request is `accepted` or `delivered` | —                                              |
+| Shipper `name`        | —                                              | Always                                         |
+| Shipper `phone`       | —                                              | Only when request is `accepted` or `delivered` |
+| `deliveryCode`        | Only when request is `accepted`                | **Never**                                      |
 
 When it is hidden, the field is `null` (it is still present in the JSON).
 
@@ -181,13 +181,26 @@ These shapes are reused by several endpoints.
 ### `Stop`
 
 ```json
-{ "id": "6750d2...", "order": 1, "cityId": "6750c3...", "cityName": "طرطوس", "expectedTime": "2026-12-01T07:30:00.000Z" }
+{
+  "id": "6750d2...",
+  "order": 1,
+  "cityId": "6750c3...",
+  "cityName": "طرطوس",
+  "expectedTime": "2026-12-01T07:30:00.000Z"
+}
 ```
 
 ### `Segment`
 
 ```json
-{ "fromOrder": 1, "toOrder": 2, "fromCityName": "طرطوس", "toCityName": "حمص", "usedKg": 1200, "remainingKg": 300 }
+{
+  "fromOrder": 1,
+  "toOrder": 2,
+  "fromCityName": "طرطوس",
+  "toCityName": "حمص",
+  "usedKg": 1200,
+  "remainingKg": 300
+}
 ```
 
 ### `Truck`
@@ -202,20 +215,76 @@ These shapes are reused by several endpoints.
 {
   "id": "6750e1...",
   "status": "scheduled",
-  "driver": { "id": "6750a2...", "name": "Abu Khaled", "phone": null, "ratingAvg": 4.6, "ratingCount": 12 },
-  "truck": { "id": "6750b1...", "type": "covered", "capacityKg": 1500, "plateNumber": "اللاذقية 123456" },
+  "driver": {
+    "id": "6750a2...",
+    "name": "Abu Khaled",
+    "phone": null,
+    "ratingAvg": 4.6,
+    "ratingCount": 12
+  },
+  "truck": {
+    "id": "6750b1...",
+    "type": "covered",
+    "capacityKg": 1500,
+    "plateNumber": "اللاذقية 123456"
+  },
   "capacityKg": 1500,
   "pricePerKg": 150,
   "stops": [
-    { "id": "6750d1...", "order": 0, "cityId": "6750c0...", "cityName": "اللاذقية", "expectedTime": "2026-12-01T06:00:00.000Z" },
-    { "id": "6750d2...", "order": 1, "cityId": "6750c3...", "cityName": "طرطوس",   "expectedTime": "2026-12-01T07:30:00.000Z" },
-    { "id": "6750d3...", "order": 2, "cityId": "6750c4...", "cityName": "حمص",     "expectedTime": "2026-12-01T09:00:00.000Z" },
-    { "id": "6750d4...", "order": 3, "cityId": "6750c5...", "cityName": "دمشق",    "expectedTime": "2026-12-01T11:00:00.000Z" }
+    {
+      "id": "6750d1...",
+      "order": 0,
+      "cityId": "6750c0...",
+      "cityName": "اللاذقية",
+      "expectedTime": "2026-12-01T06:00:00.000Z"
+    },
+    {
+      "id": "6750d2...",
+      "order": 1,
+      "cityId": "6750c3...",
+      "cityName": "طرطوس",
+      "expectedTime": "2026-12-01T07:30:00.000Z"
+    },
+    {
+      "id": "6750d3...",
+      "order": 2,
+      "cityId": "6750c4...",
+      "cityName": "حمص",
+      "expectedTime": "2026-12-01T09:00:00.000Z"
+    },
+    {
+      "id": "6750d4...",
+      "order": 3,
+      "cityId": "6750c5...",
+      "cityName": "دمشق",
+      "expectedTime": "2026-12-01T11:00:00.000Z"
+    }
   ],
   "segments": [
-    { "fromOrder": 0, "toOrder": 1, "fromCityName": "اللاذقية", "toCityName": "طرطوس", "usedKg": 0,   "remainingKg": 1500 },
-    { "fromOrder": 1, "toOrder": 2, "fromCityName": "طرطوس",   "toCityName": "حمص",   "usedKg": 500, "remainingKg": 1000 },
-    { "fromOrder": 2, "toOrder": 3, "fromCityName": "حمص",     "toCityName": "دمشق",  "usedKg": 0,   "remainingKg": 1500 }
+    {
+      "fromOrder": 0,
+      "toOrder": 1,
+      "fromCityName": "اللاذقية",
+      "toCityName": "طرطوس",
+      "usedKg": 0,
+      "remainingKg": 1500
+    },
+    {
+      "fromOrder": 1,
+      "toOrder": 2,
+      "fromCityName": "طرطوس",
+      "toCityName": "حمص",
+      "usedKg": 500,
+      "remainingKg": 1000
+    },
+    {
+      "fromOrder": 2,
+      "toOrder": 3,
+      "fromCityName": "حمص",
+      "toCityName": "دمشق",
+      "usedKg": 0,
+      "remainingKg": 1500
+    }
   ],
   "originCityId": "6750c0...",
   "destinationCityId": "6750c5...",
@@ -235,7 +304,13 @@ These shapes are reused by several endpoints.
 {
   "id": "6750f1...",
   "status": "open",
-  "owner": { "id": "6750a3...", "name": "Um Ahmad", "phone": null, "ratingAvg": null, "ratingCount": 0 },
+  "owner": {
+    "id": "6750a3...",
+    "name": "Um Ahmad",
+    "phone": null,
+    "ratingAvg": null,
+    "ratingCount": 0
+  },
   "productType": "tomatoes",
   "weightKg": 800,
   "pickupCityId": "6750c3...",
@@ -260,12 +335,36 @@ These shapes are reused by several endpoints.
   "tripId": "6750e1...",
   "productType": "tomatoes",
   "weightKg": 800,
-  "pickupStop":  { "id": "6750d2...", "order": 1, "cityId": "6750c3...", "cityName": "طرطوس", "expectedTime": "2026-12-01T07:30:00.000Z" },
-  "dropoffStop": { "id": "6750d3...", "order": 2, "cityId": "6750c4...", "cityName": "حمص",   "expectedTime": "2026-12-01T09:00:00.000Z" },
+  "pickupStop": {
+    "id": "6750d2...",
+    "order": 1,
+    "cityId": "6750c3...",
+    "cityName": "طرطوس",
+    "expectedTime": "2026-12-01T07:30:00.000Z"
+  },
+  "dropoffStop": {
+    "id": "6750d3...",
+    "order": 2,
+    "cityId": "6750c4...",
+    "cityName": "حمص",
+    "expectedTime": "2026-12-01T09:00:00.000Z"
+  },
   "pricePerKg": 150,
   "totalPrice": 120000,
-  "driver":  { "id": "6750a2...", "name": "Abu Khaled", "phone": "+963912345678", "ratingAvg": 4.6, "ratingCount": 12 },
-  "shipper": { "id": "6750a3...", "name": "Um Ahmad",  "phone": null, "ratingAvg": null, "ratingCount": 0 },
+  "driver": {
+    "id": "6750a2...",
+    "name": "Abu Khaled",
+    "phone": "+963912345678",
+    "ratingAvg": 4.6,
+    "ratingCount": 12
+  },
+  "shipper": {
+    "id": "6750a3...",
+    "name": "Um Ahmad",
+    "phone": null,
+    "ratingAvg": null,
+    "ratingCount": 0
+  },
   "deliveryCode": "482913",
   "acceptedAt": "2026-11-30T19:10:00.000Z",
   "deliveredAt": null,
@@ -285,17 +384,17 @@ The example above is what the **shipper** sees. Section 3.4 decides which of
 
 Quick map from screens to endpoints:
 
-| # | Screen | Endpoints |
-| --- | --- | --- |
-| 1 | Home / role choice / sign-in | `POST /auth/register`, `POST /auth/login`, `GET /auth/me`, `GET /cities` |
-| 2 | Add load | `POST /loads` |
-| 3 | Match results | `GET /loads/:id/matches` |
-| 4 | Request details (price, WhatsApp, code) | `POST /requests`, `GET /requests/:id` |
-| 5 | Add trip (incl. return trip) | `GET /trucks/mine`, `POST /trucks`, `POST /trips` |
-| 6 | Incoming requests | `GET /requests/incoming`, `PATCH /requests/:id` |
-| 7 | My requests | `GET /requests/mine`, `GET /loads/mine` |
-| — | Delivery | `POST /requests/:id/deliver` |
-| — | Pitch numbers | `GET /stats/corridor` |
+| #   | Screen                                  | Endpoints                                                                |
+| --- | --------------------------------------- | ------------------------------------------------------------------------ |
+| 1   | Home / role choice / sign-in            | `POST /auth/register`, `POST /auth/login`, `GET /auth/me`, `GET /cities` |
+| 2   | Add load                                | `POST /loads`                                                            |
+| 3   | Match results                           | `GET /loads/:id/matches`                                                 |
+| 4   | Request details (price, WhatsApp, code) | `POST /requests`, `GET /requests/:id`                                    |
+| 5   | Add trip (incl. return trip)            | `GET /trucks/mine`, `POST /trucks`, `POST /trips`                        |
+| 6   | Incoming requests                       | `GET /requests/incoming`, `PATCH /requests/:id`                          |
+| 7   | My requests                             | `GET /requests/mine`, `GET /loads/mine`                                  |
+| —   | Delivery                                | `POST /requests/:id/deliver`                                             |
+| —   | Pitch numbers                           | `GET /stats/corridor`                                                    |
 
 ### 5.1 Auth
 
@@ -325,7 +424,13 @@ Extends the existing endpoint with `name`, `phone` and `role`.
   "tokenType": "Bearer",
   "expiresIn": 900,
   "refreshExpiresIn": 604800,
-  "user": { "id": "6750a3...", "email": "farmer1@example.com", "role": "shipper", "name": "Um Ahmad", "phone": "+963933111222" }
+  "user": {
+    "id": "6750a3...",
+    "email": "farmer1@example.com",
+    "role": "shipper",
+    "name": "Um Ahmad",
+    "phone": "+963933111222"
+  }
 }
 ```
 
@@ -350,12 +455,12 @@ The corridor cities, sorted by `corridorOrder`. Seeded, read-only in the MVP.
 
 ```json
 [
-  { "id": "6750c0...", "name": "اللاذقية", "nameEn": "Latakia",  "corridorOrder": 0 },
-  { "id": "6750c1...", "name": "جبلة",    "nameEn": "Jableh",   "corridorOrder": 1 },
-  { "id": "6750c2...", "name": "بانياس",  "nameEn": "Baniyas",  "corridorOrder": 2 },
-  { "id": "6750c3...", "name": "طرطوس",   "nameEn": "Tartus",   "corridorOrder": 3 },
-  { "id": "6750c4...", "name": "حمص",     "nameEn": "Homs",     "corridorOrder": 4 },
-  { "id": "6750c5...", "name": "دمشق",    "nameEn": "Damascus", "corridorOrder": 5 }
+  { "id": "6750c0...", "name": "اللاذقية", "nameEn": "Latakia", "corridorOrder": 0 },
+  { "id": "6750c1...", "name": "جبلة", "nameEn": "Jableh", "corridorOrder": 1 },
+  { "id": "6750c2...", "name": "بانياس", "nameEn": "Baniyas", "corridorOrder": 2 },
+  { "id": "6750c3...", "name": "طرطوس", "nameEn": "Tartus", "corridorOrder": 3 },
+  { "id": "6750c4...", "name": "حمص", "nameEn": "Homs", "corridorOrder": 4 },
+  { "id": "6750c5...", "name": "دمشق", "nameEn": "Damascus", "corridorOrder": 5 }
 ]
 ```
 
@@ -401,11 +506,11 @@ Validation (`400`):
 
 Business errors:
 
-| Status | `code` | When |
-| --- | --- | --- |
-| 403 | `TRUCK_NOT_YOURS` | The truck belongs to another driver |
-| 404 | `TRUCK_NOT_FOUND` | |
-| 409 | `INVALID_RETURN_TRIP` | `returnOfTripId` is set, but that trip is not yours, or this trip's first city is not that trip's last city, or this trip starts before that one ends |
+| Status | `code`                | When                                                                                                                                                  |
+| ------ | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 403    | `TRUCK_NOT_YOURS`     | The truck belongs to another driver                                                                                                                   |
+| 404    | `TRUCK_NOT_FOUND`     |                                                                                                                                                       |
+| 409    | `INVALID_RETURN_TRIP` | `returnOfTripId` is set, but that trip is not yours, or this trip's first city is not that trip's last city, or this trip starts before that one ends |
 
 **201** → `Trip`
 
@@ -473,8 +578,20 @@ Runs the matching rules from section 3.2.
 [
   {
     "trip": { "...": "Trip, driver.phone is null" },
-    "pickupStop":  { "id": "6750d2...", "order": 1, "cityId": "6750c3...", "cityName": "طرطوس", "expectedTime": "2026-12-01T07:30:00.000Z" },
-    "dropoffStop": { "id": "6750d3...", "order": 2, "cityId": "6750c4...", "cityName": "حمص",   "expectedTime": "2026-12-01T09:00:00.000Z" },
+    "pickupStop": {
+      "id": "6750d2...",
+      "order": 1,
+      "cityId": "6750c3...",
+      "cityName": "طرطوس",
+      "expectedTime": "2026-12-01T07:30:00.000Z"
+    },
+    "dropoffStop": {
+      "id": "6750d3...",
+      "order": 2,
+      "cityId": "6750c4...",
+      "cityName": "حمص",
+      "expectedTime": "2026-12-01T09:00:00.000Z"
+    },
     "remainingCapacityKg": 1000,
     "pricePerKg": 150,
     "totalPrice": 120000,
@@ -496,14 +613,14 @@ Runs the matching rules from section 3.2.
 The server finds the pickup and dropoff stops from the load's cities, checks
 the matching rules again, and stores the price.
 
-| Status | `code` | When |
-| --- | --- | --- |
-| 403 | `LOAD_NOT_YOURS` | |
-| 404 | `LOAD_NOT_FOUND`, `TRIP_NOT_FOUND` | |
-| 409 | `LOAD_NOT_OPEN` | Load is not `open` |
-| 409 | `LOAD_HAS_ACTIVE_REQUEST` | Load already has a `pending` or `accepted` request |
-| 409 | `TRIP_NOT_MATCHING` | Rules 1, 2, 3 or 5 of section 3.2 fail |
-| 409 | `CAPACITY_EXCEEDED` | Rule 4 fails |
+| Status | `code`                             | When                                               |
+| ------ | ---------------------------------- | -------------------------------------------------- |
+| 403    | `LOAD_NOT_YOURS`                   |                                                    |
+| 404    | `LOAD_NOT_FOUND`, `TRIP_NOT_FOUND` |                                                    |
+| 409    | `LOAD_NOT_OPEN`                    | Load is not `open`                                 |
+| 409    | `LOAD_HAS_ACTIVE_REQUEST`          | Load already has a `pending` or `accepted` request |
+| 409    | `TRIP_NOT_MATCHING`                | Rules 1, 2, 3 or 5 of section 3.2 fail             |
+| 409    | `CAPACITY_EXCEEDED`                | Rule 4 fails                                       |
 
 **201** → `Request` with `status: "pending"`
 
