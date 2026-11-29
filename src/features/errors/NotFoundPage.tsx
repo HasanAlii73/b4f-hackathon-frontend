@@ -1,11 +1,40 @@
-import { ButtonLink } from '@/components/ButtonLink'
 
-// TODO: final 404 design
+import { ButtonLink } from '@/components/ButtonLink'
+import './Truck404.css'
+
+function TruckWheel() {
+  return (
+    <div className="truck404-wheel" aria-hidden="true">
+      <div className="truck404-wheel-rim">
+        <div className="truck404-wheel-hub">
+          {Array.from({ length: 6 }).map((_, index) => (
+            <span key={index} />
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}
+
 export function NotFoundPage() {
   return (
-    <div className="flex min-h-svh flex-col items-center justify-center gap-6 p-4">
-      <h1 className="text-3xl font-bold">الصفحة غير موجودة</h1>
-      <ButtonLink to="/">العودة إلى الرئيسية</ButtonLink>
-    </div>
+    <main className="truck404-page" dir="rtl" lang="ar">
+      <div className="truck404-content">
+        <div className="truck404-number" dir="ltr">
+          <span className="truck404-four">4</span>
+          <TruckWheel />
+          <span className="truck404-four">4</span>
+        </div>
+
+        <div className="truck404-text">
+          <h1>عذراً! الصفحة غير موجودة</h1>
+          <p>يبدو أنك سلكت طريقاً خاطئاً!</p>
+
+          <div className="truck404-action">
+            <ButtonLink to="/">العودة إلى الرئيسية</ButtonLink>
+          </div>
+        </div>
+      </div>
+    </main>
   )
 }
