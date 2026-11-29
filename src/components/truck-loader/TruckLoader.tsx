@@ -1,15 +1,15 @@
-import "./TruckLoader.css";
+import './TruckLoader.css'
 
 interface TruckLoaderProps {
-  size?: number | string;
-  className?: string;
-  label?: string;
+  size?: number | string
+  className?: string
+  label?: string
 }
 
 export default function TruckLoader({
   size = 192,
-  className = "",
-  label = "Loading...",
+  className = '',
+  label = 'Loading...',
 }: TruckLoaderProps) {
   return (
     <div
@@ -61,5 +61,5 @@ export default function TruckLoader({
       </svg>
       <span className="sr-only">{label}</span>
     </div>
-  );
+  )
 }

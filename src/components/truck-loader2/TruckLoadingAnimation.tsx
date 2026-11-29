@@ -1,17 +1,16 @@
-
-import "./TruckLoadingAnimation.css";
+import './TruckLoadingAnimation.css'
 
 interface TruckLoadingAnimationProps {
-  width?: number | string;
-  className?: string;
-  label?: string;
-  playing?: boolean;
+  width?: number | string
+  className?: string
+  label?: string
+  playing?: boolean
 }
 
 export default function TruckLoadingAnimation({
   width = 300,
-  className = "",
-  label = "Truck loading animation",
+  className = '',
+  label = 'Truck loading animation',
   playing = true,
 }: TruckLoadingAnimationProps) {
   return (
@@ -21,8 +20,8 @@ export default function TruckLoadingAnimation({
       aria-label={label}
     >
       <div
-        className={`truck-scene ${playing ? "is-playing" : "is-paused"}`}
-        style={{ width, maxWidth: "100%" }}
+        className={`truck-scene ${playing ? 'is-playing' : 'is-paused'}`}
+        style={{ width, maxWidth: '100%' }}
         aria-hidden="true"
       >
         <div className="truck-road">
@@ -58,5 +57,5 @@ export default function TruckLoadingAnimation({
         </div>
       </div>
     </div>
-  );
+  )
 }

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { getErrorMessage } from '@/lib/errors'
 import { isDriverApiError } from '@/services/driver/errors'
-import type { RequestStatus, TripStatus, TruckType } from '@/types'
+import type { RequestStatus, TripStatus, TruckType } from '@/services/driver/types'
 
 // TODO: swap these local helpers for shared ones once Hasan merges
 export function formatNumber(value: number) {
@@ -14,7 +14,9 @@ export function formatWeight(value: number) {
   return `${formatNumber(value)} كغ`
 }
 export function formatDateTime(value: string) {
-  return new Intl.DateTimeFormat('ar-SY', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value))
+  return new Intl.DateTimeFormat('ar-SY', { dateStyle: 'medium', timeStyle: 'short' }).format(
+    new Date(value),
+  )
 }
 
 export const TRUCK_TYPE_LABELS: Record<TruckType, string> = {
@@ -65,10 +67,17 @@ export function useAsyncData<T>(fetcher: () => Promise<T>, deps: unknown[] = [])
   useEffect(() => {
     fetcherRef.current = fetcher
     let cancelled = false
-    fetcherRef.current()
-      .then((data) => { if (!cancelled) setState({ data, error: null, loading: false }) })
-      .catch((error: unknown) => { if (!cancelled) setState({ data: null, error: driverErrorMessage(error), loading: false }) })
-    return () => { cancelled = true }
+    fetcherRef
+      .current()
+      .then((data) => {
+        if (!cancelled) setState({ data, error: null, loading: false })
+      })
+      .catch((error: unknown) => {
+        if (!cancelled) setState({ data: null, error: driverErrorMessage(error), loading: false })
+      })
+    return () => {
+      cancelled = true
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps)
   const reload = useCallback(async () => {

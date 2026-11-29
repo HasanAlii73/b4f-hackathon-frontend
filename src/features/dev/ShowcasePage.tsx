@@ -2,9 +2,8 @@
 import { Button } from '@/components/Button'
 import { Card } from '@/components/Card'
 import { Input } from '@/components/Input'
-import TruckLoader  from '../../components/truck-loader/TruckLoader'
+import TruckLoader from '../../components/truck-loader/TruckLoader'
 import TruckLoadingAnimation from '../../components/truck-loader2/TruckLoadingAnimation'
-import TruckWheel from '../../components/truck404/Truck404'
 const variants = [
   { value: 'primary', label: 'أساسي' },
   { value: 'secondary', label: 'ثانوي' },
@@ -61,7 +60,6 @@ export function ShowcasePage() {
         <div>
           <TruckLoader />
           <TruckLoadingAnimation width={200} />
-          <TruckWheel />
         </div>
       </section>
     </div>

@@ -1,0 +1,205 @@
+
+/* 404 Page */
+
+.truck404-page {
+  --truck404-primary: var(--foreground, #142833);
+  --truck404-muted: var(--muted-foreground, #75828c);
+  --truck404-background: var(--background, #f4f6ff);
+
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 24px;
+  box-sizing: border-box;
+  background: var(--truck404-background);
+}
+
+.truck404-content {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.truck404-number {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(4px, 1.5vw, 22px);
+}
+
+.truck404-four {
+  font-family: inherit;
+  font-size: clamp(150px, 29vw, 360px);
+  line-height: 0.9;
+  font-weight: 900;
+  letter-spacing: -0.09em;
+  color: var(--truck404-primary);
+  user-select: none;
+}
+
+/* Wheel */
+
+.truck404-wheel {
+  flex-shrink: 0;
+  position: relative;
+  width: clamp(100px, 19vw, 235px);
+  aspect-ratio: 1;
+  border: clamp(12px, 2.4vw, 28px) solid #263238;
+  border-radius: 50%;
+  background: #424b50;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  animation: truck404-spin 12s linear infinite;
+  box-shadow:
+    inset 0 0 0 5px #151d21,
+    0 12px 25px rgba(0, 0, 0, 0.16);
+}
+
+.truck404-wheel::before {
+  content: '';
+  position: absolute;
+  inset: -13px;
+  border: 5px dashed #20292e;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.truck404-wheel-rim {
+  width: 68%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: clamp(7px, 1.2vw, 14px) solid #aeb8bf;
+  background: #687780;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.3);
+}
+
+.truck404-wheel-hub {
+  width: 45%;
+  aspect-ratio: 1;
+  position: relative;
+  border-radius: 50%;
+  background: #dce2e6;
+  border: 5px solid #89969e;
+  box-sizing: border-box;
+}
+
+.truck404-wheel-hub span {
+  position: absolute;
+  width: 12%;
+  aspect-ratio: 1;
+  background: #35434b;
+  border-radius: 50%;
+}
+
+.truck404-wheel-hub span:nth-child(1) {
+  top: 12%;
+  left: 44%;
+}
+
+.truck404-wheel-hub span:nth-child(2) {
+  top: 35%;
+  right: 12%;
+}
+
+.truck404-wheel-hub span:nth-child(3) {
+  bottom: 15%;
+  right: 25%;
+}
+
+.truck404-wheel-hub span:nth-child(4) {
+  bottom: 15%;
+  left: 25%;
+}
+
+.truck404-wheel-hub span:nth-child(5) {
+  top: 35%;
+  left: 12%;
+}
+
+.truck404-wheel-hub span:nth-child(6) {
+  top: 44%;
+  left: 44%;
+}
+
+/* Text */
+
+.truck404-text {
+  margin-top: 35px;
+  text-align: center;
+  font-family: inherit;
+}
+
+.truck404-text h1 {
+  margin: 0;
+  color: var(--truck404-primary);
+  font-size: clamp(22px, 3vw, 36px);
+  line-height: 1.3;
+  font-weight: 800;
+}
+
+.truck404-text p {
+  margin: 10px 0 0;
+  color: var(--truck404-muted);
+  font-size: 15px;
+  line-height: 1.6;
+  font-weight: 500;
+}
+
+/* Animation */
+
+@keyframes truck404-spin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Mobile */
+
+@media (max-width: 600px) {
+  .truck404-page {
+    padding: 16px;
+  }
+
+  .truck404-number {
+    gap: 5px;
+  }
+
+  .truck404-four {
+    font-size: clamp(105px, 28vw, 170px);
+  }
+
+  .truck404-wheel {
+    width: clamp(75px, 21vw, 120px);
+    border-width: 12px;
+  }
+
+  .truck404-wheel::before {
+    inset: -8px;
+    border-width: 3px;
+  }
+
+  .truck404-text {
+    margin-top: 30px;
+  }
+}
+
+/* Reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+  .truck404-wheel {
+    animation: none;
+  }
+}
