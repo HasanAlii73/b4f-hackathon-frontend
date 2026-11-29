@@ -1,10 +1,127 @@
+import { useState } from 'react'
+import { Alert } from '@/components/Alert'
+import { Button } from '@/components/Button'
+import { ButtonLink } from '@/components/ButtonLink'
 import { Card } from '@/components/Card'
+import { EmptyState } from '@/components/EmptyState'
+import { StatusBadge } from '@/components/StatusBadge'
+import TruckLoader from '@/components/truck-loader/TruckLoader'
+import { formatDateTime, formatKg } from '@/lib/format'
+import { useAsyncData } from '@/lib/useAsyncData'
+import * as shipperService from '@/services/shipper/shipperService'
+import type { LoadStatus } from '@/types/domain'
+
+type StatusFilter = '' | LoadStatus
+
+const STATUS_FILTERS: { value: StatusFilter; label: string }[] = [
+  { value: '', label: 'الكل' },
+  { value: 'open', label: 'متاحة' },
+  { value: 'matched', label: 'تمت المطابقة' },
+  { value: 'delivered', label: 'تم التسليم' },
+  { value: 'cancelled', label: 'ملغاة' },
+]
 
 export function MyLoadsPage() {
+  const [status, setStatus] = useState<StatusFilter>('')
+  const loads = useAsyncData(
+    () => shipperService.getMyLoads(status ? { status } : undefined),
+    [status],
+  )
+
   return (
-    <Card>
-      <h1 className="text-2xl font-bold">حمولاتي</h1>
-      <p className="mt-4 text-muted">هذه الصفحة قيد التطوير</p>
-    </Card>
+    <div className="space-y-5">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <h1 className="text-2xl font-bold">حمولاتي</h1>
+        <ButtonLink to="/shipper/loads/new" size="lg">
+          إضافة حمولة
+        </ButtonLink>
+      </div>
+
+      <div className="flex flex-wrap gap-2" role="group" aria-label="تصفية حسب الحالة">
+        {STATUS_FILTERS.map((filter) => (
+          <Button
+            key={filter.value || 'all'}
+            type="button"
+            size="sm"
+            variant={status === filter.value ? 'primary' : 'secondary'}
+            aria-pressed={status === filter.value}
+            onClick={() => setStatus(filter.value)}
+          >
+            {filter.label}
+          </Button>
+        ))}
+      </div>
+
+      {loads.loading ? (
+        <Card className="flex min-h-64 items-center justify-center p-6">
+          <TruckLoader size={120} label="جارٍ تحميل الحمولات" />
+        </Card>
+      ) : loads.error ? (
+        <div className="space-y-3">
+          <Alert>{loads.error}</Alert>
+          <Button variant="secondary" onClick={() => void loads.reload()}>
+            إعادة المحاولة
+          </Button>
+        </div>
+      ) : (loads.data ?? []).length === 0 ? (
+        <EmptyState
+          title="لا توجد حمولات"
+          description="أضف حمولة جديدة لتبدأ بمطابقتها مع الشاحنات المسافرة."
+          action={
+            <ButtonLink to="/shipper/loads/new" size="lg">
+              إضافة حمولة
+            </ButtonLink>
+          }
+        />
+      ) : (
+        <div className="space-y-4">
+          {(loads.data ?? []).map((load) => (
+            <Card key={load.id} className="p-5">
+              <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+                <div className="min-w-0 flex-1 space-y-3">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <StatusBadge status={load.status} />
+                  </div>
+                  <div>
+                    <p className="text-lg font-bold">{load.productType}</p>
+                    <p className="text-sm text-muted">{formatKg(load.weightKg)}</p>
+                  </div>
+                  <p className="text-sm font-semibold">
+                    {load.pickupCityName}{' '}
+                    <span className="text-muted" aria-hidden="true">
+                      ←
+                    </span>{' '}
+                    {load.dropoffCityName}
+                  </p>
+                  <dl className="grid grid-cols-2 gap-3 text-sm">
+                    <div>
+                      <dt className="text-xs text-muted">وقت الجاهزية</dt>
+                      <dd className="font-semibold">{formatDateTime(load.readyTime)}</dd>
+                    </div>
+                  </dl>
+                  {load.notes && <p className="text-sm text-muted">{load.notes}</p>}
+                </div>
+                <div className="flex flex-col gap-2 sm:flex-row lg:flex-col">
+                  {load.status === 'open' && (
+                    <ButtonLink to={`/shipper/loads/${load.id}/matches`} size="sm">
+                      عرض الشاحنات المناسبة
+                    </ButtonLink>
+                  )}
+                  {load.activeRequestId && (
+                    <ButtonLink
+                      to={`/shipper/requests/${load.activeRequestId}`}
+                      variant="secondary"
+                      size="sm"
+                    >
+                      عرض الطلب
+                    </ButtonLink>
+                  )}
+                </div>
+              </div>
+            </Card>
+          ))}
+        </div>
+      )}
+    </div>
   )
 }

@@ -1,7 +1,8 @@
 import { useId, type ComponentProps, type ReactNode } from 'react'
 import { cn } from '@/lib/cn'
-import { formatWeight, REQUEST_STATUS_LABELS, TRIP_STATUS_LABELS } from './helpers'
-import type { RequestStatus, TripStatus } from '@/services/driver/types'
+import { formatKg } from '@/lib/format'
+import { REQUEST_STATUS_LABELS, TRIP_STATUS_LABELS } from './helpers'
+import type { RequestStatus, TripStatus } from '@/types/domain'
 
 // TODO: swap these local components for shared RouteLine/Select/EmptyState/StatusBadge once Hasan merges
 type SelectFieldProps = ComponentProps<'select'> & {
@@ -156,7 +157,7 @@ export function SegmentBar({
           {toCityName}
         </span>
         <span className="text-xs text-muted">
-          {formatWeight(usedKg)} / {formatWeight(total)} • {percent}%
+          {formatKg(usedKg)} / {formatKg(total)} • {percent}%
         </span>
       </div>
       <div

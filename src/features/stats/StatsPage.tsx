@@ -1,8 +1,9 @@
 import { Alert } from '@/components/Alert'
 import { Card } from '@/components/Card'
 import TruckLoader from '@/components/truck-loader/TruckLoader'
-import { getCorridorStats } from '@/services/driver/statsService'
-import { formatMoney, formatNumber, formatWeight, useAsyncData } from '../driver/helpers'
+import { formatKg, formatSyp } from '@/lib/format'
+import { getCorridorStats } from '@/services/statsService'
+import { formatNumber, useAsyncData } from '../driver/helpers'
 
 function Tile({
   label,
@@ -61,8 +62,8 @@ export function StatsPage() {
         />
         <Tile
           label="متوسط كلفة المنصة"
-          value={formatMoney(data.platformAvgCostPerKg)}
-          hint={`مقابل ${formatMoney(data.baselineCostPerKg)} منفردًا`}
+          value={formatSyp(data.platformAvgCostPerKg)}
+          hint={`مقابل ${formatSyp(data.baselineCostPerKg)} منفردًا`}
         />
         <Tile
           label="متوسط الإشغال"
@@ -72,7 +73,7 @@ export function StatsPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3">
-        <Tile label="كغ تم تسليمها" value={formatWeight(data.deliveredKg)} />
+        <Tile label="كغ تم تسليمها" value={formatKg(data.deliveredKg)} />
         <Tile label="طلبات مسلّمة" value={formatNumber(data.deliveredRequests)} />
         <Tile label="رحلات عودة محمّلة" value={formatNumber(data.returnTripsWithLoad)} />
       </div>
