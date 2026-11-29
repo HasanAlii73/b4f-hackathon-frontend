@@ -1,0 +1,102 @@
+@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@700&family=Montserrat:wght@400;500;600;700&display=swap");
+
+.truck404-content {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100vh;
+  left: 3vmin;
+  font-family: "Poppins", sans-serif;
+}
+
+.truck404-four {
+  color: #142833;
+  font-size: 40vmin;
+  line-height: 1;
+  font-weight: 700;
+}
+
+.truck404-first {
+  position: relative;
+  left: 6vmin;
+  z-index: 1;
+}
+
+.truck404-second {
+  position: relative;
+  right: 18vmin;
+  z-index: 0;
+}
+
+/* Wheel positioning */
+.truck404-wheel {
+  position: relative;
+  z-index: 2;
+  left: -2vmin;
+  transform: scale(0.7);
+}
+
+.truck-wheel {
+  width: 30vmin;
+  height: 30vmin;
+  border: 5vmin solid #263238;
+  border-radius: 50%;
+  background: #424b50;
+  display: grid;
+  place-items: center;
+  position: relative;
+  animation: truck-wheel-spin 8s linear infinite;
+  box-shadow:
+    inset 0 0 0 1.5vmin #151d21,
+    0 1vmin 2vmin rgba(0, 0, 0, 0.2);
+}
+
+.truck-wheel::before {
+  content: "";
+  position: absolute;
+  inset: -4vmin;
+  border: 1.5vmin dashed #20292e;
+  border-radius: 50%;
+}
+
+.truck-wheel-rim {
+  width: 65%;
+  height: 65%;
+  border-radius: 50%;
+  border: 2vmin solid #aeb8bf;
+  background: #687780;
+  display: grid;
+  place-items: center;
+}
+
+.truck-wheel-hub {
+  width: 45%;
+  height: 45%;
+  border-radius: 50%;
+  background: #dce2e6;
+  border: 1vmin solid #89969e;
+  position: relative;
+}
+
+.truck-wheel-hub span {
+  position: absolute;
+  width: 0.8vmin;
+  height: 0.8vmin;
+  background: #35434b;
+  border-radius: 50%;
+}
+
+.truck-wheel-hub span:nth-child(1) { top: 15%; left: 45%; }
+.truck-wheel-hub span:nth-child(2) { top: 35%; right: 12%; }
+.truck-wheel-hub span:nth-child(3) { bottom: 15%; right: 25%; }
+.truck-wheel-hub span:nth-child(4) { bottom: 15%; left: 25%; }
+.truck-wheel-hub span:nth-child(5) { top: 35%; left: 12%; }
+.truck-wheel-hub span:nth-child(6) { top: 45%; left: 45%; }
+
+@keyframes truck-wheel-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
