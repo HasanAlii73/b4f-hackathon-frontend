@@ -1,4 +1,3 @@
-
 import { ButtonLink } from '@/components/ButtonLink'
 import './Truck404.css'
 
