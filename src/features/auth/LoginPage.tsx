@@ -75,7 +75,7 @@ export function LoginPage() {
       </form>
       <p className="mt-6 text-center text-sm text-muted">
         ليس لديك حساب؟{' '}
-        <Link to="/register" className="text-primary hover:underline">
+        <Link to="/register" className="font-semibold text-link hover:underline">
           إنشاء حساب
         </Link>
       </p>

@@ -1,17 +1,26 @@
 @import 'tailwindcss';
 
 @theme {
-  --color-primary: #5fe48f;
-  --color-primary-foreground: #002c2a;
-  --color-secondary: #004742;
-  --color-background: #1f4f4f;
-  --color-surface: #004742;
-  --color-surface-dark: #002c2a;
-  --color-foreground: #eceef2;
-  --color-muted: #b8c5c9;
-  --color-border: #60a88f;
-  --color-border-muted: #468f73;
-  --color-danger: #ffa198;
+  --color-background: #f6f8f7;
+  --color-surface: #ffffff;
+  --color-surface-muted: #edf2f0;
+  --color-foreground: #102321;
+  --color-muted: #60716e;
+  --color-border: #dce5e1;
+  --color-border-strong: #6c9293;
+  --color-primary: #1dc444;
+  --color-primary-hover: #24a551;
+  --color-primary-foreground: #041414;
+  --color-secondary: #ffffff;
+  --color-link: #1d5c3c;
+  --color-ring: #1d5c3c;
+  --color-nav: #041414;
+  --color-nav-foreground: #ffffff;
+  --color-nav-muted: #9fb6b9;
+  --color-danger: #c2413b;
+  /* for icons, borders and pill backgrounds, not small text */
+  --color-success: #1d5c3c;
+  --color-warning: #b7791f;
 
   --font-sans: 'Cairo Variable', 'Cairo', system-ui, sans-serif;
 }

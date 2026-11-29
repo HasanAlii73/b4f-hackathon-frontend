@@ -15,6 +15,40 @@ TODO: project description, to be set once the idea is chosen.
 
 The UI is Arabic and right-to-left (`<html lang="ar" dir="rtl">`). Prefer logical Tailwind utilities (`ms-*`, `me-*`, `ps-*`, `pe-*`, `start-*`, `end-*`) over `ml-*`/`mr-*`.
 
+## Theme
+
+"Fleet shipping": light pages, deep teal navigation and brand panels, signal green only for primary actions and progress. Tokens live in the `@theme` block of `src/index.css` and are used as Tailwind classes (`bg-primary`, `text-link`, `border-border-strong`, ...). The font is Cairo (Arabic and Latin).
+
+Rules:
+
+- Signal green (`primary`) is an action color: button fills, active indicators, progress. Never use it as a text color or as a focus ring on light backgrounds (only 2.3:1 on white).
+- Links and focus rings use `link` / `ring` (forest green, 7.9:1 on white).
+- Interactive control borders (inputs, secondary buttons) use `border-strong` (3.4:1 on white). Decorative card/panel borders use `border`.
+- Dark areas (top bar, brand panel) use `nav`, `nav-foreground`, `nav-muted`; on them the green indicator and focus ring may use `primary`.
+- Radius 8px (`rounded-lg`) for cards and controls. Restrained shadows only (`shadow-sm` at most). Transitions 150ms.
+
+| Token                | Hex       | Role                                                    |
+| -------------------- | --------- | ------------------------------------------------------- |
+| `background`         | `#f6f8f7` | Page background                                         |
+| `surface`            | `#ffffff` | Cards, inputs, sidebar                                  |
+| `surface-muted`      | `#edf2f0` | Hover and active backgrounds                            |
+| `foreground`         | `#102321` | Main text                                               |
+| `muted`              | `#60716e` | Secondary text                                          |
+| `border`             | `#dce5e1` | Decorative card/panel borders and dividers              |
+| `border-strong`      | `#6c9293` | Interactive control borders                             |
+| `primary`            | `#1dc444` | Signal green: action fills, active indicators, progress |
+| `primary-hover`      | `#24a551` | Primary hover fill                                      |
+| `primary-foreground` | `#041414` | Text on primary                                         |
+| `secondary`          | `#ffffff` | Secondary button fill                                   |
+| `link`               | `#1d5c3c` | Link text                                               |
+| `ring`               | `#1d5c3c` | Focus rings on light backgrounds                        |
+| `nav`                | `#041414` | Top bar and brand panel                                 |
+| `nav-foreground`     | `#ffffff` | Text on `nav`                                           |
+| `nav-muted`          | `#9fb6b9` | Secondary text and borders on `nav`                     |
+| `danger`             | `#c2413b` | Errors                                                  |
+| `success`            | `#1d5c3c` | Icons, borders and pill backgrounds, not small text     |
+| `warning`            | `#b7791f` | Icons, borders and pill backgrounds, not small text     |
+
 ## Getting started
 
 ```bash

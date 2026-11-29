@@ -3,6 +3,9 @@ import { cn } from '@/lib/cn'
 
 export function Card({ className, ...props }: ComponentProps<'div'>) {
   return (
-    <div {...props} className={cn('rounded-xl border border-border bg-surface p-6', className)} />
+    <div
+      {...props}
+      className={cn('rounded-lg border border-border bg-surface p-6 shadow-sm', className)}
+    />
   )
 }

@@ -7,7 +7,7 @@ export function Alert({ className, ...props }: ComponentProps<'div'>) {
       role="alert"
       {...props}
       className={cn(
-        'rounded-lg border border-danger bg-surface-dark p-3 text-sm text-danger',
+        'rounded-lg border border-danger bg-surface p-3 text-sm text-danger',
         className,
       )}
     />

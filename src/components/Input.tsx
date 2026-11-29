@@ -43,8 +43,8 @@ export function Input({
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy}
         className={cn(
-          'h-10 w-full rounded-lg border border-border bg-surface-dark px-3 text-start text-foreground placeholder:text-muted transition-colors',
-          'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:border-primary',
+          'h-10 w-full rounded-lg border border-border-strong bg-surface px-3 text-start text-foreground placeholder:text-muted transition-colors duration-150 motion-reduce:transition-none',
+          'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:border-ring',
           'disabled:cursor-not-allowed disabled:opacity-50',
           error && 'border-danger focus-visible:ring-danger focus-visible:border-danger',
           className,

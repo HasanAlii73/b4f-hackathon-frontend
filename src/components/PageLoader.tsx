@@ -2,7 +2,7 @@ export function PageLoader() {
   return (
     <div className="flex min-h-svh items-center justify-center gap-3 text-muted">
       <svg
-        className="size-6 animate-spin text-primary"
+        className="size-6 animate-spin text-link"
         viewBox="0 0 24 24"
         fill="none"
         aria-hidden="true"

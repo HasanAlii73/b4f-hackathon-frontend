@@ -18,24 +18,24 @@ export function AppLayout() {
 
   return (
     <div className="flex min-h-svh flex-col">
-      <header className="flex h-16 shrink-0 items-center justify-between border-b border-border-muted px-6">
-        <span className="text-lg font-bold">{APP_NAME}</span>
+      <header className="flex h-14 shrink-0 items-center justify-between bg-nav px-4 text-nav-foreground md:px-6">
+        <span className="text-lg font-extrabold">{APP_NAME}</span>
         <div className="flex items-center gap-3">
-          <span className="text-sm text-muted">{user?.name}</span>
-          <Button variant="ghost" size="sm" onClick={handleLogout}>
+          <span className="text-sm text-nav-muted">{user?.name}</span>
+          <Button variant="inverse" size="sm" onClick={handleLogout}>
             تسجيل الخروج
           </Button>
         </div>
       </header>
       <div className="flex flex-1 flex-col md:flex-row">
-        <nav className="border-b border-border-muted md:w-56 md:shrink-0 md:border-e md:border-b-0">
+        <nav className="border-b border-border bg-surface md:w-56 md:shrink-0 md:border-e md:border-b-0">
           <ul className="flex gap-1 overflow-x-auto p-2 md:flex-col md:overflow-x-visible md:p-4">
             {visibleItems.map((item) => (
               <li key={item.to} className="shrink-0">
                 <NavLink
                   to={item.to}
                   end
-                  className="block whitespace-nowrap rounded-lg px-3 py-2 text-muted transition-colors hover:bg-surface hover:text-foreground aria-[current=page]:bg-surface aria-[current=page]:text-primary"
+                  className="block whitespace-nowrap rounded-lg border-s-4 border-transparent px-3 py-2 text-muted transition-colors duration-150 motion-reduce:transition-none hover:bg-surface-muted hover:text-foreground aria-[current=page]:border-primary aria-[current=page]:bg-surface-muted aria-[current=page]:font-semibold aria-[current=page]:text-foreground"
                 >
                   {item.label}
                 </NavLink>
@@ -43,7 +43,7 @@ export function AppLayout() {
             ))}
           </ul>
         </nav>
-        <main className="min-w-0 flex-1 p-6">
+        <main className="min-w-0 flex-1 bg-background p-4 md:p-6">
           <Outlet />
         </main>
       </div>
