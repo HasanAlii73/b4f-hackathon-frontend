@@ -1,0 +1,435 @@
+
+.truck-scene {
+  --scene-duration: 11s;
+
+  --road-bg: #1b1f29;
+  --gradient-start: #fdfeff;
+  --gradient-end: #c9d0e2;
+  --truck-blue: #234df3;
+  --roof-blue: #758aff;
+  --beam-color: #d8e37a;
+  --window-color: #1c1e2c;
+  --window-reflex: #383a47;
+
+  position: relative;
+  aspect-ratio: 4.1 / 1;
+  flex: 0 0 auto;
+}
+
+/* ROAD */
+
+.truck-road {
+  position: absolute;
+  inset: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  overflow: hidden;
+  border-radius: 9999px;
+  background: var(--road-bg);
+  isolation: isolate;
+}
+
+/* CARGO */
+
+.truck-load {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+
+  width: 8.13%;
+  height: 33.33%;
+
+  border-radius: 2px;
+  background: linear-gradient(
+    to bottom,
+    #ddd2af,
+    #c4b173
+  );
+
+  transform: translateX(-200%);
+
+  animation: truck-load-move
+    var(--scene-duration)
+    ease-in-out infinite;
+}
+
+.truck-load::before {
+  position: absolute;
+  top: 50%;
+
+  display: block;
+  width: 100%;
+  height: 4px;
+
+  background: #a88d58;
+  content: "";
+
+  transform: translateY(-50%);
+}
+
+/* TRUCK */
+
+.truck-vehicle {
+  position: relative;
+  z-index: 2;
+
+  display: flex;
+  width: 40%;
+  height: 75%;
+  flex: 0 0 auto;
+
+  transform: translateX(700px);
+
+  animation: truck-drive
+    var(--scene-duration)
+    linear infinite;
+}
+
+/* CARGO AREA */
+
+.truck-load-area {
+  position: relative;
+
+  width: 80%;
+  height: 100%;
+
+  border-radius: 5px;
+
+  background: linear-gradient(
+    to bottom,
+    var(--gradient-start),
+    var(--gradient-end)
+  );
+}
+
+/* REAR DOORS */
+
+.truck-door {
+  position: absolute;
+  z-index: -1;
+  left: 2px;
+
+  width: 4px;
+  height: calc(50% - 4px);
+
+  border-radius: 2px;
+  background: var(--gradient-start);
+}
+
+.truck-door-left {
+  top: 5px;
+  transform-origin: top left;
+
+  animation: truck-door-left
+    var(--scene-duration)
+    ease-in-out infinite;
+}
+
+.truck-door-right {
+  bottom: 5px;
+  transform-origin: bottom left;
+
+  animation: truck-door-right
+    var(--scene-duration)
+    ease-in-out infinite;
+}
+
+/* COCKPIT */
+
+.truck-cockpit {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+
+  width: 25%;
+  height: 100%;
+  margin-left: 2px;
+
+  border-radius: 0 15px 15px 0;
+  background: var(--truck-blue);
+}
+
+/* ROOF */
+
+.truck-cockpit-roof {
+  width: 35%;
+  height: 100%;
+
+  border-radius: 5px;
+  background: var(--roof-blue);
+
+  clip-path: polygon(
+    0 0,
+    80% 5%,
+    80% 95%,
+    0 100%
+  );
+}
+
+/* WINDOW */
+
+.truck-front-window {
+  position: relative;
+  left: -3px;
+
+  width: 40%;
+  height: calc(100% - 10px);
+
+  border-radius: 0 80px 80px 0 /
+    0 80px 80px 0;
+
+  background: linear-gradient(
+    20deg,
+    var(--window-color) 50%,
+    var(--window-reflex) 50%,
+    var(--window-reflex) 60%,
+    var(--window-color) 60%,
+    var(--window-color) 70%,
+    var(--window-reflex) 70%,
+    var(--window-reflex) 80%,
+    var(--window-color) 80%
+  );
+}
+
+/* HEADLIGHTS */
+
+.truck-light {
+  position: absolute;
+  right: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 2px;
+  height: 10px;
+
+  border-radius: 2px;
+  background: var(--beam-color);
+}
+
+.truck-light-left {
+  top: 6px;
+}
+
+.truck-light-right {
+  bottom: 6px;
+}
+
+/* LIGHT BEAM */
+
+.truck-light-beam {
+  position: absolute;
+  left: 0;
+
+  width: 0;
+  height: 45px;
+
+  opacity: 0;
+
+  background: linear-gradient(
+    to right,
+    rgb(216 227 122 / 90%),
+    rgb(216 227 122 / 0%) 80%
+  );
+
+  clip-path: polygon(
+    0 18px,
+    100% 0,
+    100% 100%,
+    0 27px
+  );
+
+  filter: blur(4px);
+
+  animation: truck-beams
+    var(--scene-duration)
+    ease-in-out infinite;
+}
+
+/* ROAD LANE */
+
+.truck-lane {
+  position: absolute;
+  z-index: 1;
+
+  width: 110%;
+  height: 4px;
+
+  transform: translateX(110%);
+
+  animation: truck-lane
+    var(--scene-duration)
+    linear infinite;
+}
+
+.truck-lane::before {
+  display: block;
+
+  width: 100%;
+  height: 100%;
+
+  background-image: linear-gradient(
+    to right,
+    #fff 30%,
+    rgb(255 255 255 / 0%) 0%
+  );
+
+  background-position: bottom;
+  background-repeat: repeat-x;
+  background-size: 30px 4px;
+
+  content: "";
+}
+
+/* ANIMATION CONTROL */
+
+.truck-scene.is-paused *,
+.truck-scene.is-paused *::before,
+.truck-scene.is-paused *::after {
+  animation-play-state: paused !important;
+}
+
+/* KEYFRAMES */
+
+/* Cargo moves into the truck */
+
+@keyframes truck-load-move {
+  0%, 5% {
+    transform: translateX(-200%);
+  }
+
+  12%, 20% {
+    transform: translateX(20%);
+  }
+
+  29%, 100% {
+    transform: translateX(100%);
+  }
+}
+
+/* Truck movement */
+
+@keyframes truck-drive {
+  0% {
+    transform: translateX(700px);
+  }
+
+  14%, 34% {
+    transform: translateX(-10px);
+  }
+
+  43% {
+    transform: translateX(100px);
+  }
+
+  57% {
+    transform: translateX(-130px);
+  }
+
+  72% {
+    transform: translateX(500px);
+  }
+
+  100% {
+    transform: translateX(700px);
+  }
+}
+
+/* Left door */
+
+@keyframes truck-door-left {
+  0%, 16%, 100% {
+    transform: rotate(0);
+  }
+
+  22%, 29% {
+    transform: rotate(110deg);
+  }
+
+  33% {
+    transform: rotate(0);
+  }
+}
+
+/* Right door */
+
+@keyframes truck-door-right {
+  0%, 16%, 100% {
+    transform: rotate(0);
+  }
+
+  22%, 29% {
+    transform: rotate(-110deg);
+  }
+
+  33% {
+    transform: rotate(0);
+  }
+}
+
+/* Headlights */
+
+@keyframes truck-beams {
+  0%, 35% {
+    width: 0;
+    opacity: 0;
+  }
+
+  42%, 65% {
+    width: 60px;
+    opacity: 1;
+  }
+
+  76%, 100% {
+    width: 0;
+    opacity: 0;
+  }
+}
+
+/* Moving road */
+
+@keyframes truck-lane {
+  0%, 35% {
+    transform: translateX(110%);
+    opacity: 1;
+  }
+
+  44% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+
+  68% {
+    transform: translateX(-30px);
+    opacity: 1;
+  }
+
+  78%, 100% {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+}
+
+/* Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+  .truck-scene *,
+  .truck-scene *::before,
+  .truck-scene *::after {
+    animation: none !important;
+  }
+
+  .truck-load {
+    transform: translateX(20%);
+  }
+
+  .truck-vehicle {
+    transform: translateX(-10px);
+  }
+}
