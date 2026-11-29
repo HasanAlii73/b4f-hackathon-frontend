@@ -8,14 +8,10 @@ import { Input } from '@/components/Input'
 import TruckLoader from '@/components/truck-loader/TruckLoader'
 import * as driverService from '@/services/driver/driverService'
 import type { CreateTripPayload } from '@/types'
+import { formatDateTime, formatKg } from '@/lib/format'
 import { EmptyState, RouteLine, SelectField } from './common'
-import {
-  TRUCK_TYPE_LABELS,
-  driverErrorMessage,
-  formatDateTime,
-  formatWeight,
-  useAsyncData,
-} from './helpers'
+import { driverErrorMessage } from './errorMessages'
+import { TRUCK_TYPE_LABELS, useAsyncData } from './helpers'
 
 type StopDraft = { cityId: string; expectedTime: string }
 type FormErrors = { truckId?: string; pricePerKg?: string; returnOfTripId?: string; stops?: string }
@@ -164,7 +160,7 @@ export function AddTripPage() {
               {trucks.map((truck) => (
                 <option key={truck.id} value={truck.id}>
                   {truck.plateNumber} — {TRUCK_TYPE_LABELS[truck.type]} —{' '}
-                  {formatWeight(truck.capacityKg)}
+                  {formatKg(truck.capacityKg)}
                 </option>
               ))}
             </SelectField>
@@ -294,7 +290,7 @@ export function AddTripPage() {
           <div className="flex flex-col gap-3 border-t border-border-muted pt-5 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-sm text-muted">
               {selectedTruck
-                ? `السعة: ${formatWeight(selectedTruck.capacityKg)}`
+                ? `السعة: ${formatKg(selectedTruck.capacityKg)}`
                 : 'اختر شاحنة لعرض السعة'}
             </p>
             <Button type="submit" size="lg" loading={submitting} className="w-full sm:w-auto">
