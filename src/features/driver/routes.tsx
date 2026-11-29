@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { MyTrucksPage } from './MyTrucksPage'
 import { DeliverPage } from './DeliverPage'
 import { MyTripsPage } from './MyTripsPage'
 import { RequestsPage } from './RequestsPage'
@@ -10,6 +11,7 @@ export type DriverRoute = {
 }
 
 // TODO: expand as driver/stats pages are added; Hasan wires these into src/app/router.tsx
+export const driverRoutes: DriverRoute[] = [{ path: 'driver/trucks', element: <MyTrucksPage /> }]
 export const driverRoutes: DriverRoute[] = [
   { path: 'driver/trips', element: <MyTripsPage /> },
   { path: 'driver/trips/:id', element: <TripDetailsPage /> },
