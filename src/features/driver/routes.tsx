@@ -11,8 +11,8 @@ export type DriverRoute = {
 }
 
 // TODO: expand as driver/stats pages are added; Hasan wires these into src/app/router.tsx
-export const driverRoutes: DriverRoute[] = [{ path: 'driver/trucks', element: <MyTrucksPage /> }]
 export const driverRoutes: DriverRoute[] = [
+  { path: 'driver/trucks', element: <MyTrucksPage /> },
   { path: 'driver/trips', element: <MyTripsPage /> },
   { path: 'driver/trips/:id', element: <TripDetailsPage /> },
   { path: 'driver/requests', element: <RequestsPage /> },
