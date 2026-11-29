@@ -1,0 +1,113 @@
+import { useState, type FormEvent } from 'react'
+import { useParams } from 'react-router'
+import { Alert } from '@/components/Alert'
+import { Button } from '@/components/Button'
+import { ButtonLink } from '@/components/ButtonLink'
+import { Card } from '@/components/Card'
+import { Input } from '@/components/Input'
+import TruckLoader from '@/components/truck-loader/TruckLoader'
+import * as driverService from '@/services/driver/driverService'
+import { EmptyState, RequestStatusBadge } from './common'
+import { driverErrorMessage, formatDateTime, formatMoney, formatWeight, useAsyncData } from './helpers'
+
+function whatsappUrl(phone: string) {
+  return `https://wa.me/${phone.replace(/\D/g, '')}`
+}
+
+export function DeliverPage() {
+  const { id } = useParams()
+  const requestId = id ?? ''
+  const request = useAsyncData(() => driverService.getRequest(requestId), [requestId])
+  const [code, setCode] = useState('')
+  const [codeError, setCodeError] = useState('')
+  const [submitError, setSubmitError] = useState('')
+  const [submitting, setSubmitting] = useState(false)
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setSubmitError('')
+    if (!/^\d{6}$/.test(code)) {
+      setCodeError('أدخل رمزًا مكوّنًا من 6 أرقام')
+      return
+    }
+    setCodeError('')
+    setSubmitting(true)
+    try {
+      await driverService.deliverRequest(requestId, { deliveryCode: code })
+      setCode('')
+      await request.reload()
+    } catch (error) {
+      setSubmitError(driverErrorMessage(error))
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  if (!id) return <Alert>معرّف الطلب غير موجود</Alert>
+  if (request.loading) return <Card className="flex min-h-64 items-center justify-center p-6"><TruckLoader size={120} label="جارٍ تحميل الطلب" /></Card>
+  if (request.error) return <Alert>{request.error}</Alert>
+  const data = request.data
+  if (!data) return <Alert>الطلب غير موجود</Alert>
+
+  if (data.status === 'delivered') {
+    return (
+      <EmptyState
+        title="تم التسليم"
+        description="سُجّل هذا الطلب كمُسلَّم بنجاح."
+        action={<ButtonLink to="/driver/requests" variant="secondary">رجوع للطلبات</ButtonLink>}
+      />
+    )
+  }
+  if (data.status !== 'accepted') {
+    return <Alert>لا يمكن تأكيد التسليم إلا بعد قبول الطلب.</Alert>
+  }
+
+  return (
+    <div className="mx-auto max-w-2xl space-y-6">
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold">تأكيد التسليم</h1>
+          <p className="mt-2 text-sm text-muted">أدخل رمز التسليم الذي أعطاه المستلم.</p>
+        </div>
+        <RequestStatusBadge status={data.status} />
+      </div>
+
+      <Card className="p-5">
+        <dl className="grid gap-3 text-sm sm:grid-cols-2">
+          <div><dt className="text-xs text-muted">الشاحن</dt><dd className="font-semibold">{data.shipper.name}</dd></div>
+          <div><dt className="text-xs text-muted">المنتج</dt><dd className="font-semibold">{data.productType} • {formatWeight(data.weightKg)}</dd></div>
+          <div><dt className="text-xs text-muted">الاستلام</dt><dd className="font-semibold">{data.pickupStop.cityName}</dd></div>
+          <div><dt className="text-xs text-muted">التسليم</dt><dd className="font-semibold">{data.dropoffStop.cityName}</dd></div>
+          <div><dt className="text-xs text-muted">السعر</dt><dd className="font-semibold">{formatMoney(data.totalPrice)}</dd></div>
+          <div><dt className="text-xs text-muted">وقت الطلب</dt><dd className="font-semibold">{formatDateTime(data.createdAt)}</dd></div>
+        </dl>
+        {data.shipper.phone && (
+          <div className="mt-4">
+            <ButtonLink to={whatsappUrl(data.shipper.phone)} target="_blank" rel="noreferrer" variant="secondary" size="sm">واتساب الشاحن</ButtonLink>
+          </div>
+        )}
+      </Card>
+
+      <Card className="p-5">
+        <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+          {submitError && <Alert>{submitError}</Alert>}
+          <Input
+            label="رمز التسليم"
+            value={code}
+            onChange={(event) => setCode(event.target.value.replace(/\D/g, '').slice(0, 6))}
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            maxLength={6}
+            placeholder="000000"
+            error={codeError}
+            required
+          />
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <Button type="submit" size="lg" loading={submitting} className="w-full sm:w-auto">تأكيد التسليم</Button>
+            <ButtonLink to="/driver/requests" variant="secondary" size="lg" className="w-full sm:w-auto">إلغاء</ButtonLink>
+          </div>
+        </form>
+      </Card>
+    </div>
+  )
+}

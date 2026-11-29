@@ -1,0 +1,80 @@
+import { useState } from 'react'
+import { Alert } from '@/components/Alert'
+import { ButtonLink } from '@/components/ButtonLink'
+import { Card } from '@/components/Card'
+import TruckLoader from '@/components/truck-loader/TruckLoader'
+import * as driverService from '@/services/driver/driverService'
+import type { TripStatus } from '@/services/driver/types'
+import { EmptyState, RouteLine, SelectField, StatusBadge } from './common'
+import { TRIP_STATUS_LABELS, formatDateTime, formatNumber, formatWeight, useAsyncData } from './helpers'
+
+const STATUS_OPTIONS: { value: '' | TripStatus; label: string }[] = [
+  { value: '', label: 'كل الحالات' },
+  { value: 'scheduled', label: TRIP_STATUS_LABELS.scheduled },
+  { value: 'in_progress', label: TRIP_STATUS_LABELS.in_progress },
+  { value: 'completed', label: TRIP_STATUS_LABELS.completed },
+  { value: 'cancelled', label: TRIP_STATUS_LABELS.cancelled },
+]
+
+export function MyTripsPage() {
+  const [status, setStatus] = useState<'' | TripStatus>('')
+  const trips = useAsyncData(() => driverService.getMyTrips(status || undefined), [status])
+
+  if (trips.loading) {
+    return <Card className="flex min-h-64 items-center justify-center p-6"><TruckLoader size={120} label="جارٍ تحميل الرحلات" /></Card>
+  }
+  if (trips.error) return <Alert>{trips.error}</Alert>
+
+  const list = trips.data ?? []
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-bold">رحلاتي</h1>
+          <p className="mt-2 text-sm text-muted">متابعة رحلاتك مرتبة حسب وقت المغادرة.</p>
+        </div>
+        <div className="w-full sm:w-56">
+          <SelectField label="تصفية حسب الحالة" value={status} onChange={(event) => setStatus(event.target.value as '' | TripStatus)}>
+            {STATUS_OPTIONS.map((option) => <option key={option.value || 'all'} value={option.value}>{option.label}</option>)}
+          </SelectField>
+        </div>
+      </div>
+
+      {list.length === 0 ? (
+        <EmptyState
+          title="لا توجد رحلات"
+          description="أنشئ رحلتك الأولى ليظهر للسائقين والشاحنين المناسبين."
+          action={<ButtonLink to="/driver/trips/new" size="lg">أضف رحلة</ButtonLink>}
+        />
+      ) : (
+        <div className="space-y-4">
+          {list.map((trip) => (
+            <Card key={trip.id} className="p-5">
+              <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+                <div className="min-w-0 flex-1 space-y-3">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <StatusBadge status={trip.status} />
+                    {trip.returnOfTripId && <span className="rounded-full bg-surface-dark px-3 py-1 text-xs font-bold text-muted">رحلة عودة</span>}
+                  </div>
+                  <RouteLine stops={trip.stops.map((stop) => ({ cityName: stop.cityName }))} />
+                  <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
+                    <div><dt className="text-xs text-muted">المغادرة</dt><dd className="font-semibold">{formatDateTime(trip.departureTime)}</dd></div>
+                    <div><dt className="text-xs text-muted">الشاحنة</dt><dd className="font-semibold">{trip.truck.plateNumber}</dd></div>
+                    <div><dt className="text-xs text-muted">السعة</dt><dd className="font-semibold">{formatWeight(trip.capacityKg)}</dd></div>
+                    <div><dt className="text-xs text-muted">سعر الكيلو</dt><dd className="font-semibold">{formatNumber(trip.pricePerKg)} ل.س</dd></div>
+                  </dl>
+                </div>
+                <div className="flex flex-col gap-2 sm:flex-row lg:flex-col">
+                  <ButtonLink to={`/driver/trips/${trip.id}`} variant="secondary" size="sm">التفاصيل</ButtonLink>
+                  {(trip.status === 'scheduled' || trip.status === 'completed') && (
+                    <ButtonLink to={`/driver/trips/new?returnOfTripId=${trip.id}`} variant="ghost" size="sm">رحلة عودة</ButtonLink>
+                  )}
+                </div>
+              </div>
+            </Card>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}

@@ -1,31 +1,68 @@
-import axios, { isAxiosError } from 'axios'
-import { getToken } from '@/lib/tokenStorage'
+import axios, { isAxiosError, type InternalAxiosRequestConfig } from 'axios'
+import { clearTokens, getAccessToken } from '@/lib/tokenStorage'
 
-const AUTH_ENDPOINTS = ['/auth/login', '/auth/register']
+const API_URL = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '')
+const NO_REFRESH_ENDPOINTS = ['/auth/login', '/auth/register', '/auth/refresh', '/auth/logout']
+
+type RetriableConfig = InternalAxiosRequestConfig & { _retried?: boolean }
 
 let unauthorizedHandler: (() => void) | null = null
+let refreshHandler: (() => Promise<unknown>) | null = null
+let refreshPromise: Promise<unknown> | null = null
 
 export function setUnauthorizedHandler(fn: (() => void) | null) {
   unauthorizedHandler = fn
 }
 
+export function setRefreshHandler(fn: (() => Promise<unknown>) | null) {
+  refreshHandler = fn
+}
+
 export const http = axios.create({
-  baseURL: import.meta.env.VITE_API_URL,
+  baseURL: `${API_URL}/api`,
 })
 
 http.interceptors.request.use((config) => {
-  const token = getToken()
+  const token = getAccessToken()
   if (token) config.headers.set('Authorization', `Bearer ${token}`)
   return config
 })
 
+// every request that fails while a refresh is running waits on the same promise
+function refreshOnce() {
+  if (!refreshHandler) return Promise.reject(new Error('No refresh handler registered'))
+  refreshPromise ??= refreshHandler().finally(() => {
+    refreshPromise = null
+  })
+  return refreshPromise
+}
+
+function endSession() {
+  clearTokens()
+  unauthorizedHandler?.()
+}
+
 http.interceptors.response.use(
   (response) => response,
-  (error: unknown) => {
-    if (isAxiosError(error) && error.response?.status === 401) {
-      const url = error.config?.url ?? ''
-      if (!AUTH_ENDPOINTS.some((endpoint) => url.endsWith(endpoint))) unauthorizedHandler?.()
+  async (error: unknown) => {
+    if (!isAxiosError(error) || error.response?.status !== 401 || !error.config) throw error
+
+    const config: RetriableConfig = error.config
+    const url = config.url ?? ''
+    if (NO_REFRESH_ENDPOINTS.some((endpoint) => url.endsWith(endpoint))) throw error
+
+    if (config._retried) {
+      endSession()
+      throw error
     }
-    return Promise.reject(error)
+    config._retried = true
+
+    try {
+      await refreshOnce()
+    } catch {
+      endSession()
+      throw error
+    }
+    return http(config)
   },
 )

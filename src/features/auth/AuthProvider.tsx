@@ -1,10 +1,9 @@
-import { isAxiosError } from 'axios'
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { AppError } from '@/lib/errors'
-import { clearToken, getToken, setToken } from '@/lib/tokenStorage'
+import { parseApiError } from '@/lib/errors'
+import { clearTokens, getAccessToken, setTokens } from '@/lib/tokenStorage'
 import * as authService from '@/services/authService'
 import { setUnauthorizedHandler } from '@/services/http'
-import type { LoginPayload, RegisterPayload, User } from '@/types/auth'
+import type { AuthResponse, LoginPayload, RegisterPayload, User } from '@/types/auth'
 import { AuthContext, type AuthContextValue, type AuthStatus } from './AuthContext'
 
 type AuthState = {
@@ -15,23 +14,21 @@ type AuthState = {
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<AuthState>(() => ({
     user: null,
-    status: getToken() ? 'loading' : 'unauthenticated',
+    status: getAccessToken() ? 'loading' : 'unauthenticated',
   }))
 
   useEffect(() => {
-    if (!getToken()) return
+    if (!getAccessToken()) return
     let cancelled = false
     authService
-      .getMe()
+      .me()
       .then((user) => {
         if (!cancelled) setState({ user, status: 'authenticated' })
       })
       .catch((error: unknown) => {
         if (cancelled) return
-        const invalidToken =
-          (isAxiosError(error) && error.response?.status === 401) || error instanceof AppError
-        // keep the token on network/server errors so a reload can retry it
-        if (invalidToken) clearToken()
+        // keep the tokens on network/server errors so a reload can retry them
+        if (parseApiError(error).status === 401) clearTokens()
         setState({ user: null, status: 'unauthenticated' })
       })
     return () => {
@@ -39,27 +36,37 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
-  const logout = useCallback(() => {
-    clearToken()
+  const endSession = useCallback(() => {
+    clearTokens()
     setState({ user: null, status: 'unauthenticated' })
   }, [])
 
-  const login = useCallback(async (payload: LoginPayload) => {
-    const { accessToken, user } = await authService.login(payload)
-    setToken(accessToken)
+  const startSession = useCallback(({ accessToken, refreshToken, user }: AuthResponse) => {
+    setTokens({ accessToken, refreshToken })
     setState({ user, status: 'authenticated' })
   }, [])
 
-  const register = useCallback(async (payload: RegisterPayload) => {
-    const { accessToken, user } = await authService.register(payload)
-    setToken(accessToken)
-    setState({ user, status: 'authenticated' })
-  }, [])
+  const logout = useCallback(() => {
+    authService.logout().catch(() => {
+      // the session ends locally even if the server call fails
+    })
+    endSession()
+  }, [endSession])
+
+  const login = useCallback(
+    async (payload: LoginPayload) => startSession(await authService.login(payload)),
+    [startSession],
+  )
+
+  const register = useCallback(
+    async (payload: RegisterPayload) => startSession(await authService.register(payload)),
+    [startSession],
+  )
 
   useEffect(() => {
-    setUnauthorizedHandler(logout)
+    setUnauthorizedHandler(endSession)
     return () => setUnauthorizedHandler(null)
-  }, [logout])
+  }, [endSession])
 
   const value = useMemo<AuthContextValue>(
     () => ({ ...state, login, register, logout }),

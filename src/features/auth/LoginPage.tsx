@@ -4,7 +4,7 @@ import { Alert } from '@/components/Alert'
 import { Button } from '@/components/Button'
 import { Input } from '@/components/Input'
 import { USE_MOCK } from '@/lib/constants'
-import { getErrorMessage } from '@/lib/errors'
+import { getErrorMessage, parseApiError } from '@/lib/errors'
 import { useAuth } from './useAuth'
 import { validateLogin, type FieldErrors, type LoginValues } from './validation'
 
@@ -36,7 +36,11 @@ export function LoginPage() {
     try {
       await login({ email: values.email.trim(), password: values.password })
     } catch (error) {
-      setSubmitError(getErrorMessage(error))
+      setSubmitError(
+        parseApiError(error).status === 401
+          ? 'البريد الإلكتروني أو كلمة المرور غير صحيحة'
+          : getErrorMessage(error),
+      )
       setSubmitting(false)
     }
   }
@@ -81,7 +85,8 @@ export function LoginPage() {
       </p>
       {USE_MOCK && (
         <p className="mt-4 text-center text-xs text-muted">
-          بيانات تجريبية: <span dir="ltr">admin@example.com / 123456</span>
+          <bdi dir="ltr">shipper@example.com</bdi> أو <bdi dir="ltr">driver@example.com</bdi> (كلمة
+          المرور <bdi dir="ltr">Demo@1234567</bdi>)
         </p>
       )}
     </>

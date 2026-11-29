@@ -1,24 +1,35 @@
-const TOKEN_KEY = 'auth_token'
+const ACCESS_TOKEN_KEY = 'access_token'
+const REFRESH_TOKEN_KEY = 'refresh_token'
 
-export function getToken(): string | null {
+function read(key: string): string | null {
   try {
-    return localStorage.getItem(TOKEN_KEY)
+    return localStorage.getItem(key)
   } catch {
     return null
   }
 }
 
-export function setToken(token: string) {
+export function getAccessToken(): string | null {
+  return read(ACCESS_TOKEN_KEY)
+}
+
+export function getRefreshToken(): string | null {
+  return read(REFRESH_TOKEN_KEY)
+}
+
+export function setTokens({ accessToken, refreshToken }: { accessToken: string; refreshToken: string }) {
   try {
-    localStorage.setItem(TOKEN_KEY, token)
+    localStorage.setItem(ACCESS_TOKEN_KEY, accessToken)
+    localStorage.setItem(REFRESH_TOKEN_KEY, refreshToken)
   } catch {
     // storage unavailable
   }
 }
 
-export function clearToken() {
+export function clearTokens() {
   try {
-    localStorage.removeItem(TOKEN_KEY)
+    localStorage.removeItem(ACCESS_TOKEN_KEY)
+    localStorage.removeItem(REFRESH_TOKEN_KEY)
   } catch {
     // storage unavailable
   }
