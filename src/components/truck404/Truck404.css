@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@700&family=Montserrat:wght@400;500;600;700&display=swap");
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@700&family=Montserrat:wght@400;500;600;700&display=swap');
 
 .truck404-content {
   position: relative;
@@ -8,7 +8,7 @@
   width: 100%;
   height: 100vh;
   left: 3vmin;
-  font-family: "Poppins", sans-serif;
+  font-family: 'Poppins', sans-serif;
 }
 
 .truck404-four {
@@ -54,7 +54,7 @@
 }
 
 .truck-wheel::before {
-  content: "";
+  content: '';
   position: absolute;
   inset: -4vmin;
   border: 1.5vmin dashed #20292e;
@@ -88,12 +88,30 @@
   border-radius: 50%;
 }
 
-.truck-wheel-hub span:nth-child(1) { top: 15%; left: 45%; }
-.truck-wheel-hub span:nth-child(2) { top: 35%; right: 12%; }
-.truck-wheel-hub span:nth-child(3) { bottom: 15%; right: 25%; }
-.truck-wheel-hub span:nth-child(4) { bottom: 15%; left: 25%; }
-.truck-wheel-hub span:nth-child(5) { top: 35%; left: 12%; }
-.truck-wheel-hub span:nth-child(6) { top: 45%; left: 45%; }
+.truck-wheel-hub span:nth-child(1) {
+  top: 15%;
+  left: 45%;
+}
+.truck-wheel-hub span:nth-child(2) {
+  top: 35%;
+  right: 12%;
+}
+.truck-wheel-hub span:nth-child(3) {
+  bottom: 15%;
+  right: 25%;
+}
+.truck-wheel-hub span:nth-child(4) {
+  bottom: 15%;
+  left: 25%;
+}
+.truck-wheel-hub span:nth-child(5) {
+  top: 35%;
+  left: 12%;
+}
+.truck-wheel-hub span:nth-child(6) {
+  top: 45%;
+  left: 45%;
+}
 
 @keyframes truck-wheel-spin {
   to {

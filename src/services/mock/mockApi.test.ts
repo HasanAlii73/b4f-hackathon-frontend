@@ -1,0 +1,203 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { setMockDelay } from './db'
+import { setTokens } from '@/lib/tokenStorage'
+import { mockApi } from './index'
+import { SEED_TRIP_IDS } from './shared'
+
+// in-memory localStorage stub (node has none)
+function createMemoryStorage(): Storage {
+  const map = new Map<string, string>()
+  return {
+    get length() {
+      return map.size
+    },
+    clear: () => map.clear(),
+    getItem: (key: string) => (map.has(key) ? map.get(key)! : null),
+    key: (index: number) => [...map.keys()][index] ?? null,
+    removeItem: (key: string) => {
+      map.delete(key)
+    },
+    setItem: (key: string, value: string) => {
+      map.set(key, String(value))
+    },
+  }
+}
+
+const SHIPPER1 = '65f100000000000000000001'
+const DRIVER1 = '65f100000000000000000002'
+const DRIVER2 = '65f100000000000000000003'
+
+const CITY = {
+  latakia: '65f200000000000000000000',
+  jableh: '65f200000000000000000001',
+  baniyas: '65f200000000000000000002',
+  tartus: '65f200000000000000000003',
+  homs: '65f200000000000000000004',
+  damascus: '65f200000000000000000005',
+} as const
+
+const T1 = SEED_TRIP_IDS.corridor // Latakia -> Damascus, driver1, scheduled
+const T2 = SEED_TRIP_IDS.returnTrip // Damascus -> Latakia, driver1, scheduled
+const T3 = SEED_TRIP_IDS.short // Tartus -> Homs -> Damascus, driver2, cap 1200
+
+function actAs(userId: string) {
+  setTokens({ accessToken: `mock-access-${userId}`, refreshToken: `mock-refresh-${userId}` })
+}
+
+function futureIso(hours = 30) {
+  return new Date(Date.now() + hours * 3_600_000).toISOString()
+}
+
+async function expectAppError(promise: Promise<unknown>, status: number, code?: string) {
+  await expect(promise).rejects.toMatchObject({ status, ...(code ? { code } : {}) })
+}
+
+// creates a load as shipper1 and returns it
+async function createLoad(overrides: Partial<Parameters<typeof mockApi.loads.create>[0]> = {}) {
+  actAs(SHIPPER1)
+  return mockApi.loads.create({
+    productType: 'طماطم',
+    weightKg: 100,
+    pickupCityId: CITY.tartus,
+    dropoffCityId: CITY.homs,
+    readyTime: futureIso(26),
+    ...overrides,
+  })
+}
+
+// creates a request on `tripId` for a fresh load and returns it (shipper view)
+async function createRequestOn(
+  tripId: string,
+  loadOverrides: Partial<Parameters<typeof mockApi.loads.create>[0]> = {},
+) {
+  const load = await createLoad(loadOverrides)
+  return mockApi.requests.create({ loadId: load.id, tripId })
+}
+
+describe('mockApi request lifecycle', () => {
+  beforeEach(() => {
+    vi.stubGlobal('localStorage', createMemoryStorage())
+    setMockDelay(0)
+  })
+
+  it('(a) pending requests do not reserve capacity, accepted ones do', async () => {
+    const request = await createRequestOn(T3, { weightKg: 500 })
+    actAs(DRIVER2)
+    const before = await mockApi.trips.get(T3)
+    expect(before.segments[0].remainingKg).toBe(1200)
+
+    await mockApi.requests.respond(request.id, { status: 'accepted' })
+    const after = await mockApi.trips.get(T3)
+    expect(after.segments[0].remainingKg).toBe(700)
+    expect(after.segments[0].usedKg).toBe(500)
+  })
+
+  it('(b) accept reveals the code and driver phone to the shipper only', async () => {
+    const request = await createRequestOn(T3, { weightKg: 100 })
+    actAs(DRIVER2)
+    await mockApi.requests.respond(request.id, { status: 'accepted' })
+
+    actAs(SHIPPER1)
+    const forShipper = await mockApi.requests.get(request.id)
+    expect(forShipper.deliveryCode).toMatch(/^\d{6}$/)
+    expect(forShipper.driver.phone).not.toBeNull()
+
+    actAs(DRIVER2)
+    const forDriver = await mockApi.requests.get(request.id)
+    expect(forDriver.deliveryCode).toBeNull()
+    expect(forDriver.shipper.phone).not.toBeNull()
+  })
+
+  it('(c) wrong code fails, 5 wrong codes give 429, the right code delivers', async () => {
+    // request A: wrong codes until rate limited
+    const limited = await createRequestOn(T3, { weightKg: 100 })
+    actAs(DRIVER2)
+    await mockApi.requests.respond(limited.id, { status: 'accepted' })
+    actAs(SHIPPER1)
+    const codeA = (await mockApi.requests.get(limited.id)).deliveryCode!
+
+    actAs(DRIVER2)
+    for (let i = 0; i < 5; i += 1) {
+      const wrong = codeA === '000000' ? '111111' : '000000'
+      await expectAppError(
+        mockApi.requests.deliver(limited.id, { deliveryCode: wrong }),
+        400,
+        'INVALID_DELIVERY_CODE',
+      )
+    }
+    await expectAppError(mockApi.requests.deliver(limited.id, { deliveryCode: codeA }), 429)
+
+    // request B on the outbound corridor leg: the right code delivers
+    const ok = await createRequestOn(T1, {
+      pickupCityId: CITY.baniyas,
+      dropoffCityId: CITY.tartus,
+      weightKg: 100,
+    })
+    actAs(DRIVER1)
+    await mockApi.requests.respond(ok.id, { status: 'accepted' })
+    actAs(SHIPPER1)
+    const codeB = (await mockApi.requests.get(ok.id)).deliveryCode!
+    actAs(DRIVER1)
+    const delivered = await mockApi.requests.deliver(ok.id, { deliveryCode: codeB })
+    expect(delivered.status).toBe('delivered')
+    expect(delivered.deliveredAt).not.toBeNull()
+  })
+
+  it('(d) a reversed-direction trip does not match', async () => {
+    // Latakia -> Damascus load: T2 goes Damascus -> Latakia, so it must not match
+    const load = await createLoad({
+      pickupCityId: CITY.latakia,
+      dropoffCityId: CITY.damascus,
+      weightKg: 100,
+      readyTime: futureIso(20),
+    })
+    const matches = await mockApi.loads.matches(load.id)
+    expect(matches.length).toBeGreaterThan(0)
+    expect(matches.some((match) => match.trip.id === T2)).toBe(false)
+    expect(matches.some((match) => match.trip.id === T1)).toBe(true)
+  })
+
+  it('(e) a load on a full segment fails with CAPACITY_EXCEEDED', async () => {
+    const first = await createRequestOn(T3, { weightKg: 1200 })
+    actAs(DRIVER2)
+    await mockApi.requests.respond(first.id, { status: 'accepted' })
+
+    // a second load on the same now-full segment cannot even create a request
+    const second = await createLoad({ weightKg: 100 })
+    await expectAppError(
+      mockApi.requests.create({ loadId: second.id, tripId: T3 }),
+      409,
+      'CAPACITY_EXCEEDED',
+    )
+  })
+
+  it('(f) a second request on the same load fails with LOAD_HAS_ACTIVE_REQUEST', async () => {
+    const load = await createLoad({ weightKg: 100 })
+    await mockApi.requests.create({ loadId: load.id, tripId: T3 })
+    await expectAppError(
+      mockApi.requests.create({ loadId: load.id, tripId: T1 }),
+      409,
+      'LOAD_HAS_ACTIVE_REQUEST',
+    )
+  })
+
+  it('(g) cancelling a trip with an accepted request fails', async () => {
+    const request = await createRequestOn(T3, { weightKg: 100 })
+    actAs(DRIVER2)
+    await mockApi.requests.respond(request.id, { status: 'accepted' })
+    await expectAppError(
+      mockApi.trips.updateStatus(T3, { status: 'cancelled' }),
+      409,
+      'TRIP_HAS_ACCEPTED_REQUESTS',
+    )
+  })
+
+  it('(h) matches are sorted by totalPrice then pickup time', async () => {
+    const load = await createLoad({ weightKg: 800 })
+    const matches = await mockApi.loads.matches(load.id)
+    const tripIds = matches.map((match) => match.trip.id)
+    // T1 (150/kg -> 120000) beats T3 (180/kg -> 144000) even though T3 picks up earlier
+    expect(tripIds).toEqual([T1, T3])
+    expect(matches[0].totalPrice).toBeLessThan(matches[1].totalPrice)
+  })
+})

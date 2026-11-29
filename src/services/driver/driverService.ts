@@ -41,7 +41,9 @@ export async function createTruck(payload: CreateTruckPayload): Promise<Truck> {
 
 export async function getMyTrips(status?: TripStatus): Promise<Trip[]> {
   if (USE_MOCK) return mockDriver.getMyTrips(status)
-  return call(async () => (await http.get<Trip[]>('/trips/mine', { params: status ? { status } : {} })).data)
+  return call(
+    async () => (await http.get<Trip[]>('/trips/mine', { params: status ? { status } : {} })).data,
+  )
 }
 
 export async function createTrip(payload: CreateTripPayload): Promise<Trip> {
@@ -54,7 +56,10 @@ export async function getTrip(tripId: string): Promise<Trip> {
   return call(async () => (await http.get<Trip>(`/trips/${tripId}`)).data)
 }
 
-export async function updateTripStatus(tripId: string, payload: UpdateTripStatusPayload): Promise<Trip> {
+export async function updateTripStatus(
+  tripId: string,
+  payload: UpdateTripStatusPayload,
+): Promise<Trip> {
   if (USE_MOCK) return mockDriver.updateTripStatus(tripId, payload)
   return call(async () => (await http.patch<Trip>(`/trips/${tripId}/status`, payload)).data)
 }
@@ -85,5 +90,7 @@ export async function deliverRequest(
   payload: DeliverRequestPayload,
 ): Promise<Request> {
   if (USE_MOCK) return mockDriver.deliverRequest(requestId, payload)
-  return call(async () => (await http.post<Request>(`/requests/${requestId}/deliver`, payload)).data)
+  return call(
+    async () => (await http.post<Request>(`/requests/${requestId}/deliver`, payload)).data,
+  )
 }

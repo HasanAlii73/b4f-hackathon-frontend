@@ -1,4 +1,3 @@
-
 .truck-scene {
   --scene-duration: 11s;
 
@@ -43,17 +42,11 @@
   height: 33.33%;
 
   border-radius: 2px;
-  background: linear-gradient(
-    to bottom,
-    #ddd2af,
-    #c4b173
-  );
+  background: linear-gradient(to bottom, #ddd2af, #c4b173);
 
   transform: translateX(-200%);
 
-  animation: truck-load-move
-    var(--scene-duration)
-    ease-in-out infinite;
+  animation: truck-load-move var(--scene-duration) ease-in-out infinite;
 }
 
 .truck-load::before {
@@ -65,7 +58,7 @@
   height: 4px;
 
   background: #a88d58;
-  content: "";
+  content: '';
 
   transform: translateY(-50%);
 }
@@ -83,9 +76,7 @@
 
   transform: translateX(700px);
 
-  animation: truck-drive
-    var(--scene-duration)
-    linear infinite;
+  animation: truck-drive var(--scene-duration) linear infinite;
 }
 
 /* CARGO AREA */
@@ -98,11 +89,7 @@
 
   border-radius: 5px;
 
-  background: linear-gradient(
-    to bottom,
-    var(--gradient-start),
-    var(--gradient-end)
-  );
+  background: linear-gradient(to bottom, var(--gradient-start), var(--gradient-end));
 }
 
 /* REAR DOORS */
@@ -123,18 +110,14 @@
   top: 5px;
   transform-origin: top left;
 
-  animation: truck-door-left
-    var(--scene-duration)
-    ease-in-out infinite;
+  animation: truck-door-left var(--scene-duration) ease-in-out infinite;
 }
 
 .truck-door-right {
   bottom: 5px;
   transform-origin: bottom left;
 
-  animation: truck-door-right
-    var(--scene-duration)
-    ease-in-out infinite;
+  animation: truck-door-right var(--scene-duration) ease-in-out infinite;
 }
 
 /* COCKPIT */
@@ -163,12 +146,7 @@
   border-radius: 5px;
   background: var(--roof-blue);
 
-  clip-path: polygon(
-    0 0,
-    80% 5%,
-    80% 95%,
-    0 100%
-  );
+  clip-path: polygon(0 0, 80% 5%, 80% 95%, 0 100%);
 }
 
 /* WINDOW */
@@ -180,8 +158,7 @@
   width: 40%;
   height: calc(100% - 10px);
 
-  border-radius: 0 80px 80px 0 /
-    0 80px 80px 0;
+  border-radius: 0 80px 80px 0 / 0 80px 80px 0;
 
   background: linear-gradient(
     20deg,
@@ -232,24 +209,13 @@
 
   opacity: 0;
 
-  background: linear-gradient(
-    to right,
-    rgb(216 227 122 / 90%),
-    rgb(216 227 122 / 0%) 80%
-  );
+  background: linear-gradient(to right, rgb(216 227 122 / 90%), rgb(216 227 122 / 0%) 80%);
 
-  clip-path: polygon(
-    0 18px,
-    100% 0,
-    100% 100%,
-    0 27px
-  );
+  clip-path: polygon(0 18px, 100% 0, 100% 100%, 0 27px);
 
   filter: blur(4px);
 
-  animation: truck-beams
-    var(--scene-duration)
-    ease-in-out infinite;
+  animation: truck-beams var(--scene-duration) ease-in-out infinite;
 }
 
 /* ROAD LANE */
@@ -263,9 +229,7 @@
 
   transform: translateX(110%);
 
-  animation: truck-lane
-    var(--scene-duration)
-    linear infinite;
+  animation: truck-lane var(--scene-duration) linear infinite;
 }
 
 .truck-lane::before {
@@ -274,17 +238,13 @@
   width: 100%;
   height: 100%;
 
-  background-image: linear-gradient(
-    to right,
-    #fff 30%,
-    rgb(255 255 255 / 0%) 0%
-  );
+  background-image: linear-gradient(to right, #fff 30%, rgb(255 255 255 / 0%) 0%);
 
   background-position: bottom;
   background-repeat: repeat-x;
   background-size: 30px 4px;
 
-  content: "";
+  content: '';
 }
 
 /* ANIMATION CONTROL */
@@ -300,15 +260,18 @@
 /* Cargo moves into the truck */
 
 @keyframes truck-load-move {
-  0%, 5% {
+  0%,
+  5% {
     transform: translateX(-200%);
   }
 
-  12%, 20% {
+  12%,
+  20% {
     transform: translateX(20%);
   }
 
-  29%, 100% {
+  29%,
+  100% {
     transform: translateX(100%);
   }
 }
@@ -320,7 +283,8 @@
     transform: translateX(700px);
   }
 
-  14%, 34% {
+  14%,
+  34% {
     transform: translateX(-10px);
   }
 
@@ -344,11 +308,14 @@
 /* Left door */
 
 @keyframes truck-door-left {
-  0%, 16%, 100% {
+  0%,
+  16%,
+  100% {
     transform: rotate(0);
   }
 
-  22%, 29% {
+  22%,
+  29% {
     transform: rotate(110deg);
   }
 
@@ -360,11 +327,14 @@
 /* Right door */
 
 @keyframes truck-door-right {
-  0%, 16%, 100% {
+  0%,
+  16%,
+  100% {
     transform: rotate(0);
   }
 
-  22%, 29% {
+  22%,
+  29% {
     transform: rotate(-110deg);
   }
 
@@ -376,17 +346,20 @@
 /* Headlights */
 
 @keyframes truck-beams {
-  0%, 35% {
+  0%,
+  35% {
     width: 0;
     opacity: 0;
   }
 
-  42%, 65% {
+  42%,
+  65% {
     width: 60px;
     opacity: 1;
   }
 
-  76%, 100% {
+  76%,
+  100% {
     width: 0;
     opacity: 0;
   }
@@ -395,7 +368,8 @@
 /* Moving road */
 
 @keyframes truck-lane {
-  0%, 35% {
+  0%,
+  35% {
     transform: translateX(110%);
     opacity: 1;
   }
@@ -410,7 +384,8 @@
     opacity: 1;
   }
 
-  78%, 100% {
+  78%,
+  100% {
     transform: translateX(-100%);
     opacity: 0;
   }

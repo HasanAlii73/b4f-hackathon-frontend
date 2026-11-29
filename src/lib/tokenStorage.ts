@@ -17,7 +17,13 @@ export function getRefreshToken(): string | null {
   return read(REFRESH_TOKEN_KEY)
 }
 
-export function setTokens({ accessToken, refreshToken }: { accessToken: string; refreshToken: string }) {
+export function setTokens({
+  accessToken,
+  refreshToken,
+}: {
+  accessToken: string
+  refreshToken: string
+}) {
   try {
     localStorage.setItem(ACCESS_TOKEN_KEY, accessToken)
     localStorage.setItem(REFRESH_TOKEN_KEY, refreshToken)
