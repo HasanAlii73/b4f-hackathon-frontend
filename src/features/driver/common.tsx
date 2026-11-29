@@ -1,7 +1,7 @@
 import { useId, type ComponentProps, type ReactNode } from 'react'
 import { cn } from '@/lib/cn'
-import { TRIP_STATUS_LABELS } from './helpers'
-import type { TripStatus } from '@/services/driver/types'
+import { formatWeight, REQUEST_STATUS_LABELS, TRIP_STATUS_LABELS } from './helpers'
+import type { RequestStatus, TripStatus } from '@/services/driver/types'
 
 // TODO: swap these local components for shared RouteLine/Select/EmptyState/StatusBadge once Hasan merges
 type SelectFieldProps = ComponentProps<'select'> & { label: string; error?: string; hint?: string; containerClassName?: string }
@@ -48,6 +48,33 @@ const TRIP_STATUS_CLASSES: Record<TripStatus, string> = {
 }
 export function StatusBadge({ status }: { status: TripStatus }) {
   return <span className={cn('inline-flex items-center rounded-full px-3 py-1 text-xs font-bold', TRIP_STATUS_CLASSES[status])}>{TRIP_STATUS_LABELS[status]}</span>
+}
+
+const REQUEST_STATUS_CLASSES: Record<RequestStatus, string> = {
+  pending: 'bg-surface-dark text-muted',
+  accepted: 'bg-primary/10 text-primary',
+  rejected: 'bg-danger/10 text-danger',
+  delivered: 'bg-primary/15 text-primary',
+  cancelled: 'bg-surface-dark text-muted',
+}
+export function RequestStatusBadge({ status }: { status: RequestStatus }) {
+  return <span className={cn('inline-flex items-center rounded-full px-3 py-1 text-xs font-bold', REQUEST_STATUS_CLASSES[status])}>{REQUEST_STATUS_LABELS[status]}</span>
+}
+
+export function SegmentBar({ fromCityName, toCityName, usedKg, remainingKg, className }: { fromCityName: string; toCityName: string; usedKg: number; remainingKg: number; className?: string }) {
+  const total = usedKg + remainingKg
+  const percent = total > 0 ? Math.min(100, Math.round((usedKg / total) * 100)) : 0
+  return (
+    <div className={cn('rounded-xl border border-border-muted bg-surface-dark p-3', className)}>
+      <div className="mb-2 flex items-center justify-between gap-3 text-sm">
+        <span className="font-semibold">{fromCityName} <span className="text-muted" aria-hidden="true">←</span> {toCityName}</span>
+        <span className="text-xs text-muted">{formatWeight(usedKg)} / {formatWeight(total)} • {percent}%</span>
+      </div>
+      <div className="h-2.5 overflow-hidden rounded-full bg-surface" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent} aria-label={`السعة المستخدمة بين ${fromCityName} و${toCityName}`}>
+        <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${percent}%` }} />
+      </div>
+    </div>
+  )
 }
 
 export function EmptyState({ title, description, action }: { title: string; description?: string; action?: ReactNode }) {
