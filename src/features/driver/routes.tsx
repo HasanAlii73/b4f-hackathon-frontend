@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { DeliverPage } from './DeliverPage'
 import { MyTripsPage } from './MyTripsPage'
 import { RequestsPage } from './RequestsPage'
 import { TripDetailsPage } from './TripDetailsPage'
@@ -13,4 +14,5 @@ export const driverRoutes: DriverRoute[] = [
   { path: 'driver/trips', element: <MyTripsPage /> },
   { path: 'driver/trips/:id', element: <TripDetailsPage /> },
   { path: 'driver/requests', element: <RequestsPage /> },
+  { path: 'driver/requests/:id/deliver', element: <DeliverPage /> },
 ]
