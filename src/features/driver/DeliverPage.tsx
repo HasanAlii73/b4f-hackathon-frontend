@@ -8,7 +8,13 @@ import { Input } from '@/components/Input'
 import TruckLoader from '@/components/truck-loader/TruckLoader'
 import * as driverService from '@/services/driver/driverService'
 import { EmptyState, RequestStatusBadge } from './common'
-import { driverErrorMessage, formatDateTime, formatMoney, formatWeight, useAsyncData } from './helpers'
+import {
+  driverErrorMessage,
+  formatDateTime,
+  formatMoney,
+  formatWeight,
+  useAsyncData,
+} from './helpers'
 
 function whatsappUrl(phone: string) {
   return `https://wa.me/${phone.replace(/\D/g, '')}`
@@ -44,7 +50,12 @@ export function DeliverPage() {
   }
 
   if (!id) return <Alert>معرّف الطلب غير موجود</Alert>
-  if (request.loading) return <Card className="flex min-h-64 items-center justify-center p-6"><TruckLoader size={120} label="جارٍ تحميل الطلب" /></Card>
+  if (request.loading)
+    return (
+      <Card className="flex min-h-64 items-center justify-center p-6">
+        <TruckLoader size={120} label="جارٍ تحميل الطلب" />
+      </Card>
+    )
   if (request.error) return <Alert>{request.error}</Alert>
   const data = request.data
   if (!data) return <Alert>الطلب غير موجود</Alert>
@@ -54,7 +65,11 @@ export function DeliverPage() {
       <EmptyState
         title="تم التسليم"
         description="سُجّل هذا الطلب كمُسلَّم بنجاح."
-        action={<ButtonLink to="/driver/requests" variant="secondary">رجوع للطلبات</ButtonLink>}
+        action={
+          <ButtonLink to="/driver/requests" variant="secondary">
+            رجوع للطلبات
+          </ButtonLink>
+        }
       />
     )
   }
@@ -74,16 +89,44 @@ export function DeliverPage() {
 
       <Card className="p-5">
         <dl className="grid gap-3 text-sm sm:grid-cols-2">
-          <div><dt className="text-xs text-muted">الشاحن</dt><dd className="font-semibold">{data.shipper.name}</dd></div>
-          <div><dt className="text-xs text-muted">المنتج</dt><dd className="font-semibold">{data.productType} • {formatWeight(data.weightKg)}</dd></div>
-          <div><dt className="text-xs text-muted">الاستلام</dt><dd className="font-semibold">{data.pickupStop.cityName}</dd></div>
-          <div><dt className="text-xs text-muted">التسليم</dt><dd className="font-semibold">{data.dropoffStop.cityName}</dd></div>
-          <div><dt className="text-xs text-muted">السعر</dt><dd className="font-semibold">{formatMoney(data.totalPrice)}</dd></div>
-          <div><dt className="text-xs text-muted">وقت الطلب</dt><dd className="font-semibold">{formatDateTime(data.createdAt)}</dd></div>
+          <div>
+            <dt className="text-xs text-muted">الشاحن</dt>
+            <dd className="font-semibold">{data.shipper.name}</dd>
+          </div>
+          <div>
+            <dt className="text-xs text-muted">المنتج</dt>
+            <dd className="font-semibold">
+              {data.productType} • {formatWeight(data.weightKg)}
+            </dd>
+          </div>
+          <div>
+            <dt className="text-xs text-muted">الاستلام</dt>
+            <dd className="font-semibold">{data.pickupStop.cityName}</dd>
+          </div>
+          <div>
+            <dt className="text-xs text-muted">التسليم</dt>
+            <dd className="font-semibold">{data.dropoffStop.cityName}</dd>
+          </div>
+          <div>
+            <dt className="text-xs text-muted">السعر</dt>
+            <dd className="font-semibold">{formatMoney(data.totalPrice)}</dd>
+          </div>
+          <div>
+            <dt className="text-xs text-muted">وقت الطلب</dt>
+            <dd className="font-semibold">{formatDateTime(data.createdAt)}</dd>
+          </div>
         </dl>
         {data.shipper.phone && (
           <div className="mt-4">
-            <ButtonLink to={whatsappUrl(data.shipper.phone)} target="_blank" rel="noreferrer" variant="secondary" size="sm">واتساب الشاحن</ButtonLink>
+            <ButtonLink
+              to={whatsappUrl(data.shipper.phone)}
+              target="_blank"
+              rel="noreferrer"
+              variant="secondary"
+              size="sm"
+            >
+              واتساب الشاحن
+            </ButtonLink>
           </div>
         )}
       </Card>
@@ -103,8 +146,17 @@ export function DeliverPage() {
             required
           />
           <div className="flex flex-col gap-3 sm:flex-row">
-            <Button type="submit" size="lg" loading={submitting} className="w-full sm:w-auto">تأكيد التسليم</Button>
-            <ButtonLink to="/driver/requests" variant="secondary" size="lg" className="w-full sm:w-auto">إلغاء</ButtonLink>
+            <Button type="submit" size="lg" loading={submitting} className="w-full sm:w-auto">
+              تأكيد التسليم
+            </Button>
+            <ButtonLink
+              to="/driver/requests"
+              variant="secondary"
+              size="lg"
+              className="w-full sm:w-auto"
+            >
+              إلغاء
+            </ButtonLink>
           </div>
         </form>
       </Card>

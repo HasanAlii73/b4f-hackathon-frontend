@@ -7,7 +7,14 @@ import TruckLoader from '@/components/truck-loader/TruckLoader'
 import * as driverService from '@/services/driver/driverService'
 import type { RequestStatus } from '@/services/driver/types'
 import { EmptyState, RequestStatusBadge, SelectField } from './common'
-import { REQUEST_STATUS_LABELS, driverErrorMessage, formatDateTime, formatMoney, formatWeight, useAsyncData } from './helpers'
+import {
+  REQUEST_STATUS_LABELS,
+  driverErrorMessage,
+  formatDateTime,
+  formatMoney,
+  formatWeight,
+  useAsyncData,
+} from './helpers'
 
 type StatusFilter = '' | RequestStatus
 const STATUS_OPTIONS: { value: StatusFilter; label: string }[] = [
@@ -27,7 +34,14 @@ export function RequestsPage() {
   const [status, setStatus] = useState<StatusFilter>('pending')
   const [tripId, setTripId] = useState('')
   const data = useAsyncData(
-    () => Promise.all([driverService.getIncomingRequests({ status: status || undefined, tripId: tripId || undefined }), driverService.getMyTrips()]),
+    () =>
+      Promise.all([
+        driverService.getIncomingRequests({
+          status: status || undefined,
+          tripId: tripId || undefined,
+        }),
+        driverService.getMyTrips(),
+      ]),
     [status, tripId],
   )
   const [action, setAction] = useState<{ id: string; status: 'accepted' | 'rejected' } | null>(null)
@@ -49,24 +63,45 @@ export function RequestsPage() {
     }
   }
 
-  if (data.loading) return <Card className="flex min-h-64 items-center justify-center p-6"><TruckLoader size={120} label="جارٍ تحميل الطلبات" /></Card>
+  if (data.loading)
+    return (
+      <Card className="flex min-h-64 items-center justify-center p-6">
+        <TruckLoader size={120} label="جارٍ تحميل الطلبات" />
+      </Card>
+    )
   if (data.error) return <Alert>{data.error}</Alert>
 
   return (
     <div className="space-y-5">
       <div>
         <h1 className="text-2xl font-bold">الطلبات الواردة</h1>
-        <p className="mt-2 text-sm text-muted">راجع طلبات الشاحنين واقبل أو ارفض مع إعادة فحص السعة.</p>
+        <p className="mt-2 text-sm text-muted">
+          راجع طلبات الشاحنين واقبل أو ارفض مع إعادة فحص السعة.
+        </p>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <SelectField label="الحالة" value={status} onChange={(event) => setStatus(event.target.value as StatusFilter)}>
-          {STATUS_OPTIONS.map((option) => <option key={option.value || 'all'} value={option.value}>{option.label}</option>)}
+        <SelectField
+          label="الحالة"
+          value={status}
+          onChange={(event) => setStatus(event.target.value as StatusFilter)}
+        >
+          {STATUS_OPTIONS.map((option) => (
+            <option key={option.value || 'all'} value={option.value}>
+              {option.label}
+            </option>
+          ))}
         </SelectField>
-        <SelectField label="الرحلة" value={tripId} onChange={(event) => setTripId(event.target.value)}>
+        <SelectField
+          label="الرحلة"
+          value={tripId}
+          onChange={(event) => setTripId(event.target.value)}
+        >
           <option value="">كل الرحلات</option>
           {trips.map((trip) => (
-            <option key={trip.id} value={trip.id}>{trip.stops[0]?.cityName} ← {trip.stops[trip.stops.length - 1]?.cityName}</option>
+            <option key={trip.id} value={trip.id}>
+              {trip.stops[0]?.cityName} ← {trip.stops[trip.stops.length - 1]?.cityName}
+            </option>
           ))}
         </SelectField>
       </div>
@@ -87,26 +122,59 @@ export function RequestsPage() {
                   </div>
                   <div>
                     <p className="font-bold">{request.shipper.name}</p>
-                    <p className="text-sm text-muted">{request.productType} • {formatWeight(request.weightKg)}</p>
+                    <p className="text-sm text-muted">
+                      {request.productType} • {formatWeight(request.weightKg)}
+                    </p>
                   </div>
                   <p className="text-sm font-semibold">
-                    {request.pickupStop.cityName} <span className="text-muted" aria-hidden="true">←</span> {request.dropoffStop.cityName}
+                    {request.pickupStop.cityName}{' '}
+                    <span className="text-muted" aria-hidden="true">
+                      ←
+                    </span>{' '}
+                    {request.dropoffStop.cityName}
                   </p>
-                  <p className="text-lg font-bold text-primary">{formatMoney(request.totalPrice)}</p>
+                  <p className="text-lg font-bold text-primary">
+                    {formatMoney(request.totalPrice)}
+                  </p>
                 </div>
 
                 <div className="flex flex-col gap-2 sm:flex-row lg:flex-col">
                   {request.status === 'pending' && (
                     <>
-                      <Button size="sm" loading={action?.id === request.id && action.status === 'accepted'} disabled={action !== null} onClick={() => respond(request.id, 'accepted')}>قبول</Button>
-                      <Button size="sm" variant="secondary" loading={action?.id === request.id && action.status === 'rejected'} disabled={action !== null} onClick={() => respond(request.id, 'rejected')}>رفض</Button>
+                      <Button
+                        size="sm"
+                        loading={action?.id === request.id && action.status === 'accepted'}
+                        disabled={action !== null}
+                        onClick={() => respond(request.id, 'accepted')}
+                      >
+                        قبول
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        loading={action?.id === request.id && action.status === 'rejected'}
+                        disabled={action !== null}
+                        onClick={() => respond(request.id, 'rejected')}
+                      >
+                        رفض
+                      </Button>
                     </>
                   )}
                   {request.status === 'accepted' && request.shipper.phone && (
-                    <ButtonLink to={whatsappUrl(request.shipper.phone)} target="_blank" rel="noreferrer" variant="secondary" size="sm">واتساب الشاحن</ButtonLink>
+                    <ButtonLink
+                      to={whatsappUrl(request.shipper.phone)}
+                      target="_blank"
+                      rel="noreferrer"
+                      variant="secondary"
+                      size="sm"
+                    >
+                      واتساب الشاحن
+                    </ButtonLink>
                   )}
                   {request.status === 'accepted' && (
-                    <ButtonLink to={`/driver/requests/${request.id}/deliver`} size="sm">تأكيد التسليم</ButtonLink>
+                    <ButtonLink to={`/driver/requests/${request.id}/deliver`} size="sm">
+                      تأكيد التسليم
+                    </ButtonLink>
                   )}
                 </div>
               </div>

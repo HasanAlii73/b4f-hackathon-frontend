@@ -6,7 +6,13 @@ import TruckLoader from '@/components/truck-loader/TruckLoader'
 import * as driverService from '@/services/driver/driverService'
 import type { TripStatus } from '@/services/driver/types'
 import { EmptyState, RouteLine, SelectField, StatusBadge } from './common'
-import { TRIP_STATUS_LABELS, formatDateTime, formatNumber, formatWeight, useAsyncData } from './helpers'
+import {
+  TRIP_STATUS_LABELS,
+  formatDateTime,
+  formatNumber,
+  formatWeight,
+  useAsyncData,
+} from './helpers'
 
 const STATUS_OPTIONS: { value: '' | TripStatus; label: string }[] = [
   { value: '', label: 'كل الحالات' },
@@ -21,7 +27,11 @@ export function MyTripsPage() {
   const trips = useAsyncData(() => driverService.getMyTrips(status || undefined), [status])
 
   if (trips.loading) {
-    return <Card className="flex min-h-64 items-center justify-center p-6"><TruckLoader size={120} label="جارٍ تحميل الرحلات" /></Card>
+    return (
+      <Card className="flex min-h-64 items-center justify-center p-6">
+        <TruckLoader size={120} label="جارٍ تحميل الرحلات" />
+      </Card>
+    )
   }
   if (trips.error) return <Alert>{trips.error}</Alert>
 
@@ -34,8 +44,16 @@ export function MyTripsPage() {
           <p className="mt-2 text-sm text-muted">متابعة رحلاتك مرتبة حسب وقت المغادرة.</p>
         </div>
         <div className="w-full sm:w-56">
-          <SelectField label="تصفية حسب الحالة" value={status} onChange={(event) => setStatus(event.target.value as '' | TripStatus)}>
-            {STATUS_OPTIONS.map((option) => <option key={option.value || 'all'} value={option.value}>{option.label}</option>)}
+          <SelectField
+            label="تصفية حسب الحالة"
+            value={status}
+            onChange={(event) => setStatus(event.target.value as '' | TripStatus)}
+          >
+            {STATUS_OPTIONS.map((option) => (
+              <option key={option.value || 'all'} value={option.value}>
+                {option.label}
+              </option>
+            ))}
           </SelectField>
         </div>
       </div>
@@ -44,7 +62,11 @@ export function MyTripsPage() {
         <EmptyState
           title="لا توجد رحلات"
           description="أنشئ رحلتك الأولى ليظهر للسائقين والشاحنين المناسبين."
-          action={<ButtonLink to="/driver/trips/new" size="lg">أضف رحلة</ButtonLink>}
+          action={
+            <ButtonLink to="/driver/trips/new" size="lg">
+              أضف رحلة
+            </ButtonLink>
+          }
         />
       ) : (
         <div className="space-y-4">
@@ -54,20 +76,44 @@ export function MyTripsPage() {
                 <div className="min-w-0 flex-1 space-y-3">
                   <div className="flex flex-wrap items-center gap-2">
                     <StatusBadge status={trip.status} />
-                    {trip.returnOfTripId && <span className="rounded-full bg-surface-dark px-3 py-1 text-xs font-bold text-muted">رحلة عودة</span>}
+                    {trip.returnOfTripId && (
+                      <span className="rounded-full bg-surface-dark px-3 py-1 text-xs font-bold text-muted">
+                        رحلة عودة
+                      </span>
+                    )}
                   </div>
                   <RouteLine stops={trip.stops.map((stop) => ({ cityName: stop.cityName }))} />
                   <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
-                    <div><dt className="text-xs text-muted">المغادرة</dt><dd className="font-semibold">{formatDateTime(trip.departureTime)}</dd></div>
-                    <div><dt className="text-xs text-muted">الشاحنة</dt><dd className="font-semibold">{trip.truck.plateNumber}</dd></div>
-                    <div><dt className="text-xs text-muted">السعة</dt><dd className="font-semibold">{formatWeight(trip.capacityKg)}</dd></div>
-                    <div><dt className="text-xs text-muted">سعر الكيلو</dt><dd className="font-semibold">{formatNumber(trip.pricePerKg)} ل.س</dd></div>
+                    <div>
+                      <dt className="text-xs text-muted">المغادرة</dt>
+                      <dd className="font-semibold">{formatDateTime(trip.departureTime)}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-xs text-muted">الشاحنة</dt>
+                      <dd className="font-semibold">{trip.truck.plateNumber}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-xs text-muted">السعة</dt>
+                      <dd className="font-semibold">{formatWeight(trip.capacityKg)}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-xs text-muted">سعر الكيلو</dt>
+                      <dd className="font-semibold">{formatNumber(trip.pricePerKg)} ل.س</dd>
+                    </div>
                   </dl>
                 </div>
                 <div className="flex flex-col gap-2 sm:flex-row lg:flex-col">
-                  <ButtonLink to={`/driver/trips/${trip.id}`} variant="secondary" size="sm">التفاصيل</ButtonLink>
+                  <ButtonLink to={`/driver/trips/${trip.id}`} variant="secondary" size="sm">
+                    التفاصيل
+                  </ButtonLink>
                   {(trip.status === 'scheduled' || trip.status === 'completed') && (
-                    <ButtonLink to={`/driver/trips/new?returnOfTripId=${trip.id}`} variant="ghost" size="sm">رحلة عودة</ButtonLink>
+                    <ButtonLink
+                      to={`/driver/trips/new?returnOfTripId=${trip.id}`}
+                      variant="ghost"
+                      size="sm"
+                    >
+                      رحلة عودة
+                    </ButtonLink>
                   )}
                 </div>
               </div>

@@ -1,5 +1,5 @@
 import { useId, useState, type ChangeEvent, type SubmitEvent } from 'react'
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { Alert } from '@/components/Alert'
 import { Button } from '@/components/Button'
 import { Input } from '@/components/Input'
@@ -17,14 +17,16 @@ const ROLE_OPTIONS: { value: RegisterRole; label: string }[] = [
 
 export function RegisterPage() {
   const { register } = useAuth()
+  const location = useLocation()
   const roleErrorId = useId()
+  const initialRole = (location.state as { role?: RegisterRole } | null)?.role
   const [values, setValues] = useState<RegisterValues>({
     name: '',
     email: '',
     phone: '',
     password: '',
     confirmPassword: '',
-    role: 'shipper',
+    role: initialRole === 'driver' ? 'driver' : 'shipper',
   })
   const [errors, setErrors] = useState<FieldErrors<RegisterValues>>({})
   const [submitError, setSubmitError] = useState<string | null>(null)

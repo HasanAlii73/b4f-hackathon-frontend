@@ -77,7 +77,10 @@ export function MyTrucksPage() {
           <form onSubmit={handleSubmit} className="mt-4 space-y-4" noValidate>
             {submitError && <Alert>{submitError}</Alert>}
             {notice && (
-              <div role="status" className="rounded-lg border border-primary/40 bg-primary/10 p-3 text-sm font-semibold text-primary">
+              <div
+                role="status"
+                className="rounded-lg border border-primary/40 bg-primary/10 p-3 text-sm font-semibold text-primary"
+              >
                 {notice}
               </div>
             )}
@@ -152,7 +155,9 @@ export function MyTrucksPage() {
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                       <h3 className="text-lg font-bold">{truck.plateNumber}</h3>
-                      <p className="mt-1 text-sm text-muted">السعة: {formatWeight(truck.capacityKg)}</p>
+                      <p className="mt-1 text-sm text-muted">
+                        السعة: {formatWeight(truck.capacityKg)}
+                      </p>
                       <p className="mt-1 text-xs text-muted" dir="ltr">
                         {truck.id}
                       </p>
