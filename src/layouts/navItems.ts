@@ -15,5 +15,5 @@ export const navItems: NavItem[] = [
   { to: '/driver/trips/new', label: 'إضافة رحلة', roles: ['driver'] },
   { to: '/driver/trucks', label: 'شاحناتي', roles: ['driver'] },
   { to: '/driver/requests', label: 'الطلبات الواردة', roles: ['driver'] },
-  { to: '/stats', label: 'أثر الممر', roles: ['shipper', 'driver'] },
+  { to: '/stats', label: 'أثر الممر' },
 ]
