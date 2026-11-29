@@ -1,10 +1,5 @@
-import type { ReactNode } from 'react'
+import type { RouteObject } from 'react-router'
 import { StatsPage } from './StatsPage'
 
-export type StatsRoute = {
-  path: string
-  element: ReactNode
-}
-
-// TODO: Hasan wires these into src/app/router.tsx
-export const statsRoutes: StatsRoute[] = [{ path: 'stats', element: <StatsPage /> }]
+// absolute path; mounted inside the authenticated layout in src/app/router.tsx
+export const statsRoutes: RouteObject[] = [{ path: '/stats', element: <StatsPage /> }]

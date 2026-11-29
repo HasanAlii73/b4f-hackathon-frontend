@@ -5,7 +5,10 @@ import { GuestRoute } from '@/features/auth/GuestRoute'
 import { ProtectedRoute } from '@/features/auth/ProtectedRoute'
 import { LoginPage } from '@/features/auth/LoginPage'
 import { RegisterPage } from '@/features/auth/RegisterPage'
-import { DashboardPage } from '@/features/dashboard/DashboardPage'
+import { HomePage } from '@/features/home/HomePage'
+import { driverRoutes } from '@/features/driver/routes'
+import { shipperRoutes } from '@/features/shipper/routes'
+import { statsRoutes } from '@/features/stats/routes'
 import { ShowcasePage } from '@/features/dev/ShowcasePage'
 import { ErrorPage } from '@/features/errors/ErrorPage'
 import { NotFoundPage } from '@/features/errors/NotFoundPage'
@@ -26,13 +29,23 @@ export const router = createBrowserRouter([
           },
         ],
       },
+      // landing page handles guests, loading and role redirects itself
+      { path: '/', element: <HomePage /> },
       {
         element: <ProtectedRoute />,
         children: [
           {
             element: <AppLayout />,
             children: [
-              { index: true, element: <DashboardPage /> },
+              ...statsRoutes,
+              {
+                element: <ProtectedRoute allowedRoles={['shipper']} />,
+                children: shipperRoutes,
+              },
+              {
+                element: <ProtectedRoute allowedRoles={['driver']} />,
+                children: driverRoutes,
+              },
               ...(import.meta.env.DEV
                 ? [{ path: 'dev/components', element: <ShowcasePage /> }]
                 : []),

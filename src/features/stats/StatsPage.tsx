@@ -4,11 +4,27 @@ import TruckLoader from '@/components/truck-loader/TruckLoader'
 import { getCorridorStats } from '@/services/driver/statsService'
 import { formatMoney, formatNumber, formatWeight, useAsyncData } from '../driver/helpers'
 
-function Tile({ label, value, hint, large = false }: { label: string; value: string; hint?: string; large?: boolean }) {
+function Tile({
+  label,
+  value,
+  hint,
+  large = false,
+}: {
+  label: string
+  value: string
+  hint?: string
+  large?: boolean
+}) {
   return (
     <Card className="p-5">
       <p className="text-sm font-semibold text-muted">{label}</p>
-      <p className={large ? 'mt-2 text-4xl font-bold text-primary sm:text-5xl' : 'mt-2 text-3xl font-bold'}>{value}</p>
+      <p
+        className={
+          large ? 'mt-2 text-4xl font-bold text-primary sm:text-5xl' : 'mt-2 text-3xl font-bold'
+        }
+      >
+        {value}
+      </p>
       {hint && <p className="mt-2 text-xs text-muted">{hint}</p>}
     </Card>
   )
@@ -17,7 +33,12 @@ function Tile({ label, value, hint, large = false }: { label: string; value: str
 export function StatsPage() {
   const stats = useAsyncData(() => getCorridorStats(), [])
 
-  if (stats.loading) return <Card className="flex min-h-64 items-center justify-center p-6"><TruckLoader size={120} label="جارٍ تحميل الإحصائيات" /></Card>
+  if (stats.loading)
+    return (
+      <Card className="flex min-h-64 items-center justify-center p-6">
+        <TruckLoader size={120} label="جارٍ تحميل الإحصائيات" />
+      </Card>
+    )
   if (stats.error) return <Alert>{stats.error}</Alert>
   const data = stats.data
   if (!data) return <Alert>لا توجد بيانات</Alert>
@@ -26,13 +47,28 @@ export function StatsPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold">إحصائيات الممر</h1>
-        <p className="mt-2 text-sm text-muted">أثر مشاركة الشاحنات على تكلفة الكيلو والسعة على ممر اللاذقية ↔ دمشق.</p>
+        <p className="mt-2 text-sm text-muted">
+          أثر مشاركة الشاحنات على تكلفة الكيلو والسعة على ممر اللاذقية ↔ دمشق.
+        </p>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">
-        <Tile large label="توفير في تكلفة الكيلو" value={`${formatNumber(data.savingsPercent)}%`} hint="مقارنة بين الشاحنة المنفردة والمنصة" />
-        <Tile label="متوسط كلفة المنصة" value={formatMoney(data.platformAvgCostPerKg)} hint={`مقابل ${formatMoney(data.baselineCostPerKg)} منفردًا`} />
-        <Tile label="متوسط الإشغال" value={`${formatNumber(data.avgOccupancyPercent)}%`} hint="نسبة السعة المستخدمة على المقاطع" />
+        <Tile
+          large
+          label="توفير في تكلفة الكيلو"
+          value={`${formatNumber(data.savingsPercent)}%`}
+          hint="مقارنة بين الشاحنة المنفردة والمنصة"
+        />
+        <Tile
+          label="متوسط كلفة المنصة"
+          value={formatMoney(data.platformAvgCostPerKg)}
+          hint={`مقابل ${formatMoney(data.baselineCostPerKg)} منفردًا`}
+        />
+        <Tile
+          label="متوسط الإشغال"
+          value={`${formatNumber(data.avgOccupancyPercent)}%`}
+          hint="نسبة السعة المستخدمة على المقاطع"
+        />
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3">

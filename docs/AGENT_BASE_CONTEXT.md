@@ -6,6 +6,7 @@ PROJECT: a platform that matches agricultural loads with trucks already travelli
 SOURCE OF TRUTH: docs/API_CONTRACT.md in this repo. Read it fully before writing any type, service or mock. Never invent fields, endpoints or error codes. If something you need is missing or ambiguous, skip that part, implement the rest, and list the open questions in your final report.
 
 RULES
+
 1. Edit only the files named in the task (plus the imports that must change to keep the build green).
 2. Never compute price, capacity or matching in UI components or in the real (non-mock) services.
 3. Colors: use only tokens that exist in src/index.css (read it first). Never hard-code hex values. Do not edit index.css.

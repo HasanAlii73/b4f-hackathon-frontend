@@ -8,10 +8,19 @@ import TruckLoader from '@/components/truck-loader/TruckLoader'
 import * as driverService from '@/services/driver/driverService'
 import type { TripStatus } from '@/services/driver/types'
 import { RouteLine, SegmentBar, StatusBadge } from './common'
-import { driverErrorMessage, formatDateTime, formatNumber, formatWeight, useAsyncData } from './helpers'
+import {
+  driverErrorMessage,
+  formatDateTime,
+  formatNumber,
+  formatWeight,
+  useAsyncData,
+} from './helpers'
 
 type ActionStatus = Exclude<TripStatus, 'scheduled'>
-const ACTIONS: Record<TripStatus, { status: ActionStatus; label: string; variant: 'primary' | 'secondary' }[]> = {
+const ACTIONS: Record<
+  TripStatus,
+  { status: ActionStatus; label: string; variant: 'primary' | 'secondary' }[]
+> = {
   scheduled: [
     { status: 'in_progress', label: 'بدء الرحلة', variant: 'primary' },
     { status: 'cancelled', label: 'إلغاء الرحلة', variant: 'secondary' },
@@ -44,7 +53,12 @@ export function TripDetailsPage() {
   }
 
   if (!id) return <Alert>معرّف الرحلة غير موجود</Alert>
-  if (trip.loading) return <Card className="flex min-h-64 items-center justify-center p-6"><TruckLoader size={120} label="جارٍ تحميل الرحلة" /></Card>
+  if (trip.loading)
+    return (
+      <Card className="flex min-h-64 items-center justify-center p-6">
+        <TruckLoader size={120} label="جارٍ تحميل الرحلة" />
+      </Card>
+    )
   if (trip.error) return <Alert>{trip.error}</Alert>
   const data = trip.data
   if (!data) return <Alert>الرحلة غير موجودة</Alert>
@@ -56,24 +70,50 @@ export function TripDetailsPage() {
         <div className="min-w-0 flex-1 space-y-3">
           <div className="flex flex-wrap items-center gap-2">
             <StatusBadge status={data.status} />
-            {data.returnOfTripId && <span className="rounded-full bg-surface-dark px-3 py-1 text-xs font-bold text-muted">رحلة عودة</span>}
+            {data.returnOfTripId && (
+              <span className="rounded-full bg-surface-dark px-3 py-1 text-xs font-bold text-muted">
+                رحلة عودة
+              </span>
+            )}
           </div>
           <RouteLine stops={data.stops.map((stop) => ({ cityName: stop.cityName }))} />
           <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
-            <div><dt className="text-xs text-muted">المغادرة</dt><dd className="font-semibold">{formatDateTime(data.departureTime)}</dd></div>
-            <div><dt className="text-xs text-muted">الشاحنة</dt><dd className="font-semibold">{data.truck.plateNumber}</dd></div>
-            <div><dt className="text-xs text-muted">السعة</dt><dd className="font-semibold">{formatWeight(data.capacityKg)}</dd></div>
-            <div><dt className="text-xs text-muted">سعر الكيلو</dt><dd className="font-semibold">{formatNumber(data.pricePerKg)} ل.س</dd></div>
+            <div>
+              <dt className="text-xs text-muted">المغادرة</dt>
+              <dd className="font-semibold">{formatDateTime(data.departureTime)}</dd>
+            </div>
+            <div>
+              <dt className="text-xs text-muted">الشاحنة</dt>
+              <dd className="font-semibold">{data.truck.plateNumber}</dd>
+            </div>
+            <div>
+              <dt className="text-xs text-muted">السعة</dt>
+              <dd className="font-semibold">{formatWeight(data.capacityKg)}</dd>
+            </div>
+            <div>
+              <dt className="text-xs text-muted">سعر الكيلو</dt>
+              <dd className="font-semibold">{formatNumber(data.pricePerKg)} ل.س</dd>
+            </div>
           </dl>
         </div>
-        <ButtonLink to="/driver/trips" variant="secondary" size="sm">رجوع للرحلات</ButtonLink>
+        <ButtonLink to="/driver/trips" variant="secondary" size="sm">
+          رجوع للرحلات
+        </ButtonLink>
       </div>
 
       {actionError && <Alert>{actionError}</Alert>}
       {actions.length > 0 && (
         <div className="flex flex-col gap-3 sm:flex-row">
           {actions.map((action) => (
-            <Button key={action.status} variant={action.variant} size="lg" loading={busy === action.status} disabled={busy !== null} onClick={() => changeStatus(action.status)} className="w-full sm:w-auto">
+            <Button
+              key={action.status}
+              variant={action.variant}
+              size="lg"
+              loading={busy === action.status}
+              disabled={busy !== null}
+              onClick={() => changeStatus(action.status)}
+              className="w-full sm:w-auto"
+            >
               {action.label}
             </Button>
           ))}
@@ -84,8 +124,13 @@ export function TripDetailsPage() {
         <h2 className="mb-4 font-bold">محطات الرحلة</h2>
         <ol className="space-y-3">
           {data.stops.map((stop) => (
-            <li key={stop.id} className="flex items-center gap-3 rounded-xl border border-border-muted bg-surface-dark p-3">
-              <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary">{stop.order + 1}</span>
+            <li
+              key={stop.id}
+              className="flex items-center gap-3 rounded-xl border border-border-muted bg-surface-dark p-3"
+            >
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary">
+                {stop.order + 1}
+              </span>
               <div className="min-w-0 flex-1">
                 <p className="font-semibold">{stop.cityName}</p>
                 <p className="text-xs text-muted">{formatDateTime(stop.expectedTime)}</p>
@@ -99,7 +144,13 @@ export function TripDetailsPage() {
         <h2 className="mb-4 font-bold">السعة على المقاطع</h2>
         <div className="space-y-3">
           {data.segments.map((segment, index) => (
-            <SegmentBar key={`${segment.fromOrder}-${segment.toOrder}-${index}`} fromCityName={segment.fromCityName} toCityName={segment.toCityName} usedKg={segment.usedKg} remainingKg={segment.remainingKg} />
+            <SegmentBar
+              key={`${segment.fromOrder}-${segment.toOrder}-${index}`}
+              fromCityName={segment.fromCityName}
+              toCityName={segment.toCityName}
+              usedKg={segment.usedKg}
+              remainingKg={segment.remainingKg}
+            />
           ))}
         </div>
       </Card>
