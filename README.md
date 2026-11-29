@@ -43,12 +43,24 @@ npm run dev
 
 ## Routes
 
-| Path              | Page               | Access                                      |
-| ----------------- | ------------------ | ------------------------------------------- |
-| `/login`          | Login              | Guest only (signed-in users go to `/`)      |
-| `/register`       | Register           | Guest only (signed-in users go to `/`)      |
-| `/`               | Dashboard          | Protected (guests go to `/login`)           |
-| `/dev/components` | Component showcase | Development only (not in production builds) |
+| Path                           | Page               | Access                                          |
+| ------------------------------ | ------------------ | ----------------------------------------------- |
+| `/`                            | Home               | Guests see role cards; signed-in users redirect |
+| `/login`                       | Login              | Guest only                                      |
+| `/register`                    | Register           | Guest only                                      |
+| `/shipper/loads`               | My loads           | Shipper                                         |
+| `/shipper/loads/new`           | Add load           | Shipper                                         |
+| `/shipper/loads/:id/matches`   | Match results      | Shipper                                         |
+| `/shipper/requests`            | My requests        | Shipper                                         |
+| `/shipper/requests/:id`        | Request details    | Shipper                                         |
+| `/driver/trucks`               | My trucks          | Driver                                          |
+| `/driver/trips`                | My trips           | Driver                                          |
+| `/driver/trips/new`            | Add trip           | Driver                                          |
+| `/driver/trips/:id`            | Trip details       | Driver                                          |
+| `/driver/requests`             | Incoming requests  | Driver                                          |
+| `/driver/requests/:id/deliver` | Confirm delivery   | Driver                                          |
+| `/stats`                       | Corridor stats     | Any authenticated role                          |
+| `/dev/components`              | Component showcase | Development only (not in production builds)     |
 
 ## Auth
 
@@ -58,7 +70,7 @@ The contract lives in `docs/API_CONTRACT.md`.
 
 ### Mock mode
 
-With `VITE_USE_MOCK=true`, `src/services/authService.ts` uses `src/services/mock/mockAuth.ts` and the rest of the app uses the shared mock backend `src/services/mock/` (`mockApi`) instead of the real server. It runs entirely in the browser with ~600 ms of fake latency and keeps all data in `localStorage` (`mock_*` keys), so registered users, loads, trips and requests persist across reloads.
+With `VITE_USE_MOCK=true`, `src/services/authService.ts` uses `src/services/mock/mockAuth.ts` and the rest of the app uses the shared mock backend in `src/services/mock` (`mockApi`) instead of the real server. It runs entirely in the browser with ~600 ms of fake latency and keeps all data in `localStorage` (`mock_*` keys), so registered users, loads, trips and requests persist across reloads.
 
 > **Note:** in mock mode, registered users, including their passwords, are stored in plain text in the browser's `localStorage`. Only use fake passwords.
 

@@ -1,4 +1,4 @@
-import type { RequestStatus, TripStatus, TruckType } from '@/services/driver/types'
+import type { RequestStatus, TripStatus, TruckType } from '@/types/domain'
 
 export const TRUCK_TYPE_LABELS: Record<TruckType, string> = {
   open: 'مكشوفة',

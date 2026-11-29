@@ -1,22 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { getErrorMessage } from '@/lib/errors'
-import { isDriverApiError } from '@/services/driver/errors'
-import type { RequestStatus, TripStatus, TruckType } from '@/services/driver/types'
+import { driverErrorMessage } from './errorMessages'
+import type { RequestStatus, TripStatus, TruckType } from '@/types/domain'
 
-// TODO: swap these local helpers for shared ones once Hasan merges
+// TODO: swap for shared helpers once a common lib exists
 export function formatNumber(value: number) {
   return new Intl.NumberFormat('ar-SY', { maximumFractionDigits: 0 }).format(value)
-}
-export function formatMoney(value: number) {
-  return `${formatNumber(value)} ل.س`
-}
-export function formatWeight(value: number) {
-  return `${formatNumber(value)} كغ`
-}
-export function formatDateTime(value: string) {
-  return new Intl.DateTimeFormat('ar-SY', { dateStyle: 'medium', timeStyle: 'short' }).format(
-    new Date(value),
-  )
 }
 
 export const TRUCK_TYPE_LABELS: Record<TruckType, string> = {
@@ -36,28 +24,6 @@ export const REQUEST_STATUS_LABELS: Record<RequestStatus, string> = {
   rejected: 'مرفوض',
   delivered: 'تم التسليم',
   cancelled: 'ملغى',
-}
-
-const CODE_MESSAGES: Record<string, string> = {
-  TRUCK_NOT_YOURS: 'هذه الشاحنة لا تخصك',
-  TRUCK_NOT_FOUND: 'الشاحنة غير موجودة',
-  INVALID_RETURN_TRIP: 'رحلة العودة غير صالحة',
-  INVALID_STATUS_TRANSITION: 'لا يمكن تغيير الحالة في هذه المرحلة',
-  TRIP_HAS_ACCEPTED_REQUESTS: 'لا يمكن إلغاء رحلة عليها طلبات مقبولة',
-  CAPACITY_EXCEEDED: 'السعة لم تعد كافية',
-  INVALID_DELIVERY_CODE: 'رمز التسليم غير صحيح',
-  TOO_MANY_ATTEMPTS: 'محاولات كثيرة، حاول مرة أخرى بعد 15 دقيقة',
-  FORBIDDEN: 'ليس لديك صلاحية على هذا المورد',
-}
-
-export function driverErrorMessage(error: unknown): string {
-  if (isDriverApiError(error)) {
-    if (error.code && CODE_MESSAGES[error.code]) return CODE_MESSAGES[error.code]
-    if (error.messages.length > 1) return error.messages.join('، ')
-    if (error.messages.length === 1) return error.messages[0]
-    return error.message
-  }
-  return getErrorMessage(error)
 }
 
 type AsyncDataState<T> = { data: T | null; error: string | null; loading: boolean }

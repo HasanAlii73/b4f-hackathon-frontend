@@ -1,96 +1,101 @@
 import { USE_MOCK } from '@/lib/constants'
 import { http } from '@/services/http'
-import { toDriverApiError } from '@/services/driver/errors'
-import * as mockDriver from '@/services/driver/mock/mockDriver'
+import { mockApi } from '@/services/mock'
 import type {
   City,
   CreateTripPayload,
   CreateTruckPayload,
-  DeliverRequestPayload,
-  IncomingRequestsParams,
+  DeliverPayload,
+  IncomingRequestsQuery,
   Request,
   Trip,
   TripStatus,
   Truck,
-  UpdateRequestStatusPayload,
+  UpdateRequestPayload,
   UpdateTripStatusPayload,
-} from '@/services/driver/types'
+} from '@/types/domain'
 
-async function call<T>(fn: () => Promise<T>): Promise<T> {
-  try {
-    return await fn()
-  } catch (error) {
-    throw toDriverApiError(error)
-  }
-}
-
+// GET /cities is public (contract 5.2)
 export async function getCities(): Promise<City[]> {
-  if (USE_MOCK) return mockDriver.getCities()
-  return call(async () => (await http.get<City[]>('/cities')).data)
+  if (USE_MOCK) return mockApi.cities.list()
+  const response = await http.get<City[]>('/cities')
+  return response.data
 }
 
+// GET /trucks/mine (driver)
 export async function getMyTrucks(): Promise<Truck[]> {
-  if (USE_MOCK) return mockDriver.getMyTrucks()
-  return call(async () => (await http.get<Truck[]>('/trucks/mine')).data)
+  if (USE_MOCK) return mockApi.trucks.mine()
+  const response = await http.get<Truck[]>('/trucks/mine')
+  return response.data
 }
 
+// POST /trucks (driver)
 export async function createTruck(payload: CreateTruckPayload): Promise<Truck> {
-  if (USE_MOCK) return mockDriver.createTruck(payload)
-  return call(async () => (await http.post<Truck>('/trucks', payload)).data)
+  if (USE_MOCK) return mockApi.trucks.create(payload)
+  const response = await http.post<Truck>('/trucks', payload)
+  return response.data
 }
 
+// GET /trips/mine (driver)
 export async function getMyTrips(status?: TripStatus): Promise<Trip[]> {
-  if (USE_MOCK) return mockDriver.getMyTrips(status)
-  return call(
-    async () => (await http.get<Trip[]>('/trips/mine', { params: status ? { status } : {} })).data,
-  )
+  if (USE_MOCK) return mockApi.trips.mine(status ? { status } : {})
+  const response = await http.get<Trip[]>('/trips/mine', {
+    params: status ? { status } : {},
+  })
+  return response.data
 }
 
+// POST /trips (driver)
 export async function createTrip(payload: CreateTripPayload): Promise<Trip> {
-  if (USE_MOCK) return mockDriver.createTrip(payload)
-  return call(async () => (await http.post<Trip>('/trips', payload)).data)
+  if (USE_MOCK) return mockApi.trips.create(payload)
+  const response = await http.post<Trip>('/trips', payload)
+  return response.data
 }
 
+// GET /trips/:id
 export async function getTrip(tripId: string): Promise<Trip> {
-  if (USE_MOCK) return mockDriver.getTrip(tripId)
-  return call(async () => (await http.get<Trip>(`/trips/${tripId}`)).data)
+  if (USE_MOCK) return mockApi.trips.get(tripId)
+  const response = await http.get<Trip>(`/trips/${tripId}`)
+  return response.data
 }
 
+// PATCH /trips/:id/status (driver who owns it)
 export async function updateTripStatus(
   tripId: string,
   payload: UpdateTripStatusPayload,
 ): Promise<Trip> {
-  if (USE_MOCK) return mockDriver.updateTripStatus(tripId, payload)
-  return call(async () => (await http.patch<Trip>(`/trips/${tripId}/status`, payload)).data)
+  if (USE_MOCK) return mockApi.trips.updateStatus(tripId, payload)
+  const response = await http.patch<Trip>(`/trips/${tripId}/status`, payload)
+  return response.data
 }
 
-export async function getIncomingRequests(params?: IncomingRequestsParams): Promise<Request[]> {
-  if (USE_MOCK) return mockDriver.getIncomingRequests(params)
-  const query: Record<string, string> = {}
-  if (params?.status) query.status = params.status
-  if (params?.tripId) query.tripId = params.tripId
-  return call(async () => (await http.get<Request[]>('/requests/incoming', { params: query })).data)
+// GET /requests/incoming (driver)
+export async function getIncomingRequests(params?: IncomingRequestsQuery): Promise<Request[]> {
+  if (USE_MOCK) return mockApi.requests.incoming(params ?? {})
+  const response = await http.get<Request[]>('/requests/incoming', { params: params ?? {} })
+  return response.data
 }
 
+// GET /requests/:id
 export async function getRequest(requestId: string): Promise<Request> {
-  if (USE_MOCK) return mockDriver.getRequest(requestId)
-  return call(async () => (await http.get<Request>(`/requests/${requestId}`)).data)
+  if (USE_MOCK) return mockApi.requests.get(requestId)
+  const response = await http.get<Request>(`/requests/${requestId}`)
+  return response.data
 }
 
+// PATCH /requests/:id — accept or reject (driver)
 export async function updateRequestStatus(
   requestId: string,
-  payload: UpdateRequestStatusPayload,
+  payload: UpdateRequestPayload,
 ): Promise<Request> {
-  if (USE_MOCK) return mockDriver.updateRequestStatus(requestId, payload)
-  return call(async () => (await http.patch<Request>(`/requests/${requestId}`, payload)).data)
+  if (USE_MOCK) return mockApi.requests.respond(requestId, payload)
+  const response = await http.patch<Request>(`/requests/${requestId}`, payload)
+  return response.data
 }
 
-export async function deliverRequest(
-  requestId: string,
-  payload: DeliverRequestPayload,
-): Promise<Request> {
-  if (USE_MOCK) return mockDriver.deliverRequest(requestId, payload)
-  return call(
-    async () => (await http.post<Request>(`/requests/${requestId}/deliver`, payload)).data,
-  )
+// POST /requests/:id/deliver (driver)
+export async function deliverRequest(requestId: string, payload: DeliverPayload): Promise<Request> {
+  if (USE_MOCK) return mockApi.requests.deliver(requestId, payload)
+  const response = await http.post<Request>(`/requests/${requestId}/deliver`, payload)
+  return response.data
 }

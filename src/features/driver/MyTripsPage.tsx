@@ -4,15 +4,10 @@ import { ButtonLink } from '@/components/ButtonLink'
 import { Card } from '@/components/Card'
 import TruckLoader from '@/components/truck-loader/TruckLoader'
 import * as driverService from '@/services/driver/driverService'
-import type { TripStatus } from '@/services/driver/types'
+import { formatDateTime, formatKg } from '@/lib/format'
+import type { TripStatus } from '@/types/domain'
 import { EmptyState, RouteLine, SelectField, StatusBadge } from './common'
-import {
-  TRIP_STATUS_LABELS,
-  formatDateTime,
-  formatNumber,
-  formatWeight,
-  useAsyncData,
-} from './helpers'
+import { TRIP_STATUS_LABELS, formatNumber, useAsyncData } from './helpers'
 
 const STATUS_OPTIONS: { value: '' | TripStatus; label: string }[] = [
   { value: '', label: 'كل الحالات' },
@@ -94,7 +89,7 @@ export function MyTripsPage() {
                     </div>
                     <div>
                       <dt className="text-xs text-muted">السعة</dt>
-                      <dd className="font-semibold">{formatWeight(trip.capacityKg)}</dd>
+                      <dd className="font-semibold">{formatKg(trip.capacityKg)}</dd>
                     </div>
                     <div>
                       <dt className="text-xs text-muted">سعر الكيلو</dt>

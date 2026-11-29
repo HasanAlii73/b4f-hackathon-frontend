@@ -6,15 +6,11 @@ import { ButtonLink } from '@/components/ButtonLink'
 import { Card } from '@/components/Card'
 import TruckLoader from '@/components/truck-loader/TruckLoader'
 import * as driverService from '@/services/driver/driverService'
-import type { TripStatus } from '@/services/driver/types'
+import { formatDateTime, formatKg } from '@/lib/format'
+import type { TripStatus } from '@/types/domain'
 import { RouteLine, SegmentBar, StatusBadge } from './common'
-import {
-  driverErrorMessage,
-  formatDateTime,
-  formatNumber,
-  formatWeight,
-  useAsyncData,
-} from './helpers'
+import { driverErrorMessage } from './errorMessages'
+import { formatNumber, useAsyncData } from './helpers'
 
 type ActionStatus = Exclude<TripStatus, 'scheduled'>
 const ACTIONS: Record<
@@ -88,7 +84,7 @@ export function TripDetailsPage() {
             </div>
             <div>
               <dt className="text-xs text-muted">السعة</dt>
-              <dd className="font-semibold">{formatWeight(data.capacityKg)}</dd>
+              <dd className="font-semibold">{formatKg(data.capacityKg)}</dd>
             </div>
             <div>
               <dt className="text-xs text-muted">سعر الكيلو</dt>

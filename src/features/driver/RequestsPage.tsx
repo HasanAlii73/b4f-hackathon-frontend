@@ -5,16 +5,11 @@ import { ButtonLink } from '@/components/ButtonLink'
 import { Card } from '@/components/Card'
 import TruckLoader from '@/components/truck-loader/TruckLoader'
 import * as driverService from '@/services/driver/driverService'
-import type { RequestStatus } from '@/services/driver/types'
+import { formatDateTime, formatKg, formatSyp } from '@/lib/format'
+import type { RequestStatus } from '@/types/domain'
 import { EmptyState, RequestStatusBadge, SelectField } from './common'
-import {
-  REQUEST_STATUS_LABELS,
-  driverErrorMessage,
-  formatDateTime,
-  formatMoney,
-  formatWeight,
-  useAsyncData,
-} from './helpers'
+import { driverErrorMessage } from './errorMessages'
+import { REQUEST_STATUS_LABELS, useAsyncData } from './helpers'
 
 type StatusFilter = '' | RequestStatus
 const STATUS_OPTIONS: { value: StatusFilter; label: string }[] = [
@@ -123,7 +118,7 @@ export function RequestsPage() {
                   <div>
                     <p className="font-bold">{request.shipper.name}</p>
                     <p className="text-sm text-muted">
-                      {request.productType} • {formatWeight(request.weightKg)}
+                      {request.productType} • {formatKg(request.weightKg)}
                     </p>
                   </div>
                   <p className="text-sm font-semibold">
@@ -133,9 +128,7 @@ export function RequestsPage() {
                     </span>{' '}
                     {request.dropoffStop.cityName}
                   </p>
-                  <p className="text-lg font-bold text-primary">
-                    {formatMoney(request.totalPrice)}
-                  </p>
+                  <p className="text-lg font-bold text-primary">{formatSyp(request.totalPrice)}</p>
                 </div>
 
                 <div className="flex flex-col gap-2 sm:flex-row lg:flex-col">
