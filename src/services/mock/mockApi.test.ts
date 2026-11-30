@@ -86,7 +86,15 @@ describe('mockApi request lifecycle', () => {
     const load = await createLoad()
     const cancelled = await mockApi.loads.cancel(load.id)
     expect(cancelled.status).toBe('cancelled')
+<<<<<<< HEAD
     await expectAppError(mockApi.loads.cancel(load.id), 409, 'INVALID_STATUS_TRANSITION')
+=======
+    await expectAppError(
+      mockApi.loads.cancel(load.id),
+      409,
+      'INVALID_STATUS_TRANSITION',
+    )
+>>>>>>> 46df3bc78f27048c0276f1952c59e97d1f8bcae6
 
     const activeLoad = await createLoad()
     await mockApi.requests.create({ loadId: activeLoad.id, tripId: T3 })
@@ -141,10 +149,16 @@ describe('mockApi request lifecycle', () => {
 
     actAs(DRIVER2)
     await mockApi.requests.respond(request.id, { status: 'accepted' })
+<<<<<<< HEAD
     const storedTrips = JSON.parse(localStorage.getItem(COLLECTION_KEYS.trips) ?? '[]') as {
       id: string
       departureTime: string
     }[]
+=======
+    const storedTrips = JSON.parse(
+      localStorage.getItem(COLLECTION_KEYS.trips) ?? '[]',
+    ) as { id: string; departureTime: string }[]
+>>>>>>> 46df3bc78f27048c0276f1952c59e97d1f8bcae6
     const trip = storedTrips.find((candidate) => candidate.id === T3)
     if (!trip) throw new Error('Expected seeded trip to exist')
     trip.departureTime = new Date(Date.now() - 60_000).toISOString()

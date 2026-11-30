@@ -2,7 +2,13 @@ import axios, { isAxiosError, type InternalAxiosRequestConfig } from 'axios'
 import { clearTokens, getAccessToken } from '@/lib/tokenStorage'
 
 const configuredApiUrl = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '')
+<<<<<<< HEAD
 const API_URL = configuredApiUrl.endsWith('/api') ? configuredApiUrl : `${configuredApiUrl}/api`
+=======
+const API_URL = configuredApiUrl.endsWith('/api')
+  ? configuredApiUrl
+  : `${configuredApiUrl}/api`
+>>>>>>> 46df3bc78f27048c0276f1952c59e97d1f8bcae6
 const NO_REFRESH_ENDPOINTS = ['/auth/login', '/auth/register', '/auth/refresh', '/auth/logout']
 
 type RetriableConfig = InternalAxiosRequestConfig & { _retried?: boolean }
@@ -61,7 +67,14 @@ http.interceptors.response.use(
   async (error: unknown) => {
     if (!isAxiosError(error)) throw error
 
+<<<<<<< HEAD
     if (error.response?.status === 403 && error.response.data?.code === 'ACCOUNT_DISABLED') {
+=======
+    if (
+      error.response?.status === 403 &&
+      error.response.data?.code === 'ACCOUNT_DISABLED'
+    ) {
+>>>>>>> 46df3bc78f27048c0276f1952c59e97d1f8bcae6
       endSession('account-disabled')
       throw error
     }

@@ -25,10 +25,17 @@ npm run dev
 
 ## Environment variables
 
+<<<<<<< HEAD
 | Variable        | Description                                                                                      | Default                                   |
 | --------------- | ------------------------------------------------------------------------------------------------ | ----------------------------------------- |
 | `VITE_API_URL`  | Backend URL, either the server origin or API root ending in `/api`.                              | `https://hackathon-zoz1.onrender.com/api` |
 | `VITE_USE_MOCK` | Use the in-browser mock services instead of the backend. Set to `false` to use the deployed API. | `false`                                   |
+=======
+| Variable        | Description                                                                                          | Default                                      |
+| --------------- | ---------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| `VITE_API_URL`  | Backend URL, either the server origin or API root ending in `/api`.                                  | `https://hackathon-zoz1.onrender.com/api`    |
+| `VITE_USE_MOCK` | Use the in-browser mock services instead of the backend. Set to `false` to use the deployed API.     | `false`                                      |
+>>>>>>> 46df3bc78f27048c0276f1952c59e97d1f8bcae6
 
 ## Scripts
 

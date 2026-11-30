@@ -34,11 +34,15 @@ export function VideoBackground() {
 
       const next: VideoSource[] = []
       if (mobileOk) {
+<<<<<<< HEAD
         next.push({
           media: '(max-width: 767px)',
           src: '/videos/hero-mobile.mp4',
           type: 'video/mp4',
         })
+=======
+        next.push({ media: '(max-width: 767px)', src: '/videos/hero-mobile.mp4', type: 'video/mp4' })
+>>>>>>> 46df3bc78f27048c0276f1952c59e97d1f8bcae6
       }
       if (webmOk) {
         next.push({ media: '(min-width: 768px)', src: '/videos/hero.webm', type: 'video/webm' })
