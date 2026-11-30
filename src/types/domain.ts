@@ -124,6 +124,7 @@ export type Request = {
   acceptedAt: IsoDate | null
   deliveredAt: IsoDate | null
   myRating: MyRating | null
+  otherRating: MyRating | null
   createdAt: IsoDate
   updatedAt: IsoDate
 }

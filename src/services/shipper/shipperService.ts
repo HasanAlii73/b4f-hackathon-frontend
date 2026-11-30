@@ -76,6 +76,16 @@ export async function getRequest(id: string): Promise<Request> {
   return response.data
 }
 
+// POST /requests/:id/rating (shipper)
+export async function rateRequest(
+  id: string,
+  payload: CreateRatingPayload,
+): Promise<RatingResponse> {
+  if (USE_MOCK) return mockApi.requests.rate(id, payload)
+  const response = await http.post<RatingResponse>(`/requests/${id}/rating`, payload)
+  return response.data
+}
+
 // GET /trips/:id (driver who owns it, or any shipper)
 export async function getTrip(id: string): Promise<Trip> {
   if (USE_MOCK) return mockApi.trips.get(id)

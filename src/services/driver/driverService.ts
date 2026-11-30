@@ -3,10 +3,12 @@ import { http } from '@/services/http'
 import { mockApi } from '@/services/mock'
 import type {
   City,
+  CreateRatingPayload,
   CreateTripPayload,
   CreateTruckPayload,
   DeliverPayload,
   IncomingRequestsQuery,
+  RatingResponse,
   Request,
   Trip,
   TripStatus,
@@ -80,6 +82,16 @@ export async function getIncomingRequests(params?: IncomingRequestsQuery): Promi
 export async function getRequest(requestId: string): Promise<Request> {
   if (USE_MOCK) return mockApi.requests.get(requestId)
   const response = await http.get<Request>(`/requests/${requestId}`)
+  return response.data
+}
+
+// POST /requests/:id/rating (driver)
+export async function rateRequest(
+  requestId: string,
+  payload: CreateRatingPayload,
+): Promise<RatingResponse> {
+  if (USE_MOCK) return mockApi.requests.rate(requestId, payload)
+  const response = await http.post<RatingResponse>(`/requests/${requestId}/rating`, payload)
   return response.data
 }
 

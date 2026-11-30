@@ -7,11 +7,13 @@ import { Card } from '@/components/Card'
 import { ErrorState } from '@/components/ErrorState'
 import { Input } from '@/components/Input'
 import TruckLoader from '@/components/truck-loader/TruckLoader'
+import { RequestRatingPanel } from '@/features/ratings/RequestRatingPanel'
 import * as driverService from '@/services/driver/driverService'
 import { formatDateTime, formatKg, formatSyp } from '@/lib/format'
 import { EmptyState, RequestStatusBadge } from './common'
 import { driverErrorMessage } from './errorMessages'
 import { useAsyncData } from './helpers'
+import type { CreateRatingPayload, RatingResponse, Request } from '@/types/domain'
 
 function whatsappUrl(phone: string) {
   return `https://wa.me/${phone.replace(/\D/g, '')}`
@@ -21,6 +23,11 @@ export function DeliverPage() {
   const { id } = useParams()
   const requestId = id ?? ''
   const request = useAsyncData(() => driverService.getRequest(requestId), [requestId])
+  const [refreshedRequest, setRefreshedRequest] = useState<{
+    id: string
+    request: Request
+  } | null>(null)
+  const [refreshError, setRefreshError] = useState('')
   const [code, setCode] = useState('')
   const [codeError, setCodeError] = useState('')
   const [submitError, setSubmitError] = useState('')
@@ -46,6 +53,27 @@ export function DeliverPage() {
     }
   }
 
+  async function submitRating(payload: CreateRatingPayload): Promise<RatingResponse> {
+    const savedRating = await driverService.rateRequest(requestId, payload)
+    if (!request.data) return savedRating
+
+    setRefreshedRequest({
+      id: requestId,
+      request: {
+        ...request.data,
+        myRating: { score: savedRating.score, comment: savedRating.comment },
+      },
+    })
+    setRefreshError('')
+    try {
+      const refreshed = await driverService.getRequest(requestId)
+      setRefreshedRequest({ id: requestId, request: refreshed })
+    } catch (error) {
+      setRefreshError(`تم حفظ تقييمك، لكن تعذر تحديث مراجعات الطلب: ${driverErrorMessage(error)}`)
+    }
+    return savedRating
+  }
+
   if (!id) return <Alert>معرّف الطلب غير موجود</Alert>
   if (request.loading)
     return (
@@ -55,20 +83,29 @@ export function DeliverPage() {
     )
   if (request.error)
     return <ErrorState message={request.error} onRetry={() => void request.reload()} />
-  const data = request.data
+  const data = refreshedRequest?.id === requestId ? refreshedRequest.request : request.data
   if (!data) return <Alert>الطلب غير موجود</Alert>
 
   if (data.status === 'delivered') {
     return (
-      <EmptyState
-        title="تم التسليم"
-        description="سُجّل هذا الطلب كمُسلَّم بنجاح."
-        action={
-          <ButtonLink to="/driver/requests" variant="secondary">
-            رجوع للطلبات
-          </ButtonLink>
-        }
-      />
+      <div className="mx-auto max-w-2xl space-y-5">
+        <EmptyState
+          title="تم التسليم"
+          description="سُجّل هذا الطلب كمُسلَّم بنجاح."
+          action={
+            <ButtonLink to="/driver/requests" variant="secondary">
+              رجوع للطلبات
+            </ButtonLink>
+          }
+        />
+        {refreshError && <Alert>{refreshError}</Alert>}
+        <RequestRatingPanel
+          myRating={data.myRating}
+          otherRating={data.otherRating}
+          otherPartyName={data.shipper.name}
+          onSubmit={submitRating}
+        />
+      </div>
     )
   }
   if (data.status !== 'accepted') {
