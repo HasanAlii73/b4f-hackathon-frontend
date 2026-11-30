@@ -1,16 +1,26 @@
+import { useId, useRef, useState } from 'react'
 import { NavLink } from 'react-router'
 import { ButtonLink } from '@/components/ButtonLink'
 import { cn } from '@/lib/cn'
 import { useAuth } from '@/features/auth/useAuth'
 import { visibleNavItems } from '@/layouts/navItems'
 import { BrandLink } from './BrandLink'
+import { MobileMenu } from './MobileMenu'
 import { UserMenu } from './UserMenu'
 
 export function Navbar() {
   const { user, status } = useAuth()
   const items = visibleNavItems(user)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const menuButtonRef = useRef<HTMLButtonElement>(null)
+  const menuId = useId()
+  function closeMenu() {
+    setMenuOpen(false)
+    menuButtonRef.current?.focus()
+  }
 
   return (
+    <>
     <header className="sticky top-0 z-40 border-b border-border-muted bg-background/90 backdrop-blur">
       <a
         href="#main-content"
@@ -45,22 +55,37 @@ export function Navbar() {
         </nav>
 
         <div className="ms-auto flex items-center gap-2">
+          <button
+            ref={menuButtonRef}
+            type="button"
+            aria-expanded={menuOpen}
+            aria-controls={menuId}
+            aria-label={menuOpen ? 'إغلاق القائمة' : 'فتح القائمة'}
+            onClick={() => setMenuOpen((current) => !current)}
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-foreground transition-colors hover:bg-surface focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary md:hidden"
+          >
+            <svg viewBox="0 0 20 20" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+              <path d="M3 6h14M3 10h14M3 14h14" strokeLinecap="round" />
+            </svg>
+          </button>
           {status === 'loading' ? (
             <div className="h-10 w-28 animate-pulse rounded-lg bg-surface" aria-hidden="true" />
           ) : user ? (
             <UserMenu user={user} />
           ) : (
-            <>
+            <div className="hidden items-center gap-2 sm:flex">
               <ButtonLink to="/login" variant="secondary" size="sm">
                 تسجيل الدخول
               </ButtonLink>
               <ButtonLink to="/register" size="sm">
                 إنشاء حساب
               </ButtonLink>
-            </>
+            </div>
           )}
         </div>
       </div>
     </header>
+    <MobileMenu open={menuOpen} onClose={closeMenu} id={menuId} />
+    </>
   )
 }
