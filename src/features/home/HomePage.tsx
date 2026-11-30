@@ -1,16 +1,33 @@
-import { Link, Navigate } from 'react-router'
-import { Card } from '@/components/Card'
+import type { ReactNode } from 'react'
+import { Navigate } from 'react-router'
 import { PageLoader } from '@/components/PageLoader'
 import { APP_NAME } from '@/lib/constants'
 import { useAuth } from '@/features/auth/useAuth'
+import { RoleCard } from './components/RoleCard'
+import { CrateIcon, TruckIcon } from './components/roleIcons'
+import { HowItWorks } from './components/HowItWorks'
 import type { RegisterRole } from '@/types/domain'
 
-const ROLE_CARDS: { role: RegisterRole; title: string; description: string }[] = [
-  { role: 'shipper', title: 'التسجيل كشاحن', description: 'لديك محاصيل أو بضاعة تريد نقلها' },
+const ROLE_CARDS: {
+  role: RegisterRole
+  title: string
+  description: string
+  icon: ReactNode
+  segments: boolean[]
+}[] = [
+  {
+    role: 'shipper',
+    title: 'التسجيل كشاحن',
+    description: 'لديك محاصيل أو بضاعة تريد نقلها',
+    icon: <CrateIcon />,
+    segments: [true, false, true, false, true, false],
+  },
   {
     role: 'driver',
     title: 'التسجيل كسائق',
     description: 'لديك شاحنة تسافر على ممر اللاذقية – دمشق',
+    icon: <TruckIcon />,
+    segments: [false, true, false, true, false, true],
   },
 ]
 
@@ -36,19 +53,18 @@ export function HomePage() {
       </div>
       <div className="grid w-full max-w-2xl gap-4 sm:grid-cols-2">
         {ROLE_CARDS.map((card) => (
-          <Card key={card.role} className="flex flex-col gap-3 p-6 text-center">
-            <h2 className="text-xl font-semibold">{card.title}</h2>
-            <p className="text-sm text-muted">{card.description}</p>
-            <Link
-              to="/register"
-              state={{ role: card.role }}
-              className="mt-2 inline-flex h-10 items-center justify-center rounded-lg bg-primary px-4 font-semibold text-primary-foreground transition-colors hover:bg-primary/85"
-            >
-              ابدأ الآن
-            </Link>
-          </Card>
+          <RoleCard
+            key={card.role}
+            icon={card.icon}
+            title={card.title}
+            description={card.description}
+            to="/register"
+            state={{ role: card.role }}
+            segments={card.segments}
+          />
         ))}
       </div>
+      <HowItWorks />
     </main>
   )
 }
