@@ -4,11 +4,13 @@ import { mockApi } from '@/services/mock'
 import type {
   City,
   CreateLoadPayload,
+  CreateRatingPayload,
   CreateRequestPayload,
   Load,
   LoadsQuery,
   Match,
   MyRequestsQuery,
+  RatingResponse,
   Request,
   Trip,
 } from '@/types/domain'
@@ -71,6 +73,16 @@ export async function getMyRequests(query?: MyRequestsQuery): Promise<Request[]>
 export async function getRequest(id: string): Promise<Request> {
   if (USE_MOCK) return mockApi.requests.get(id)
   const response = await http.get<Request>(`/requests/${id}`)
+  return response.data
+}
+
+// POST /requests/:id/rating (shipper)
+export async function rateRequest(
+  id: string,
+  payload: CreateRatingPayload,
+): Promise<RatingResponse> {
+  if (USE_MOCK) return mockApi.requests.rate(id, payload)
+  const response = await http.post<RatingResponse>(`/requests/${id}/rating`, payload)
   return response.data
 }
 

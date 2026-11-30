@@ -1,23 +1,32 @@
+import { useState } from 'react'
 import { useParams } from 'react-router'
+import { Alert } from '@/components/Alert'
 import { ButtonLink } from '@/components/ButtonLink'
 import { Card } from '@/components/Card'
 import { ErrorState } from '@/components/ErrorState'
 import { PriceTag } from '@/components/PriceTag'
 import { StatusBadge } from '@/components/StatusBadge'
+import { RequestRatingPanel } from '@/features/ratings/RequestRatingPanel'
+import { getErrorMessage } from '@/lib/errors'
 import TruckLoader from '@/components/truck-loader/TruckLoader'
 import { formatDateTime, formatKg } from '@/lib/format'
 import { useAsyncData } from '@/lib/useAsyncData'
 import * as shipperService from '@/services/shipper/shipperService'
+import type { CreateRatingPayload, Request, RatingResponse } from '@/types/domain'
 
 export function RequestDetailsPage() {
   const { id } = useParams()
+  const [refreshedRequest, setRefreshedRequest] = useState<{
+    id: string
+    request: Request
+  } | null>(null)
+  const [refreshError, setRefreshError] = useState('')
   const request = useAsyncData(
-    () =>
-      id
-        ? shipperService.getRequest(id)
-        : Promise.reject(new Error('معرّف الطلب غير صالح')),
+    () => (id ? shipperService.getRequest(id) : Promise.reject(new Error('معرّف الطلب غير صالح'))),
     [id],
   )
+  const currentRequest =
+    refreshedRequest && refreshedRequest.id === id ? refreshedRequest.request : request.data
 
   if (request.loading) {
     return (
@@ -27,7 +36,7 @@ export function RequestDetailsPage() {
     )
   }
 
-  if (request.error || !request.data) {
+  if (request.error || !currentRequest) {
     return (
       <div className="space-y-4">
         <ButtonLink to="/shipper/requests" variant="secondary">
@@ -41,7 +50,24 @@ export function RequestDetailsPage() {
     )
   }
 
-  const currentRequest = request.data
+  async function submitRating(payload: CreateRatingPayload): Promise<RatingResponse> {
+    if (!id) throw new Error('معرّف الطلب غير صالح')
+    if (!currentRequest) throw new Error('تعذر تحميل تفاصيل الطلب')
+    const savedRating = await shipperService.rateRequest(id, payload)
+    const latestRequest: Request = {
+      ...currentRequest,
+      myRating: { score: savedRating.score, comment: savedRating.comment },
+    }
+    setRefreshedRequest({ id, request: latestRequest })
+    setRefreshError('')
+    try {
+      const refreshed = await shipperService.getRequest(id)
+      setRefreshedRequest({ id, request: refreshed })
+    } catch (error) {
+      setRefreshError(`تم حفظ تقييمك، لكن تعذر تحديث مراجعات الطلب: ${getErrorMessage(error)}`)
+    }
+    return savedRating
+  }
 
   return (
     <div className="space-y-5">
@@ -112,14 +138,23 @@ export function RequestDetailsPage() {
       ) : null}
 
       {currentRequest.status === 'delivered' && (
-        <Card className="border-primary/40">
-          <p className="font-semibold text-primary">✓ تم التسليم</p>
-          <p className="mt-2 text-sm text-muted">
-            {currentRequest.deliveredAt
-              ? formatDateTime(currentRequest.deliveredAt)
-              : 'تاريخ التسليم غير متوفر'}
-          </p>
-        </Card>
+        <>
+          <Card className="border-primary/40">
+            <p className="font-semibold text-primary">✓ تم التسليم</p>
+            <p className="mt-2 text-sm text-muted">
+              {currentRequest.deliveredAt
+                ? formatDateTime(currentRequest.deliveredAt)
+                : 'تاريخ التسليم غير متوفر'}
+            </p>
+          </Card>
+          {refreshError && <Alert>{refreshError}</Alert>}
+          <RequestRatingPanel
+            myRating={currentRequest.myRating}
+            otherRating={currentRequest.otherRating}
+            otherPartyName={currentRequest.driver.name}
+            onSubmit={submitRating}
+          />
+        </>
       )}
     </div>
   )

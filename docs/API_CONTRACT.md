@@ -369,6 +369,7 @@ These shapes are reused by several endpoints.
   "acceptedAt": "2026-11-30T19:10:00.000Z",
   "deliveredAt": null,
   "myRating": null,
+  "otherRating": null,
   "createdAt": "2026-11-30T19:05:00.000Z",
   "updatedAt": "2026-11-30T19:10:00.000Z"
 }
@@ -376,7 +377,9 @@ These shapes are reused by several endpoints.
 
 The example above is what the **shipper** sees. Section 3.4 decides which of
 `driver.phone`, `shipper.phone` and `deliveryCode` are filled for each viewer.
-`myRating` is the rating the current user gave on this request (`{ "score": 5, "comment": "..." }`) or `null`.
+`myRating` is the rating the current user gave on this request, and `otherRating`
+is the rating the other party gave (`{ "score": 5, "comment": "..." }`); each is
+`null` when it does not exist. Both ratings are available on delivered requests.
 
 ---
 
@@ -384,17 +387,17 @@ The example above is what the **shipper** sees. Section 3.4 decides which of
 
 Quick map from screens to endpoints:
 
-| #   | Screen                                  | Endpoints                                                                |
-| --- | --------------------------------------- | ------------------------------------------------------------------------ |
-| 1   | Home / role choice / sign-in            | `POST /auth/register`, `POST /auth/login`, `GET /auth/me`, `GET /cities` |
-| 2   | Add load                                | `POST /loads`                                                            |
-| 3   | Match results                           | `GET /loads/:id/matches`                                                 |
-| 4   | Request details (price, WhatsApp, code) | `POST /requests`, `GET /requests/:id`                                    |
-| 5   | Add trip (incl. return trip)            | `GET /trucks/mine`, `POST /trucks`, `POST /trips`                        |
-| 6   | Incoming requests                       | `GET /requests/incoming`, `PATCH /requests/:id`                          |
-| 7   | My requests                             | `GET /requests/mine`, `GET /loads/mine`                                  |
-| —   | Delivery                                | `POST /requests/:id/deliver`                                             |
-| —   | Pitch numbers                           | `GET /stats/corridor`                                                    |
+| #   | Screen                                           | Endpoints                                                                |
+| --- | ------------------------------------------------ | ------------------------------------------------------------------------ |
+| 1   | Home / role choice / sign-in                     | `POST /auth/register`, `POST /auth/login`, `GET /auth/me`, `GET /cities` |
+| 2   | Add load                                         | `POST /loads`                                                            |
+| 3   | Match results                                    | `GET /loads/:id/matches`                                                 |
+| 4   | Request details (price, WhatsApp, code, ratings) | `POST /requests`, `GET /requests/:id`, `POST /requests/:id/rating`       |
+| 5   | Add trip (incl. return trip)                     | `GET /trucks/mine`, `POST /trucks`, `POST /trips`                        |
+| 6   | Incoming requests                                | `GET /requests/incoming`, `PATCH /requests/:id`                          |
+| 7   | My requests                                      | `GET /requests/mine`, `GET /loads/mine`                                  |
+| —   | Delivery                                         | `POST /requests/:id/deliver`, `GET /requests/:id`                        |
+| —   | Pitch numbers                                    | `GET /stats/corridor`                                                    |
 
 ### 5.1 Auth
 
@@ -672,7 +675,7 @@ the load becomes `delivered`.
 
 **200** → `Request` · **409** `INVALID_STATUS_TRANSITION` · **400** `INVALID_DELIVERY_CODE` · **429** after 5 wrong attempts on the same request in 15 minutes
 
-### 5.7 Ratings (nice-to-have)
+### 5.7 Ratings
 
 #### `POST /requests/:id/rating` (the shipper or the driver on it)
 
@@ -684,6 +687,10 @@ the load becomes `delivered`.
 - `score`: integer 1 to 5. `comment`: optional, up to 300 chars.
 
 **201** → `{ "id", "requestId", "score", "comment", "createdAt" }` · **409** `NOT_DELIVERED`, `ALREADY_RATED`
+
+`GET /requests/:id` returns `myRating` and `otherRating` after delivery. Each is
+`null` until that party has submitted their review. These are per-request
+reviews; there is no profile-wide review-list endpoint in the MVP.
 
 ### 5.8 Stats (for the pitch)
 
