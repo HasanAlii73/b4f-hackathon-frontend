@@ -84,6 +84,29 @@ export async function get(id: string): Promise<Load> {
   return toLoad(load)
 }
 
+// POST /loads/:id/cancel (shipper who owns it)
+export async function cancel(id: string): Promise<Load> {
+  await delay()
+  const view = viewer()
+  requireRole(view.role, ['shipper'])
+  const loads = readLoads()
+  const load = findStoredLoad(loads, id)
+  if (load.ownerId !== view.id) {
+    throw new AppError('هذه الحمولة لا تخصك', 'LOAD_NOT_YOURS', 403)
+  }
+  if (load.status !== 'open') {
+    throw new AppError('لا يمكن إلغاء الحمولة في حالتها الحالية', 'INVALID_STATUS_TRANSITION', 409)
+  }
+  if (load.activeRequestId !== null) {
+    throw new AppError('لا يمكن إلغاء حمولة لها طلب نشط', 'LOAD_HAS_ACTIVE_REQUEST', 409)
+  }
+
+  load.status = 'cancelled'
+  load.updatedAt = nowIso()
+  writeCollection(COLLECTION_KEYS.loads, loads)
+  return toLoad(load)
+}
+
 // GET /loads/:id/matches (owning shipper) — contract 3.2, sorted by
 // totalPrice asc then pickup expectedTime asc
 export async function matches(id: string): Promise<Match[]> {
