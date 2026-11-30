@@ -33,6 +33,13 @@ export async function getLoad(id: string): Promise<Load> {
   return response.data
 }
 
+// POST /loads/:id/cancel (shipper who owns it)
+export async function cancelLoad(id: string): Promise<Load> {
+  if (USE_MOCK) return mockApi.loads.cancel(id)
+  const response = await http.post<Load>(`/loads/${id}/cancel`)
+  return response.data
+}
+
 // GET /loads/:id/matches (owning shipper)
 export async function getMatches(loadId: string): Promise<Match[]> {
   if (USE_MOCK) return mockApi.loads.matches(loadId)

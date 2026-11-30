@@ -24,6 +24,7 @@ function createMemoryStorage(): Storage {
 }
 
 const SHIPPER1 = '65f100000000000000000001'
+const SHIPPER2 = '65f100000000000000000004'
 const DRIVER1 = '65f100000000000000000002'
 const DRIVER2 = '65f100000000000000000003'
 
@@ -78,6 +79,25 @@ describe('mockApi request lifecycle', () => {
   beforeEach(() => {
     vi.stubGlobal('localStorage', createMemoryStorage())
     setMockDelay(0)
+  })
+
+  it('cancels only an owned open load without an active request', async () => {
+    const load = await createLoad()
+    const cancelled = await mockApi.loads.cancel(load.id)
+    expect(cancelled.status).toBe('cancelled')
+    await expectAppError(
+      mockApi.loads.cancel(load.id),
+      409,
+      'INVALID_STATUS_TRANSITION',
+    )
+
+    const activeLoad = await createLoad()
+    await mockApi.requests.create({ loadId: activeLoad.id, tripId: T3 })
+    await expectAppError(mockApi.loads.cancel(activeLoad.id), 409, 'LOAD_HAS_ACTIVE_REQUEST')
+
+    const anotherLoad = await createLoad()
+    actAs(SHIPPER2)
+    await expectAppError(mockApi.loads.cancel(anotherLoad.id), 403, 'LOAD_NOT_YOURS')
   })
 
   it('(a) pending requests do not reserve capacity, accepted ones do', async () => {
