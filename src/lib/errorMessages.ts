@@ -8,6 +8,7 @@ export const ERROR_MESSAGES: Record<ErrorCode, string> = {
     'لا يمكن ربطها كرحلة عودة: يجب أن تبدأ من مدينة وصول رحلتك الأصلية وبعد انتهائها',
   INVALID_STATUS_TRANSITION: 'لا يمكن تنفيذ هذا الإجراء في الحالة الحالية',
   TRIP_HAS_ACCEPTED_REQUESTS: 'لا يمكن إلغاء رحلة فيها طلبات مقبولة',
+  FORBIDDEN: 'ليس لديك صلاحية لتنفيذ هذا الإجراء',
   LOAD_NOT_OPEN: 'هذه الحمولة لم تعد متاحة',
   LOAD_NOT_YOURS: 'هذه الحمولة لا تخصك',
   LOAD_NOT_FOUND: 'الحمولة غير موجودة',

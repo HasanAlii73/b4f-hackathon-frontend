@@ -83,6 +83,13 @@ export async function getRequest(requestId: string): Promise<Request> {
   return response.data
 }
 
+// POST /requests/:id/cancel (driver on the trip)
+export async function cancelRequest(requestId: string): Promise<Request> {
+  if (USE_MOCK) return mockApi.requests.cancel(requestId)
+  const response = await http.post<Request>(`/requests/${requestId}/cancel`)
+  return response.data
+}
+
 // PATCH /requests/:id — accept or reject (driver)
 export async function updateRequestStatus(
   requestId: string,
