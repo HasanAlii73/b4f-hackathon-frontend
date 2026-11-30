@@ -37,7 +37,7 @@ export function HowItWorks() {
       ref={reveal}
       data-reveal
       aria-labelledby={headingId}
-      className="w-full max-w-5xl"
+      className="w-full max-w-6xl rounded-3xl border border-border/30 bg-surface-dark/25 px-4 py-8 shadow-card sm:rounded-[2rem] sm:px-8 sm:py-10 lg:px-10"
     >
       <div className="text-center">
         <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-border/40 bg-surface/50 px-3 py-1 text-xs font-semibold text-primary">

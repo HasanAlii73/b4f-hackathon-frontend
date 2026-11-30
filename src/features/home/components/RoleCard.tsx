@@ -15,23 +15,27 @@ type RoleCardProps = {
 
 export function RoleCard({ icon, title, description, to, state, segments }: RoleCardProps) {
   return (
-    <GlassPanel className="group relative flex h-full flex-col gap-4 overflow-hidden p-6 text-center transition-[transform,border-color,box-shadow] duration-300 ease-out hover:-translate-y-1 hover:border-primary/50 hover:shadow-glow focus-within:-translate-y-1 focus-within:border-primary/50 motion-reduce:hover:translate-y-0 motion-reduce:focus-within:translate-y-0">
+    <GlassPanel className="group relative flex h-full min-h-56 flex-col gap-6 overflow-hidden p-5 text-start transition-[transform,border-color,box-shadow] duration-300 ease-out hover:-translate-y-1 hover:border-primary/50 hover:shadow-glow focus-within:-translate-y-1 focus-within:border-primary/50 motion-reduce:hover:translate-y-0 motion-reduce:focus-within:translate-y-0 sm:p-6">
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute -top-16 start-1/2 size-40 -translate-x-1/2 rounded-full bg-primary/10 blur-2xl transition-opacity duration-300 group-hover:opacity-100"
+        className="pointer-events-none absolute -end-12 -top-16 size-40 rounded-full bg-primary/10 blur-2xl transition-opacity duration-300 group-hover:opacity-100"
       />
-      <span
-        aria-hidden="true"
-        className="relative mx-auto flex size-14 items-center justify-center rounded-2xl border border-primary/25 bg-gradient-to-br from-primary/20 to-surface-dark text-primary shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08)] transition-transform duration-300 group-hover:scale-105"
-      >
-        {icon}
-      </span>
-      <h2 className="text-xl font-bold tracking-tight">{title}</h2>
-      <p className="text-sm leading-relaxed text-muted">{description}</p>
+      <div className="relative flex items-start gap-4">
+        <span
+          aria-hidden="true"
+          className="flex size-14 shrink-0 items-center justify-center rounded-2xl border border-primary/25 bg-gradient-to-br from-primary/20 to-surface-dark text-primary shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08)] transition-transform duration-300 group-hover:scale-105"
+        >
+          {icon}
+        </span>
+        <div className="min-w-0 pt-1">
+          <h3 className="text-lg font-bold tracking-tight sm:text-xl">{title}</h3>
+          <p className="mt-2 text-sm leading-relaxed text-muted">{description}</p>
+        </div>
+      </div>
       <Link
         to={to}
         state={state}
-        className="mt-auto inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-primary px-4 font-semibold text-primary-foreground shadow-[0_12px_28px_-16px_rgba(95,228,143,0.9)] transition-[background-color,transform,box-shadow] duration-200 hover:bg-primary/90 hover:shadow-[0_16px_32px_-14px_rgba(95,228,143,0.75)] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background active:translate-y-0"
+        className="mt-auto inline-flex h-11 items-center justify-center gap-1.5 rounded-xl bg-primary px-4 font-semibold text-primary-foreground shadow-[0_12px_28px_-16px_rgba(95,228,143,0.9)] transition-[background-color,transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:bg-primary/90 hover:shadow-[0_16px_32px_-14px_rgba(95,228,143,0.75)] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background active:translate-y-0"
       >
         ابدأ الآن
         <svg
