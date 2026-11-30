@@ -15,7 +15,10 @@ export function Footer() {
     <footer className="mt-auto border-t border-border-muted bg-surface">
       <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-6 md:grid-cols-3">
         <div>
-          <p className="text-lg font-bold">{APP_NAME}</p>
+          <div className="flex items-center gap-2">
+            <img src="/favicon.svg" alt="" className="size-8 shrink-0" />
+            <p className="text-lg font-bold">{APP_NAME}</p>
+          </div>
           <p className="mt-2 max-w-xs text-sm text-muted">{SERVICE_LINE}</p>
         </div>
 
