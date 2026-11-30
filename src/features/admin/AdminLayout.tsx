@@ -13,6 +13,14 @@ const ADMIN_SECTIONS = [
   { label: 'التقييمات', to: '/admin/ratings', ready: false },
   { label: 'سجل التدقيق', to: '/admin/audit-log', ready: false },
 ] as const
+const UPCOMING_SECTIONS = [
+  'المستخدمون',
+  'الرحلات',
+  'الحمولات',
+  'الطلبات',
+  'التقييمات',
+  'سجل التدقيق',
+]
 
 function AdminNavigation({ onNavigate }: { onNavigate?: () => void }) {
   return (
@@ -28,9 +36,7 @@ function AdminNavigation({ onNavigate }: { onNavigate?: () => void }) {
               className={({ isActive }) =>
                 cn(
                   'flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary',
-                  isActive
-                    ? 'bg-primary/10 text-primary'
-                    : 'text-foreground hover:bg-surface-dark',
+                  isActive ? 'bg-primary/10 text-primary' : 'text-foreground hover:bg-surface-dark',
                 )
               }
             >
@@ -123,9 +129,7 @@ export function AdminLayout() {
             </p>
           </div>
 
-          <div className="ms-auto flex items-center gap-2">
-            {user && <UserMenu user={user} />}
-          </div>
+          <div className="ms-auto flex items-center gap-2">{user && <UserMenu user={user} />}</div>
         </div>
       </header>
 

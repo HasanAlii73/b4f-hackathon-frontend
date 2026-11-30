@@ -4,7 +4,7 @@ import { PriceTag } from '@/components/PriceTag'
 import { RouteLine } from '@/components/RouteLine'
 import { SegmentBar } from '@/components/SegmentBar'
 import { TRUCK_TYPE_LABELS } from '@/features/driver/labels'
-import { formatDateTime, formatKg, formatSyp } from '@/lib/format'
+import { formatDateTime, formatKg, formatSyp, formatTime } from '@/lib/format'
 import type { City, Match } from '@/types/domain'
 
 type MatchCardProps = {
@@ -44,7 +44,20 @@ export function MatchCard({
             </span>
           </div>
 
-          <RouteLine cities={cities} highlightCityIds={[pickupStop.cityId, dropoffStop.cityId]} />
+          <RouteLine
+            cities={cities}
+            highlightCityIds={[pickupStop.cityId, dropoffStop.cityId]}
+            stopCityIds={trip.stops.map((stop) => stop.cityId)}
+          />
+
+          <ol aria-label="محطات الشاحنة" className="flex flex-col gap-1 text-sm">
+            {trip.stops.map((stop) => (
+              <li key={stop.id} className="flex items-baseline justify-between gap-3">
+                <span className="text-foreground">{stop.cityName}</span>
+                <span className="shrink-0 text-xs text-muted">{formatTime(stop.expectedTime)}</span>
+              </li>
+            ))}
+          </ol>
 
           <SegmentBar
             segments={trip.segments}

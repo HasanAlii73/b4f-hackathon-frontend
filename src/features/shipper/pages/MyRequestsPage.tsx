@@ -42,17 +42,12 @@ export function MyRequestsPage() {
         .filter((request) => {
           if (request.status !== 'accepted') return false
           const trip = tripsById.get(request.tripId)
-          return (
-            trip?.status === 'scheduled' &&
-            Date.parse(trip.departureTime) > Date.now()
-          )
+          return trip?.status === 'scheduled' && Date.parse(trip.departureTime) > Date.now()
         })
         .map((request) => request.id),
     )
     return { items, cancellableAcceptedRequestIds }
-  },
-    [status],
-  )
+  }, [status])
 
   const requestItems = requests.data?.items ?? []
 

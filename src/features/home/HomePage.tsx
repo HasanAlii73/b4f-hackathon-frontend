@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react'
 import { Navigate } from 'react-router'
+import { RoadDivider } from '@/components/decor/RoadDivider'
+import { RoadPattern } from '@/components/decor/RoadPattern'
 import { PageLoader } from '@/components/PageLoader'
 import { APP_NAME } from '@/lib/constants'
 import { useAuth } from '@/features/auth/useAuth'
@@ -48,9 +50,11 @@ export function HomePage() {
   }
 
   return (
-    <main className="relative flex min-h-svh flex-col items-center justify-center p-6 pb-20">
+    <main className="relative flex min-h-svh flex-col overflow-hidden">
       <VideoBackground />
-      <div className="relative z-10 flex w-full flex-col items-center gap-8">
+      <RoadPattern />
+      <RoadDivider className="absolute inset-x-0 top-0" />
+      <div className="relative z-10 mx-auto flex w-full max-w-5xl flex-1 flex-col items-center gap-12 px-4 pb-20 pt-6 sm:px-6">
         <GlassPanel className="px-6 py-4 text-center">
           <h1 className="text-3xl font-bold">{APP_NAME}</h1>
           <p className="mt-2 text-muted">نوصل حمولتك إلى شاحنة مسافرة أصلًا على الممر</p>
@@ -68,6 +72,7 @@ export function HomePage() {
             />
           ))}
         </div>
+        <RoadDivider className="w-full max-w-3xl" />
         <HowItWorks />
       </div>
     </main>

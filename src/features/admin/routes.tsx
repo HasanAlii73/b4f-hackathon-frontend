@@ -39,6 +39,12 @@ export const adminRoutes: RouteObject[] = [
       { path: 'requests/:id', element: <AdminPlaceholderPage title="تفاصيل الطلب" /> },
       { path: 'ratings', element: <AdminPlaceholderPage title="التقييمات" /> },
       { path: 'audit-log', element: <AdminPlaceholderPage title="سجل التدقيق" /> },
+        path: ':section',
+        lazy: async () => {
+          const { AdminSectionPlaceholderPage } = await import('./AdminSectionPlaceholderPage')
+          return { Component: AdminSectionPlaceholderPage }
+        },
+      },
     ],
   },
 ]

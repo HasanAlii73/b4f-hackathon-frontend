@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { COLLECTION_KEYS, setMockDelay } from './db'
 import { setTokens } from '@/lib/tokenStorage'
 import { mockApi } from './index'
-import { SEED_TRIP_IDS } from './shared'
+import { corridorStats, SEED_TRIP_IDS } from './shared'
 
 // in-memory localStorage stub (node has none)
 function createMemoryStorage(): Storage {
@@ -27,6 +27,7 @@ const SHIPPER1 = '65f100000000000000000001'
 const SHIPPER2 = '65f100000000000000000004'
 const DRIVER1 = '65f100000000000000000002'
 const DRIVER2 = '65f100000000000000000003'
+const ADMIN = '65f100000000000000000005'
 
 const CITY = {
   latakia: '65f200000000000000000000',
@@ -85,11 +86,7 @@ describe('mockApi request lifecycle', () => {
     const load = await createLoad()
     const cancelled = await mockApi.loads.cancel(load.id)
     expect(cancelled.status).toBe('cancelled')
-    await expectAppError(
-      mockApi.loads.cancel(load.id),
-      409,
-      'INVALID_STATUS_TRANSITION',
-    )
+    await expectAppError(mockApi.loads.cancel(load.id), 409, 'INVALID_STATUS_TRANSITION')
 
     const activeLoad = await createLoad()
     await mockApi.requests.create({ loadId: activeLoad.id, tripId: T3 })
@@ -144,9 +141,10 @@ describe('mockApi request lifecycle', () => {
 
     actAs(DRIVER2)
     await mockApi.requests.respond(request.id, { status: 'accepted' })
-    const storedTrips = JSON.parse(
-      localStorage.getItem(COLLECTION_KEYS.trips) ?? '[]',
-    ) as { id: string; departureTime: string }[]
+    const storedTrips = JSON.parse(localStorage.getItem(COLLECTION_KEYS.trips) ?? '[]') as {
+      id: string
+      departureTime: string
+    }[]
     const trip = storedTrips.find((candidate) => candidate.id === T3)
     if (!trip) throw new Error('Expected seeded trip to exist')
     trip.departureTime = new Date(Date.now() - 60_000).toISOString()
@@ -287,5 +285,40 @@ describe('mockApi request lifecycle', () => {
     // T1 (150/kg -> 120000) beats T3 (180/kg -> 144000) even though T3 picks up earlier
     expect(tripIds).toEqual([T1, T3])
     expect(matches[0].totalPrice).toBeLessThan(matches[1].totalPrice)
+  })
+})
+
+describe('mockApi admin overview', () => {
+  beforeEach(() => {
+    vi.stubGlobal('localStorage', createMemoryStorage())
+    setMockDelay(0)
+  })
+
+  it('returns the contract example for admins and rejects other roles', async () => {
+    actAs(ADMIN)
+    await expect(mockApi.admin.overview()).resolves.toEqual({
+      users: { shipper: 4, driver: 2, admin: 1, disabled: 1 },
+      trips: { scheduled: 3, in_progress: 1, completed: 3, cancelled: 0 },
+      loads: { open: 5, matched: 1, delivered: 9, cancelled: 0 },
+      requests: { pending: 2, accepted: 1, rejected: 1, delivered: 7, cancelled: 0 },
+      stuck: {
+        acceptedOnDepartedTrips: 1,
+        tripsInProgressOver24h: 0,
+        lockedDeliveries: 0,
+        openLoadsOlderThan7Days: 2,
+      },
+      stats: { baselineCostPerKg: 250, platformAvgCostPerKg: 128 },
+    })
+
+    actAs(SHIPPER1)
+    await expectAppError(mockApi.admin.overview(), 403, 'FORBIDDEN')
+  })
+
+  it('returns null for corridor metrics before deliveries or trips start', () => {
+    expect(corridorStats([], [])).toMatchObject({
+      platformAvgCostPerKg: null,
+      savingsPercent: null,
+      avgOccupancyPercent: null,
+    })
   })
 })
