@@ -1,17 +1,17 @@
+import { USE_MOCK } from '@/lib/constants'
+import { http } from '@/services/http'
 import { me as getAuthMe } from '@/services/authService'
 import { getCorridorStats as getSharedCorridorStats } from '@/services/statsService'
-import type { Me } from '@/types/domain'
+import { mockApi } from '@/services/mock'
+import type { AdminOverview, CorridorStats, Me } from '@/types/domain'
 
-// Contract v0.2: these stay null until the first delivery / trip start.
-export type AdminCorridorStats = {
-  baselineCostPerKg: number
-  platformAvgCostPerKg: number | null
-  savingsPercent: number | null
-  avgOccupancyPercent: number | null
-  deliveredRequests: number
-  deliveredKg: number
-  returnTripsWithLoad: number
+export async function getOverview(): Promise<AdminOverview> {
+  if (USE_MOCK) return mockApi.admin.overview()
+  const response = await http.get<AdminOverview>('/admin/overview')
+  return response.data
 }
+
+export type AdminCorridorStats = CorridorStats
 
 // Reuses the existing corridor stats service (GET /stats/corridor) — not duplicated.
 export async function getCorridorStats(): Promise<AdminCorridorStats> {

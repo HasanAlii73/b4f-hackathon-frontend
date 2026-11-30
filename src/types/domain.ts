@@ -140,12 +140,26 @@ export type Match = {
 
 export type CorridorStats = {
   baselineCostPerKg: number
-  platformAvgCostPerKg: number
-  savingsPercent: number
-  avgOccupancyPercent: number
+  platformAvgCostPerKg: number | null
+  savingsPercent: number | null
+  avgOccupancyPercent: number | null
   deliveredRequests: number
   deliveredKg: number
   returnTripsWithLoad: number
+}
+
+export type AdminOverview = {
+  users: Record<UserRole, number> & { disabled: number }
+  trips: Record<TripStatus, number>
+  loads: Record<LoadStatus, number>
+  requests: Record<RequestStatus, number>
+  stuck: {
+    acceptedOnDepartedTrips: number
+    tripsInProgressOver24h: number
+    lockedDeliveries: number
+    openLoadsOlderThan7Days: number
+  }
+  stats: Pick<CorridorStats, 'baselineCostPerKg' | 'platformAvgCostPerKg'>
 }
 
 export type RatingResponse = {
