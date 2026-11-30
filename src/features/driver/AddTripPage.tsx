@@ -8,8 +8,10 @@ import { Input } from '@/components/Input'
 import TruckLoader from '@/components/truck-loader/TruckLoader'
 import * as driverService from '@/services/driver/driverService'
 import type { CreateTripPayload } from '@/types'
+import { formatDateTime, formatKg } from '@/lib/format'
 import { EmptyState, RouteLine, SelectField } from './common'
-import { TRUCK_TYPE_LABELS, driverErrorMessage, formatDateTime, formatWeight, useAsyncData } from './helpers'
+import { driverErrorMessage } from './errorMessages'
+import { TRUCK_TYPE_LABELS, useAsyncData } from './helpers'
 
 type StopDraft = { cityId: string; expectedTime: string }
 type FormErrors = { truckId?: string; pricePerKg?: string; returnOfTripId?: string; stops?: string }
@@ -20,7 +22,12 @@ export function AddTripPage() {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const data = useAsyncData(
-    () => Promise.all([driverService.getCities(), driverService.getMyTrucks(), driverService.getMyTrips()]),
+    () =>
+      Promise.all([
+        driverService.getCities(),
+        driverService.getMyTrucks(),
+        driverService.getMyTrips(),
+      ]),
     [],
   )
   const cities = data.data?.[0] ?? []
@@ -65,10 +72,17 @@ export function AddTripPage() {
     if (stops.length < 2) next.stops = 'أضف محطتين على الأقل'
     const cityIds = stops.map((stop) => stop.cityId).filter(Boolean)
     if (new Set(cityIds).size !== cityIds.length) next.stops = 'لا يمكن تكرار المدينة في الرحلة'
-    if (stops.some((stop) => !stop.cityId || !stop.expectedTime)) next.stops = next.stops ?? 'أكمل جميع المحطات'
-    const times = stops.map((stop) => Date.parse(stop.expectedTime)).filter((time) => !Number.isNaN(time))
+    if (stops.some((stop) => !stop.cityId || !stop.expectedTime))
+      next.stops = next.stops ?? 'أكمل جميع المحطات'
+    const times = stops
+      .map((stop) => Date.parse(stop.expectedTime))
+      .filter((time) => !Number.isNaN(time))
     if (times.length === stops.length && stops.length > 0) {
-      for (let i = 1; i < times.length; i += 1) if (times[i] <= times[i - 1]) { next.stops = 'أوقات المحطات يجب أن تكون متزايدة'; break }
+      for (let i = 1; i < times.length; i += 1)
+        if (times[i] <= times[i - 1]) {
+          next.stops = 'أوقات المحطات يجب أن تكون متزايدة'
+          break
+        }
       if (times[0] <= Date.now()) next.stops = next.stops ?? 'أول محطة يجب أن تكون في المستقبل'
     }
     return next
@@ -84,7 +98,10 @@ export function AddTripPage() {
     const payload: CreateTripPayload = {
       truckId,
       pricePerKg: Number(pricePerKg),
-      stops: stops.map((stop) => ({ cityId: stop.cityId, expectedTime: new Date(stop.expectedTime).toISOString() })),
+      stops: stops.map((stop) => ({
+        cityId: stop.cityId,
+        expectedTime: new Date(stop.expectedTime).toISOString(),
+      })),
       returnOfTripId: returnOfTripId || null,
     }
     setSubmitting(true)
@@ -98,7 +115,11 @@ export function AddTripPage() {
   }
 
   if (data.loading) {
-    return <Card className="flex min-h-64 items-center justify-center p-6"><TruckLoader size={120} label="جارٍ تحميل البيانات" /></Card>
+    return (
+      <Card className="flex min-h-64 items-center justify-center p-6">
+        <TruckLoader size={120} label="جارٍ تحميل البيانات" />
+      </Card>
+    )
   }
   if (data.error) return <Alert>{data.error}</Alert>
 
@@ -107,7 +128,11 @@ export function AddTripPage() {
       <EmptyState
         title="لا توجد شاحنات بعد"
         description="أضف شاحنة أولًا ثم عد لنشر رحلتك."
-        action={<ButtonLink to="/driver/trucks" size="lg">إضافة شاحنة</ButtonLink>}
+        action={
+          <ButtonLink to="/driver/trucks" size="lg">
+            إضافة شاحنة
+          </ButtonLink>
+        }
       />
     )
   }
@@ -124,22 +149,46 @@ export function AddTripPage() {
           {submitError && <Alert>{submitError}</Alert>}
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <SelectField label="الشاحنة" value={truckId} onChange={(event) => setTruckId(event.target.value)} error={errors.truckId} required>
+            <SelectField
+              label="الشاحنة"
+              value={truckId}
+              onChange={(event) => setTruckId(event.target.value)}
+              error={errors.truckId}
+              required
+            >
               <option value="">اختر شاحنة</option>
               {trucks.map((truck) => (
                 <option key={truck.id} value={truck.id}>
-                  {truck.plateNumber} — {TRUCK_TYPE_LABELS[truck.type]} — {formatWeight(truck.capacityKg)}
+                  {truck.plateNumber} — {TRUCK_TYPE_LABELS[truck.type]} —{' '}
+                  {formatKg(truck.capacityKg)}
                 </option>
               ))}
             </SelectField>
-            <Input label="سعر الكيلو (ل.س)" type="number" min={1} step={1} inputMode="numeric" value={pricePerKg} onChange={(event) => setPricePerKg(event.target.value)} error={errors.pricePerKg} required />
+            <Input
+              label="سعر الكيلو (ل.س)"
+              type="number"
+              min={1}
+              step={1}
+              inputMode="numeric"
+              value={pricePerKg}
+              onChange={(event) => setPricePerKg(event.target.value)}
+              error={errors.pricePerKg}
+              required
+            />
           </div>
 
-          <SelectField label="رحلة العودة (اختياري)" value={returnOfTripId} onChange={(event) => setReturnOfTripId(event.target.value)} hint="تُستخدم فقط إذا كانت هذه الرحلة عودة لرحلة سابقة" error={errors.returnOfTripId}>
+          <SelectField
+            label="رحلة العودة (اختياري)"
+            value={returnOfTripId}
+            onChange={(event) => setReturnOfTripId(event.target.value)}
+            hint="تُستخدم فقط إذا كانت هذه الرحلة عودة لرحلة سابقة"
+            error={errors.returnOfTripId}
+          >
             <option value="">بدون</option>
             {trips.map((trip) => (
               <option key={trip.id} value={trip.id}>
-                {trip.stops[0]?.cityName} ← {trip.stops[trip.stops.length - 1]?.cityName} • {formatDateTime(trip.departureTime)}
+                {trip.stops[0]?.cityName} ← {trip.stops[trip.stops.length - 1]?.cityName} •{' '}
+                {formatDateTime(trip.departureTime)}
               </option>
             ))}
           </SelectField>
@@ -147,27 +196,84 @@ export function AddTripPage() {
           <div className="space-y-3">
             <div className="flex items-center justify-between gap-3">
               <h2 className="font-bold">محطات الرحلة</h2>
-              <Button type="button" variant="secondary" size="sm" onClick={addStop} disabled={stops.length >= 10}>+ إضافة محطة</Button>
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={addStop}
+                disabled={stops.length >= 10}
+              >
+                + إضافة محطة
+              </Button>
             </div>
-            {errors.stops && <p role="alert" className="text-sm text-danger">{errors.stops}</p>}
+            {errors.stops && (
+              <p role="alert" className="text-sm text-danger">
+                {errors.stops}
+              </p>
+            )}
 
             <div className="space-y-3">
               {stops.map((stop, index) => (
-                <div key={index} className="rounded-xl border border-border-muted bg-surface-dark p-3">
+                <div
+                  key={index}
+                  className="rounded-xl border border-border-muted bg-surface-dark p-3"
+                >
                   <div className="mb-3 flex items-center justify-between gap-2">
                     <span className="text-sm font-bold text-muted">المحطة {index + 1}</span>
                     <div className="flex gap-1">
-                      <Button type="button" variant="ghost" size="sm" onClick={() => moveStop(index, -1)} disabled={index === 0} aria-label="تحريك للأعلى">↑</Button>
-                      <Button type="button" variant="ghost" size="sm" onClick={() => moveStop(index, 1)} disabled={index === stops.length - 1} aria-label="تحريك للأسفل">↓</Button>
-                      <Button type="button" variant="ghost" size="sm" onClick={() => removeStop(index)} disabled={stops.length <= 2} aria-label="حذف المحطة">✕</Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => moveStop(index, -1)}
+                        disabled={index === 0}
+                        aria-label="تحريك للأعلى"
+                      >
+                        ↑
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => moveStop(index, 1)}
+                        disabled={index === stops.length - 1}
+                        aria-label="تحريك للأسفل"
+                      >
+                        ↓
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => removeStop(index)}
+                        disabled={stops.length <= 2}
+                        aria-label="حذف المحطة"
+                      >
+                        ✕
+                      </Button>
                     </div>
                   </div>
                   <div className="grid gap-3 sm:grid-cols-2">
-                    <SelectField label="المدينة" value={stop.cityId} onChange={(event) => updateStop(index, { cityId: event.target.value })} required>
+                    <SelectField
+                      label="المدينة"
+                      value={stop.cityId}
+                      onChange={(event) => updateStop(index, { cityId: event.target.value })}
+                      required
+                    >
                       <option value="">اختر مدينة</option>
-                      {cities.map((city) => <option key={city.id} value={city.id}>{city.name}</option>)}
+                      {cities.map((city) => (
+                        <option key={city.id} value={city.id}>
+                          {city.name}
+                        </option>
+                      ))}
                     </SelectField>
-                    <Input label="الوقت المتوقع" type="datetime-local" value={stop.expectedTime} onChange={(event) => updateStop(index, { expectedTime: event.target.value })} required />
+                    <Input
+                      label="الوقت المتوقع"
+                      type="datetime-local"
+                      value={stop.expectedTime}
+                      onChange={(event) => updateStop(index, { expectedTime: event.target.value })}
+                      required
+                    />
                   </div>
                 </div>
               ))}
@@ -175,13 +281,21 @@ export function AddTripPage() {
 
             <div className="rounded-xl border border-border-muted p-3">
               <p className="mb-2 text-xs font-bold text-muted">معاينة المسار</p>
-              <RouteLine stops={stops.map((stop) => ({ cityName: cityNameById.get(stop.cityId) ?? '—' }))} />
+              <RouteLine
+                stops={stops.map((stop) => ({ cityName: cityNameById.get(stop.cityId) ?? '—' }))}
+              />
             </div>
           </div>
 
           <div className="flex flex-col gap-3 border-t border-border-muted pt-5 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-sm text-muted">{selectedTruck ? `السعة: ${formatWeight(selectedTruck.capacityKg)}` : 'اختر شاحنة لعرض السعة'}</p>
-            <Button type="submit" size="lg" loading={submitting} className="w-full sm:w-auto">نشر الرحلة</Button>
+            <p className="text-sm text-muted">
+              {selectedTruck
+                ? `السعة: ${formatKg(selectedTruck.capacityKg)}`
+                : 'اختر شاحنة لعرض السعة'}
+            </p>
+            <Button type="submit" size="lg" loading={submitting} className="w-full sm:w-auto">
+              نشر الرحلة
+            </Button>
           </div>
         </form>
       </Card>

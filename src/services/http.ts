@@ -1,7 +1,10 @@
 import axios, { isAxiosError, type InternalAxiosRequestConfig } from 'axios'
 import { clearTokens, getAccessToken } from '@/lib/tokenStorage'
 
-const API_URL = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '')
+const configuredApiUrl = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '')
+const API_URL = configuredApiUrl.endsWith('/api')
+  ? configuredApiUrl
+  : `${configuredApiUrl}/api`
 const NO_REFRESH_ENDPOINTS = ['/auth/login', '/auth/register', '/auth/refresh', '/auth/logout']
 
 type RetriableConfig = InternalAxiosRequestConfig & { _retried?: boolean }
@@ -19,7 +22,7 @@ export function setRefreshHandler(fn: (() => Promise<unknown>) | null) {
 }
 
 export const http = axios.create({
-  baseURL: `${API_URL}/api`,
+  baseURL: API_URL,
 })
 
 http.interceptors.request.use((config) => {

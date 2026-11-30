@@ -7,14 +7,10 @@ import { Card } from '@/components/Card'
 import { Input } from '@/components/Input'
 import TruckLoader from '@/components/truck-loader/TruckLoader'
 import * as driverService from '@/services/driver/driverService'
+import { formatDateTime, formatKg, formatSyp } from '@/lib/format'
 import { EmptyState, RequestStatusBadge } from './common'
-import {
-  driverErrorMessage,
-  formatDateTime,
-  formatMoney,
-  formatWeight,
-  useAsyncData,
-} from './helpers'
+import { driverErrorMessage } from './errorMessages'
+import { useAsyncData } from './helpers'
 
 function whatsappUrl(phone: string) {
   return `https://wa.me/${phone.replace(/\D/g, '')}`
@@ -96,7 +92,7 @@ export function DeliverPage() {
           <div>
             <dt className="text-xs text-muted">المنتج</dt>
             <dd className="font-semibold">
-              {data.productType} • {formatWeight(data.weightKg)}
+              {data.productType} • {formatKg(data.weightKg)}
             </dd>
           </div>
           <div>
@@ -109,7 +105,7 @@ export function DeliverPage() {
           </div>
           <div>
             <dt className="text-xs text-muted">السعر</dt>
-            <dd className="font-semibold">{formatMoney(data.totalPrice)}</dd>
+            <dd className="font-semibold">{formatSyp(data.totalPrice)}</dd>
           </div>
           <div>
             <dt className="text-xs text-muted">وقت الطلب</dt>

@@ -5,10 +5,10 @@ import { Card } from '@/components/Card'
 import { Input } from '@/components/Input'
 import TruckLoader from '@/components/truck-loader/TruckLoader'
 import * as driverService from '@/services/driver/driverService'
-import type { CreateTruckPayload, TruckType } from '@/services/driver/types'
+import { formatKg } from '@/lib/format'
+import type { CreateTruckPayload, TruckType } from '@/types/domain'
 import { SelectField } from './components/SelectField'
 import { driverErrorMessage } from './errorMessages'
-import { formatWeight } from './format'
 import { TRUCK_TYPE_LABELS } from './labels'
 import { useAsyncData } from './useAsyncData'
 
@@ -155,9 +155,7 @@ export function MyTrucksPage() {
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                       <h3 className="text-lg font-bold">{truck.plateNumber}</h3>
-                      <p className="mt-1 text-sm text-muted">
-                        السعة: {formatWeight(truck.capacityKg)}
-                      </p>
+                      <p className="mt-1 text-sm text-muted">السعة: {formatKg(truck.capacityKg)}</p>
                       <p className="mt-1 text-xs text-muted" dir="ltr">
                         {truck.id}
                       </p>

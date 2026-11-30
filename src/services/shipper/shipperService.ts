@@ -1,7 +1,16 @@
 import { USE_MOCK } from '@/lib/constants'
 import { http } from '@/services/http'
 import { mockApi } from '@/services/mock'
-import type { City, CreateLoadPayload, Load } from '@/types/domain'
+import type {
+  City,
+  CreateLoadPayload,
+  CreateRequestPayload,
+  Load,
+  LoadsQuery,
+  Match,
+  MyRequestsQuery,
+  Request,
+} from '@/types/domain'
 
 // GET /cities is public (contract 5.2)
 export async function getCities(): Promise<City[]> {
@@ -10,9 +19,58 @@ export async function getCities(): Promise<City[]> {
   return response.data
 }
 
+// GET /loads/mine (shipper)
+export async function getMyLoads(query?: LoadsQuery): Promise<Load[]> {
+  if (USE_MOCK) return mockApi.loads.mine(query ?? {})
+  const response = await http.get<Load[]>('/loads/mine', { params: query ?? {} })
+  return response.data
+}
+
+// GET /loads/:id (owning shipper)
+export async function getLoad(id: string): Promise<Load> {
+  if (USE_MOCK) return mockApi.loads.get(id)
+  const response = await http.get<Load>(`/loads/${id}`)
+  return response.data
+}
+
+// GET /loads/:id/matches (owning shipper)
+export async function getMatches(loadId: string): Promise<Match[]> {
+  if (USE_MOCK) return mockApi.loads.matches(loadId)
+  const response = await http.get<Match[]>(`/loads/${loadId}/matches`)
+  return response.data
+}
+
 // POST /loads (shipper) — contract 5.5
 export async function createLoad(payload: CreateLoadPayload): Promise<Load> {
   if (USE_MOCK) return mockApi.loads.create(payload)
   const response = await http.post<Load>('/loads', payload)
+  return response.data
+}
+
+// POST /requests (shipper)
+export async function createRequest(payload: CreateRequestPayload): Promise<Request> {
+  if (USE_MOCK) return mockApi.requests.create(payload)
+  const response = await http.post<Request>('/requests', payload)
+  return response.data
+}
+
+// GET /requests/mine (shipper)
+export async function getMyRequests(query?: MyRequestsQuery): Promise<Request[]> {
+  if (USE_MOCK) return mockApi.requests.mine(query ?? {})
+  const response = await http.get<Request[]>('/requests/mine', { params: query ?? {} })
+  return response.data
+}
+
+// GET /requests/:id
+export async function getRequest(id: string): Promise<Request> {
+  if (USE_MOCK) return mockApi.requests.get(id)
+  const response = await http.get<Request>(`/requests/${id}`)
+  return response.data
+}
+
+// POST /requests/:id/cancel (shipper who owns it)
+export async function cancelRequest(id: string): Promise<Request> {
+  if (USE_MOCK) return mockApi.requests.cancel(id)
+  const response = await http.post<Request>(`/requests/${id}/cancel`)
   return response.data
 }
