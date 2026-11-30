@@ -21,6 +21,7 @@ import { SearchInput } from '../components/SearchInput'
 import { AdminSelect } from '../components/AdminSelect'
 import { useAdminData } from '../components/useAdminData'
 import { useUrlState } from '../components/useUrlState'
+import { parseBooleanParam, parseEnum, parseLimit, parsePage } from '../adminQuery'
 
 const ROLE_OPTIONS = [
   { value: '', label: 'كل الأدوار' },
@@ -33,24 +34,12 @@ const ACTIVE_OPTIONS = [
   { value: 'false', label: 'معطّل' },
 ]
 
-function parsePage(value: string | null) {
-  const page = Number(value)
-  return Number.isInteger(page) && page > 0 ? page : 1
-}
-
-function parseLimit(value: string | null) {
-  const limit = Number(value)
-  return Number.isInteger(limit) && limit > 0 ? Math.min(100, limit) : 20
-}
-
 function parseRole(value: string | null): UserRole | undefined {
-  return USER_ROLES.includes(value as UserRole) ? (value as UserRole) : undefined
+  return parseEnum(value, USER_ROLES)
 }
 
 function parseActive(value: string | null): boolean | undefined {
-  if (value === 'true') return true
-  if (value === 'false') return false
-  return undefined
+  return parseBooleanParam(value)
 }
 
 function ratingLabel(user: AdminUser) {
@@ -91,7 +80,7 @@ export function AdminUsersPage() {
       ),
     },
     { id: 'email', header: 'البريد', render: (user) => <span dir="ltr">{user.email}</span> },
-    { id: 'phone', header: 'الهاتف', render: (user) => <span dir="ltr">{user.phone}</span> },
+    { id: 'phone', header: 'الهاتف', render: (user) => <span dir="ltr">{user.phone ?? '—'}</span> },
     { id: 'role', header: 'الدور', render: (user) => <RoleBadge role={user.role} /> },
     { id: 'active', header: 'الحالة', render: (user) => <ActiveBadge isActive={user.isActive} /> },
     { id: 'rating', header: 'التقييم', render: ratingLabel },
@@ -202,7 +191,7 @@ export function AdminUsersPage() {
                   </div>
                 </div>
                 <dl className="grid gap-2 text-sm">
-                  <div className="flex justify-between gap-3"><dt className="text-muted">الهاتف</dt><dd dir="ltr">{user.phone}</dd></div>
+                  <div className="flex justify-between gap-3"><dt className="text-muted">الهاتف</dt><dd dir="ltr">{user.phone ?? '—'}</dd></div>
                   <div className="flex justify-between gap-3"><dt className="text-muted">التقييم</dt><dd>{ratingLabel(user)}</dd></div>
                   <div className="flex justify-between gap-3"><dt className="text-muted">تاريخ الإنشاء</dt><dd>{formatDate(user.createdAt)}</dd></div>
                 </dl>

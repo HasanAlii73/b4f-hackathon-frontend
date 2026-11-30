@@ -93,7 +93,7 @@ export function AdminUserDetailsPage() {
           <dl className="space-y-4">
             <DetailRow label="الاسم">{user.name}</DetailRow>
             <DetailRow label="البريد"><span dir="ltr">{user.email}</span></DetailRow>
-            <DetailRow label="الهاتف"><span dir="ltr">{user.phone}</span></DetailRow>
+            <DetailRow label="الهاتف"><span dir="ltr">{user.phone ?? '—'}</span></DetailRow>
             <DetailRow label="الدور">{user.role === 'shipper' ? 'شاحن' : user.role === 'driver' ? 'سائق' : 'مدير'}</DetailRow>
             <DetailRow label="حالة الحساب">{user.isActive ? 'نشط' : 'معطّل'}</DetailRow>
             <DetailRow label="التقييم">

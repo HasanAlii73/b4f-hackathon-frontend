@@ -1,5 +1,4 @@
 import type { RouteObject } from 'react-router'
-import { AdminPlaceholderPage } from './pages/AdminPlaceholderPage'
 
 // absolute paths; role protection is applied where these are mounted in src/app/router.tsx
 export const adminRoutes: RouteObject[] = [
@@ -31,18 +30,60 @@ export const adminRoutes: RouteObject[] = [
           return { Component: AdminUserDetailsPage }
         },
       },
-      { path: 'trips', element: <AdminPlaceholderPage title="الرحلات" /> },
-      { path: 'trips/:id', element: <AdminPlaceholderPage title="تفاصيل الرحلة" /> },
-      { path: 'loads', element: <AdminPlaceholderPage title="الحمولات" /> },
-      { path: 'loads/:id', element: <AdminPlaceholderPage title="تفاصيل الحمولة" /> },
-      { path: 'requests', element: <AdminPlaceholderPage title="الطلبات" /> },
-      { path: 'requests/:id', element: <AdminPlaceholderPage title="تفاصيل الطلب" /> },
-      { path: 'ratings', element: <AdminPlaceholderPage title="التقييمات" /> },
-      { path: 'audit-log', element: <AdminPlaceholderPage title="سجل التدقيق" /> },
-        path: ':section',
+      {
+        path: 'trips',
         lazy: async () => {
-          const { AdminSectionPlaceholderPage } = await import('./AdminSectionPlaceholderPage')
-          return { Component: AdminSectionPlaceholderPage }
+          const { AdminTripsPage } = await import('./pages/AdminTripsPage')
+          return { Component: AdminTripsPage }
+        },
+      },
+      {
+        path: 'trips/:id',
+        lazy: async () => {
+          const { AdminTripDetailsPage } = await import('./pages/AdminTripDetailsPage')
+          return { Component: AdminTripDetailsPage }
+        },
+      },
+      {
+        path: 'loads',
+        lazy: async () => {
+          const { AdminLoadsPage } = await import('./pages/AdminLoadsPage')
+          return { Component: AdminLoadsPage }
+        },
+      },
+      {
+        path: 'loads/:id',
+        lazy: async () => {
+          const { AdminLoadDetailsPage } = await import('./pages/AdminLoadDetailsPage')
+          return { Component: AdminLoadDetailsPage }
+        },
+      },
+      {
+        path: 'requests',
+        lazy: async () => {
+          const { AdminRequestsPage } = await import('./pages/AdminRequestsPage')
+          return { Component: AdminRequestsPage }
+        },
+      },
+      {
+        path: 'requests/:id',
+        lazy: async () => {
+          const { AdminRequestDetailsPage } = await import('./pages/AdminRequestDetailsPage')
+          return { Component: AdminRequestDetailsPage }
+        },
+      },
+      {
+        path: 'ratings',
+        lazy: async () => {
+          const { AdminRatingsPage } = await import('./pages/AdminRatingsPage')
+          return { Component: AdminRatingsPage }
+        },
+      },
+      {
+        path: 'audit-log',
+        lazy: async () => {
+          const { AdminAuditLogPage } = await import('./pages/AdminAuditLogPage')
+          return { Component: AdminAuditLogPage }
         },
       },
     ],
