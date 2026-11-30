@@ -31,8 +31,8 @@ export function MatchIcon({ className = 'size-6' }: IconProps) {
     <svg {...svgProps(className)}>
       <circle cx="6" cy="12" r="2.5" />
       <circle cx="18" cy="12" r="2.5" />
-      <path d="M8.5 12h7" strokeDasharray="2 2.5" />
-      <path d="M14.5 9.5 17 12l-2.5 2.5" />
+      <path d="M17 12H10" strokeDasharray="2 2.5" />
+      <path d="M12.5 9.5 10 12l2.5 2.5" />
     </svg>
   )
 }
