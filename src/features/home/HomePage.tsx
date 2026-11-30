@@ -8,6 +8,8 @@ import { useAuth } from '@/features/auth/useAuth'
 import { RoleCard } from './components/RoleCard'
 import { CrateIcon, TruckIcon } from './components/roleIcons'
 import { HowItWorks } from './components/HowItWorks'
+import { VideoBackground } from './components/VideoBackground'
+import { GlassPanel } from './components/GlassPanel'
 import type { RegisterRole } from '@/types/domain'
 
 const ROLE_CARDS: {
@@ -48,6 +50,13 @@ export function HomePage() {
   }
 
   return (
+    <main className="relative flex min-h-svh flex-col items-center justify-center p-6 pb-20">
+      <VideoBackground />
+      <div className="relative z-10 flex w-full flex-col items-center gap-8">
+        <GlassPanel className="px-6 py-4 text-center">
+          <h1 className="text-3xl font-bold">{APP_NAME}</h1>
+          <p className="mt-2 text-muted">نوصل حمولتك إلى شاحنة مسافرة أصلًا على الممر</p>
+        </GlassPanel>
     <main className="relative flex min-h-svh flex-col overflow-hidden px-4 pb-16 pt-6 sm:px-6">
       <RoadPattern />
       <RoadDivider className="absolute inset-x-0 top-0" />

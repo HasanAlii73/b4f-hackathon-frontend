@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
-import { Card } from '@/components/Card'
 import { cn } from '@/lib/cn'
+import { GlassPanel } from './GlassPanel'
 import type { RegisterRole } from '@/types/domain'
 
 type RoleCardProps = {
@@ -15,7 +15,7 @@ type RoleCardProps = {
 
 export function RoleCard({ icon, title, description, to, state, segments }: RoleCardProps) {
   return (
-    <Card className="relative flex flex-col gap-3 overflow-hidden p-6 text-center transition-[transform,border-color] duration-200 ease-out motion-reduce:transition-none hover:-translate-y-1 hover:border-primary/60 focus-within:-translate-y-1 focus-within:border-primary/60 motion-reduce:hover:translate-y-0 motion-reduce:focus-within:translate-y-0">
+    <GlassPanel className="relative flex flex-col gap-3 overflow-hidden p-6 text-center transition-[transform,border-color] duration-200 ease-out motion-reduce:transition-none hover:-translate-y-1 hover:border-primary/60 focus-within:-translate-y-1 focus-within:border-primary/60 motion-reduce:hover:translate-y-0 motion-reduce:focus-within:translate-y-0">
       <span
         aria-hidden="true"
         className="mx-auto flex size-14 items-center justify-center rounded-2xl border border-border-muted bg-surface-dark text-primary"
@@ -39,6 +39,6 @@ export function RoleCard({ icon, title, description, to, state, segments }: Role
           />
         ))}
       </div>
-    </Card>
+    </GlassPanel>
   )
 }
