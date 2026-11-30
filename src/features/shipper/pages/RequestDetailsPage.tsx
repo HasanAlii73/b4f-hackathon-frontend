@@ -257,25 +257,37 @@ export function RequestDetailsPage() {
         </div>
       </Card>
 
-      {deliveryCode !== null && (
-        <Card className="p-5">
-          <h2 className="mb-4 font-bold">رمز التسليم</h2>
-          <p dir="ltr" className="text-center text-4xl font-bold tracking-widest tabular-nums">
-            {deliveryCode}
-          </p>
-          <p className="mt-3 text-center text-sm text-muted">
-            سلّم هذا الرمز للمستلم فقط، وسيعطيه المستلم للسائق عند وصول الحمولة
-          </p>
-          <div className="mt-4 flex flex-col items-center gap-2">
-            <Button variant="secondary" size="sm" onClick={() => void handleCopyCode(deliveryCode)}>
-              نسخ الرمز
-            </Button>
-            <p aria-live="polite" className="text-sm text-muted">
-              {copyMessage}
+      {data.status === 'accepted' &&
+        (deliveryCode !== null ? (
+          <Card className="p-5">
+            <h2 className="mb-4 font-bold">رمز التسليم</h2>
+            <p dir="ltr" className="text-center text-4xl font-bold tracking-widest tabular-nums">
+              {deliveryCode}
             </p>
+            <p className="mt-3 text-center text-sm text-muted">
+              سلّم هذا الرمز للمستلم فقط، وسيعطيه المستلم للسائق عند وصول الحمولة
+            </p>
+            <div className="mt-4 flex flex-col items-center gap-2">
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => void handleCopyCode(deliveryCode)}
+              >
+                نسخ الرمز
+              </Button>
+              <p aria-live="polite" className="text-sm text-muted">
+                {copyMessage}
+              </p>
+            </div>
+          </Card>
+        ) : (
+          <div className="space-y-3">
+            <Alert>رمز التسليم غير متاح حاليًا. يرجى إعادة تحميل تفاصيل الطلب.</Alert>
+            <Button variant="secondary" onClick={() => void reload()}>
+              إعادة المحاولة
+            </Button>
           </div>
-        </Card>
-      )}
+        ))}
 
       {data.status === 'pending' && (
         <Card className="p-5">

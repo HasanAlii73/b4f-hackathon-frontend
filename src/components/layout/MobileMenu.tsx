@@ -73,14 +73,7 @@ export function MobileMenu({ open, onClose, id }: MobileMenuProps) {
             aria-label="إغلاق القائمة"
             className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg transition-colors hover:bg-surface-dark focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
           >
-            <svg
-              viewBox="0 0 20 20"
-              className="size-5"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              aria-hidden="true"
-            >
+            <svg viewBox="0 0 20 20" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
               <path d="M5 5l10 10M15 5L5 15" strokeLinecap="round" />
             </svg>
           </button>
@@ -97,9 +90,7 @@ export function MobileMenu({ open, onClose, id }: MobileMenuProps) {
                     onClick={onClose}
                     className={({ isActive }) =>
                       `flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold transition-colors ${
-                        isActive
-                          ? 'bg-surface text-primary'
-                          : 'text-muted hover:bg-surface-dark hover:text-foreground'
+                        isActive ? 'bg-surface text-primary' : 'text-muted hover:bg-surface-dark hover:text-foreground'
                       }`
                     }
                   >

@@ -5,7 +5,12 @@ import { clearTokens, getAccessToken, setTokens } from '@/lib/tokenStorage'
 import * as authService from '@/services/authService'
 import { setUnauthorizedHandler, type UnauthorizedReason } from '@/services/http'
 import type { AuthResponse, LoginPayload, RegisterPayload, User } from '@/types/auth'
-import { AuthContext, type AuthContextValue, type AuthNotice, type AuthStatus } from './AuthContext'
+import {
+  AuthContext,
+  type AuthContextValue,
+  type AuthNotice,
+  type AuthStatus,
+} from './AuthContext'
 
 type AuthState = {
   user: User | null

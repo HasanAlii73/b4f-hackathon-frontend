@@ -12,10 +12,7 @@ export function CorridorRoute({ className }: CorridorRouteProps) {
       {CORRIDOR_CITIES.map((city, index) => (
         <span key={city} className="inline-flex items-center gap-3">
           {index > 0 && (
-            <span
-              aria-hidden="true"
-              className="h-0 w-4 border-t border-dashed border-border-muted"
-            />
+            <span aria-hidden="true" className="h-0 w-4 border-t border-dashed border-border-muted" />
           )}
           <span className="inline-flex items-center gap-1.5">
             <span aria-hidden="true" className="size-1.5 rounded-full bg-primary/70" />

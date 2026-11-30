@@ -119,8 +119,7 @@ export function AddLoadPage() {
       </Card>
     )
   }
-  if (cities.error)
-    return <ErrorState message={cities.error} onRetry={() => void cities.reload()} />
+  if (cities.error) return <ErrorState message={cities.error} onRetry={() => void cities.reload()} />
 
   const options = cityOptions(cities.data ?? [])
   return (
