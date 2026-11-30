@@ -1,6 +1,6 @@
 import { useId, type ReactNode } from 'react'
-import { Card } from '@/components/Card'
 import { APP_NAME } from '@/lib/constants'
+import { GlassPanel } from './GlassPanel'
 import { CodeIcon, ChatIcon, MatchIcon, PublishIcon } from './howItWorksIcons'
 
 const STEPS: { title: string; description: string; icon: ReactNode }[] = [
@@ -48,7 +48,7 @@ export function HowItWorks() {
         <ol className="relative grid list-none gap-6 p-0 sm:grid-cols-2 lg:grid-cols-4">
           {STEPS.map((step, index) => (
             <li key={step.title} className="relative">
-              <Card className="flex h-full flex-col items-center gap-3 p-5 text-center">
+              <GlassPanel className="flex h-full flex-col items-center gap-3 p-5 text-center">
                 <span className="flex items-center gap-2">
                   <span
                     aria-hidden="true"
@@ -60,7 +60,7 @@ export function HowItWorks() {
                 </span>
                 <h3 className="text-base font-semibold">{step.title}</h3>
                 <p className="text-sm text-muted">{step.description}</p>
-              </Card>
+              </GlassPanel>
             </li>
           ))}
         </ol>
