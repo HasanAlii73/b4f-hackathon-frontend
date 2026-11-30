@@ -5,18 +5,23 @@ type RouteLineProps = {
   cities: City[]
   /** ids of the cities included in the selected route */
   highlightCityIds?: Id[]
+  /** ids of the cities where the truck actually stops; other cities render dimmed and hollow */
+  stopCityIds?: Id[]
   className?: string
 }
 
 // the six corridor cities as connected nodes; in RTL the first city sits on the right
-export function RouteLine({ cities, highlightCityIds, className }: RouteLineProps) {
+export function RouteLine({ cities, highlightCityIds, stopCityIds, className }: RouteLineProps) {
   const highlighted = new Set(highlightCityIds ?? [])
+  const stops = stopCityIds === undefined ? null : new Set(stopCityIds)
   const ordered = [...cities].sort((a, b) => a.corridorOrder - b.corridorOrder)
 
   return (
     <ol aria-label="مدن الممر" className={cn('flex items-start overflow-x-auto pb-1', className)}>
       {ordered.map((city, index) => {
         const active = highlighted.has(city.id)
+        const isStop = stops === null || stops.has(city.id)
+        const dimmed = stops !== null && !isStop
         const next = ordered[index + 1]
         const segmentActive = next !== undefined && active && highlighted.has(next.id)
         return (
@@ -26,13 +31,23 @@ export function RouteLine({ cities, highlightCityIds, className }: RouteLineProp
                 aria-hidden="true"
                 className={cn(
                   'size-3 rounded-full border-2',
-                  active ? 'border-primary bg-primary' : 'border-border-muted bg-surface-dark',
+                  active
+                    ? 'border-primary bg-primary'
+                    : dimmed
+                      ? 'border-border-muted bg-transparent'
+                      : stops !== null
+                        ? 'border-border bg-border'
+                        : 'border-border-muted bg-surface-dark',
                 )}
               />
               <span
                 className={cn(
                   'max-w-16 text-center text-xs leading-tight',
-                  active ? 'font-semibold text-foreground' : 'text-muted',
+                  active
+                    ? 'font-semibold text-foreground'
+                    : dimmed || stops === null
+                      ? 'text-muted'
+                      : 'text-foreground',
                 )}
               >
                 {city.name}

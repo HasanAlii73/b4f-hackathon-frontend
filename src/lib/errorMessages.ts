@@ -21,6 +21,12 @@ export const ERROR_MESSAGES: Record<ErrorCode, string> = {
   NOT_DELIVERED: 'لا يمكن التقييم قبل تسليم الطلب',
   ALREADY_RATED: 'لقد قيّمت هذا الطلب مسبقًا',
   ACCOUNT_DISABLED: 'Your account is disabled, contact support',
+  USER_NOT_FOUND: 'المستخدم غير موجود',
+  CANNOT_DISABLE_SELF: 'لا يمكنك تعطيل حسابك الخاص',
+  LAST_ADMIN: 'لا يمكن تعطيل آخر حساب إداري',
+  REQUEST_NOT_FOUND: 'الطلب غير موجود',
+  RATING_NOT_FOUND: 'التقييم غير موجود',
+  REQUEST_TIMEOUT: 'انتهت مهلة الطلب',
 }
 
 export const STATUS_MESSAGES: Partial<Record<number, string>> = {

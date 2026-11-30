@@ -1,10 +1,10 @@
 import { NavLink } from 'react-router'
 import { useAuth } from '@/features/auth/useAuth'
+import { RoadDivider } from '@/components/decor/RoadDivider'
+import { CorridorRoute } from '@/components/decor/CorridorRoute'
 import { APP_NAME, APP_TAGLINE } from '@/lib/constants'
 import { guestNavItems, visibleNavItems } from '@/layouts/navItems'
 import kaskalMarkGreen from '@/assets/brand/kaskal-mark-green.svg'
-
-const CORRIDOR_CITIES = 'اللاذقية، جبلة، بانياس، طرطوس، حمص، دمشق'
 
 export function Footer() {
   const { user } = useAuth()
@@ -12,7 +12,8 @@ export function Footer() {
   const year = new Date().getFullYear()
 
   return (
-    <footer className="mt-auto border-t border-border-muted bg-surface">
+    <footer className="mt-auto bg-surface">
+      <RoadDivider />
       <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-6 md:grid-cols-3">
         <div>
           <div className="flex items-center gap-2">
@@ -43,7 +44,7 @@ export function Footer() {
 
         <div>
           <p className="text-sm font-bold">الممر</p>
-          <p className="mt-3 text-sm leading-7 text-muted">{CORRIDOR_CITIES}</p>
+          <CorridorRoute className="mt-3" />
         </div>
       </div>
 
