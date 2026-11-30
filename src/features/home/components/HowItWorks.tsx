@@ -35,6 +35,7 @@ export function HowItWorks() {
   return (
     <section
       ref={reveal}
+      id="home-how-it-works"
       data-reveal
       aria-labelledby={headingId}
       className="w-full max-w-6xl rounded-3xl border border-border/30 bg-surface-dark/25 px-4 py-8 shadow-card sm:rounded-[2rem] sm:px-8 sm:py-10 lg:px-10"

@@ -81,6 +81,7 @@ export function HomePromoCards() {
   return (
     <section
       ref={reveal}
+      id="home-services"
       data-reveal
       aria-labelledby={headingId}
       className="w-full max-w-7xl"
@@ -154,9 +155,7 @@ export function HomePromoCards() {
                       <h3 className="text-xl font-bold leading-snug tracking-tight">
                         {card.title}
                       </h3>
-                      <p className="mt-3 text-sm leading-relaxed opacity-80">
-                        {card.description}
-                      </p>
+                      <p className="mt-3 text-sm leading-relaxed opacity-80">{card.description}</p>
                       <div className="mt-auto border-t border-current/20 pt-3 text-xs font-semibold opacity-80">
                         {APP_TAGLINE}
                       </div>

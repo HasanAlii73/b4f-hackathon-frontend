@@ -24,6 +24,14 @@ export const guestNavItems: NavItem[] = [
   { to: '/register', label: 'إنشاء حساب' },
 ]
 
+export const homeSectionNavItems = [
+  { to: '#home-hero', label: 'الرئيسية' },
+  { to: '#home-route', label: 'مسارنا' },
+  { to: '#home-accounts', label: 'التسجيل' },
+  { to: '#home-services', label: 'الخدمات' },
+  { to: '#home-how-it-works', label: 'كيف يعمل' },
+] as const
+
 export function visibleNavItems(user: User | null): NavItem[] {
   if (!user) return []
   return navItems.filter((item) => !item.roles || item.roles.includes(user.role))

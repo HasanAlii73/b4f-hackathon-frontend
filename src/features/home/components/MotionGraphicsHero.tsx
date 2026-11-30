@@ -6,6 +6,7 @@ import './MotionGraphicsHero.css'
 export function MotionGraphicsHero() {
   return (
     <section
+      id="home-hero"
       aria-labelledby="home-hero-title"
       className="motion-hero relative isolate flex min-h-[38rem] w-full flex-col items-center justify-center overflow-hidden rounded-3xl border border-primary/20 px-5 py-14 text-center shadow-glow sm:min-h-[42rem] sm:px-10 lg:rounded-[2rem]"
     >

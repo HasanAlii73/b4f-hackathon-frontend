@@ -2,16 +2,22 @@ import { useEffect, useRef } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router'
 import { cn } from '@/lib/cn'
 import { useAuth } from '@/features/auth/useAuth'
-import { guestNavItems, ROLE_LABELS, visibleNavItems } from '@/layouts/navItems'
+import {
+  guestNavItems,
+  homeSectionNavItems,
+  ROLE_LABELS,
+  visibleNavItems,
+} from '@/layouts/navItems'
 import { BrandLink } from './BrandLink'
 
 type MobileMenuProps = {
   open: boolean
   onClose: () => void
   id: string
+  activeHomeSection: string
 }
 
-export function MobileMenu({ open, onClose, id }: MobileMenuProps) {
+export function MobileMenu({ open, onClose, id, activeHomeSection }: MobileMenuProps) {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
@@ -89,6 +95,31 @@ export function MobileMenu({ open, onClose, id }: MobileMenuProps) {
         </div>
 
         <nav aria-label="روابط التنقل" className="flex-1 overflow-y-auto p-4">
+          {location.pathname === '/' && !user && (
+            <ul className="flex flex-col gap-1">
+              {homeSectionNavItems.map((item) => {
+                const isActive = activeHomeSection === item.to
+                return (
+                  <li key={item.to}>
+                    <a
+                      href={item.to}
+                      aria-current={isActive ? 'location' : undefined}
+                      onClick={onClose}
+                      className={cn(
+                        'flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary',
+                        isActive
+                          ? 'bg-primary/10 text-primary shadow-[inset_3px_0_0_0_var(--color-primary)]'
+                          : 'text-muted hover:bg-surface-dark hover:text-foreground',
+                      )}
+                    >
+                      {item.label}
+                    </a>
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+
           {items.length > 0 && (
             <ul className="flex flex-col gap-1">
               {items.map((item) => (

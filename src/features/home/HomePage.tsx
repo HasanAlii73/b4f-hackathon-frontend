@@ -72,6 +72,7 @@ export function HomePage() {
 
         <section
           ref={routeReveal}
+          id="home-route"
           data-reveal
           aria-labelledby="home-route-title"
           className="w-full max-w-5xl"
@@ -93,6 +94,7 @@ export function HomePage() {
 
         <section
           ref={roleCardsReveal}
+          id="home-accounts"
           data-reveal
           aria-label="اختر نوع الحساب"
           className="w-full max-w-5xl"

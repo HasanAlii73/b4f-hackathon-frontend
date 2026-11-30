@@ -1,15 +1,18 @@
-import { useId, useRef, useState } from 'react'
-import { NavLink } from 'react-router'
+import { useEffect, useId, useRef, useState } from 'react'
+import { NavLink, useLocation } from 'react-router'
 import { ButtonLink } from '@/components/ButtonLink'
 import { cn } from '@/lib/cn'
 import { useAuth } from '@/features/auth/useAuth'
-import { visibleNavItems } from '@/layouts/navItems'
+import { homeSectionNavItems, visibleNavItems } from '@/layouts/navItems'
 import { BrandLink } from './BrandLink'
 import { MobileMenu } from './MobileMenu'
 import { UserMenu } from './UserMenu'
 
 export function Navbar() {
   const { user, status } = useAuth()
+  const { pathname } = useLocation()
+  const isHomePage = !user && pathname === '/'
+  const [activeHomeSection, setActiveHomeSection] = useState(homeSectionNavItems[0].to)
   const items = visibleNavItems(user)
   const [menuOpen, setMenuOpen] = useState(false)
   const menuButtonRef = useRef<HTMLButtonElement>(null)
@@ -18,6 +21,41 @@ export function Navbar() {
     setMenuOpen(false)
     menuButtonRef.current?.focus()
   }
+
+  useEffect(() => {
+    if (!isHomePage) return
+
+    let frame = 0
+    function updateActiveSection() {
+      frame = 0
+      const activationLine = window.innerHeight * 0.35
+      let nextSection = homeSectionNavItems[0].to
+
+      for (const item of homeSectionNavItems) {
+        const section = document.getElementById(item.to.slice(1))
+        if (section && section.getBoundingClientRect().top <= activationLine) {
+          nextSection = item.to
+        }
+      }
+
+      setActiveHomeSection((current) => (current === nextSection ? current : nextSection))
+    }
+
+    function scheduleUpdate() {
+      if (frame) return
+      frame = window.requestAnimationFrame(updateActiveSection)
+    }
+
+    updateActiveSection()
+    window.addEventListener('scroll', scheduleUpdate, { passive: true })
+    window.addEventListener('resize', scheduleUpdate)
+
+    return () => {
+      window.removeEventListener('scroll', scheduleUpdate)
+      window.removeEventListener('resize', scheduleUpdate)
+      if (frame) window.cancelAnimationFrame(frame)
+    }
+  }, [isHomePage])
 
   return (
     <>
@@ -31,28 +69,54 @@ export function Navbar() {
         <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 sm:px-6">
           <BrandLink />
 
-          <nav aria-label="التنقل الرئيسي" className="hidden md:block">
-            <ul className="flex items-center gap-1">
-              {items.map((item) => (
-                <li key={item.to}>
-                  <NavLink
-                    to={item.to}
-                    end
-                    className={({ isActive }) =>
-                      cn(
-                        'relative inline-flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold transition-[background-color,color] duration-200 after:absolute after:inset-x-3 after:bottom-1 after:h-0.5 after:origin-center after:scale-x-0 after:rounded-full after:bg-primary/70 after:transition-transform after:duration-200 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary',
-                        isActive
-                          ? 'bg-primary/10 text-primary after:scale-x-100'
-                          : 'text-muted hover:bg-surface/70 hover:text-foreground',
-                      )
-                    }
-                  >
-                    {item.label}
-                  </NavLink>
-                </li>
-              ))}
-            </ul>
-          </nav>
+          {isHomePage ? (
+            <nav aria-label="أقسام الصفحة الرئيسية" className="hidden lg:block">
+              <ul className="flex items-center gap-1">
+                {homeSectionNavItems.map((item) => {
+                  const isActive = activeHomeSection === item.to
+                  return (
+                    <li key={item.to}>
+                      <a
+                        href={item.to}
+                        aria-current={isActive ? 'location' : undefined}
+                        className={cn(
+                          'relative inline-flex min-h-11 items-center rounded-xl px-2.5 text-sm font-semibold transition-[background-color,color] duration-200 after:absolute after:inset-x-3 after:bottom-1 after:h-0.5 after:origin-center after:rounded-full after:bg-primary/70 after:transition-transform after:duration-200 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary',
+                          isActive
+                            ? 'bg-primary/10 text-primary after:scale-x-100'
+                            : 'text-muted after:scale-x-0 hover:bg-surface/70 hover:text-foreground hover:after:scale-x-100',
+                        )}
+                      >
+                        {item.label}
+                      </a>
+                    </li>
+                  )
+                })}
+              </ul>
+            </nav>
+          ) : (
+            <nav aria-label="التنقل الرئيسي" className="hidden md:block">
+              <ul className="flex items-center gap-1">
+                {items.map((item) => (
+                  <li key={item.to}>
+                    <NavLink
+                      to={item.to}
+                      end
+                      className={({ isActive }) =>
+                        cn(
+                          'relative inline-flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold transition-[background-color,color] duration-200 after:absolute after:inset-x-3 after:bottom-1 after:h-0.5 after:origin-center after:scale-x-0 after:rounded-full after:bg-primary/70 after:transition-transform after:duration-200 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary',
+                          isActive
+                            ? 'bg-primary/10 text-primary after:scale-x-100'
+                            : 'text-muted hover:bg-surface/70 hover:text-foreground',
+                        )
+                      }
+                    >
+                      {item.label}
+                    </NavLink>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
 
           <div className="ms-auto flex items-center gap-2">
             <button
@@ -92,7 +156,12 @@ export function Navbar() {
           </div>
         </div>
       </header>
-      <MobileMenu open={menuOpen} onClose={closeMenu} id={menuId} />
+      <MobileMenu
+        open={menuOpen}
+        onClose={closeMenu}
+        id={menuId}
+        activeHomeSection={activeHomeSection}
+      />
     </>
   )
 }
