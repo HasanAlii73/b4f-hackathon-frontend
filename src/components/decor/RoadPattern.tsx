@@ -21,7 +21,13 @@ export function RoadPattern({ className }: RoadPatternProps) {
       <defs>
         <pattern id={patternId} width="36" height="36" patternUnits="userSpaceOnUse">
           <path d="M0 0V36M18 0V36" stroke="currentColor" strokeWidth="1" opacity="0.5" />
-          <path d="M0 18H36" stroke="currentColor" strokeWidth="1" strokeDasharray="4 8" opacity="0.25" />
+          <path
+            d="M0 18H36"
+            stroke="currentColor"
+            strokeWidth="1"
+            strokeDasharray="4 8"
+            opacity="0.25"
+          />
         </pattern>
       </defs>
       <rect width="100%" height="100%" fill={`url(#${patternId})`} />

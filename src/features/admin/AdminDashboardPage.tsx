@@ -14,7 +14,17 @@ import { StatCard } from './components/StatCard'
 type CountItem = {
   label: string
   value: number
-  status?: 'scheduled' | 'in_progress' | 'completed' | 'cancelled' | 'open' | 'matched' | 'delivered' | 'pending' | 'accepted' | 'rejected'
+  status?:
+    | 'scheduled'
+    | 'in_progress'
+    | 'completed'
+    | 'cancelled'
+    | 'open'
+    | 'matched'
+    | 'delivered'
+    | 'pending'
+    | 'accepted'
+    | 'rejected'
 }
 
 function CountGroupCard({ title, items }: { title: string; items: CountItem[] }) {
@@ -25,11 +35,7 @@ function CountGroupCard({ title, items }: { title: string; items: CountItem[] })
         {items.map((item) => (
           <div key={item.label} className="rounded-lg bg-surface-dark p-3">
             <dt className="text-xs text-muted">
-              {item.status ? (
-                <StatusBadge status={item.status} />
-              ) : (
-                item.label
-              )}
+              {item.status ? <StatusBadge status={item.status} /> : item.label}
             </dt>
             <dd className="mt-2 text-xl font-bold">{formatNumber(item.value)}</dd>
           </div>
@@ -82,9 +88,7 @@ export function AdminDashboardPage() {
     )
   }
   if (dashboard.error) {
-    return (
-      <ErrorState message={dashboard.error} onRetry={() => void dashboard.reload()} />
-    )
+    return <ErrorState message={dashboard.error} onRetry={() => void dashboard.reload()} />
   }
   if (!dashboard.data) return <Alert>تعذر تحميل بيانات لوحة الإدارة</Alert>
 
@@ -146,7 +150,9 @@ export function AdminDashboardPage() {
           <StatCard label="تكلفة الكيلو الأساسية" value={formatSyp(stats.baselineCostPerKg)} />
           <StatCard
             label="متوسط تكلفة الكيلو على المنصة"
-            value={stats.platformAvgCostPerKg === null ? null : formatSyp(stats.platformAvgCostPerKg)}
+            value={
+              stats.platformAvgCostPerKg === null ? null : formatSyp(stats.platformAvgCostPerKg)
+            }
           />
           <StatCard
             label="التوفير في تكلفة الكيلو"

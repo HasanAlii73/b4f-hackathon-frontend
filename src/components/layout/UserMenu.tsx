@@ -20,7 +20,8 @@ export function UserMenu({ user }: { user: User }) {
   useEffect(() => {
     if (!open) return
     function onPointerDown(event: PointerEvent) {
-      if (containerRef.current && !containerRef.current.contains(event.target as Node)) setOpen(false)
+      if (containerRef.current && !containerRef.current.contains(event.target as Node))
+        setOpen(false)
     }
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === 'Escape') {
@@ -57,7 +58,14 @@ export function UserMenu({ user }: { user: User }) {
         <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-bold text-primary">
           {ROLE_LABELS[user.role]}
         </span>
-        <svg viewBox="0 0 20 20" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+        <svg
+          viewBox="0 0 20 20"
+          className="size-4"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          aria-hidden="true"
+        >
           <path d="m5 7.5 5 5 5-5" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </button>
