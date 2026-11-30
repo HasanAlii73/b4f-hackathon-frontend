@@ -1,5 +1,6 @@
 import { useId, type ReactNode } from 'react'
 import { APP_NAME } from '@/lib/constants'
+import { useRevealOnScroll } from '@/lib/useRevealOnScroll'
 import { GlassPanel } from './GlassPanel'
 import { CodeIcon, ChatIcon, MatchIcon, PublishIcon } from './howItWorksIcons'
 
@@ -28,9 +29,16 @@ const STEPS: { title: string; description: string; icon: ReactNode }[] = [
 
 export function HowItWorks() {
   const headingId = useId()
+  const reveal = useRevealOnScroll<HTMLElement>()
+  const stepsReveal = useRevealOnScroll<HTMLOListElement>()
 
   return (
-    <section aria-labelledby={headingId} className="w-full max-w-5xl">
+    <section
+      ref={reveal}
+      data-reveal
+      aria-labelledby={headingId}
+      className="w-full max-w-5xl"
+    >
       <div className="text-center">
         <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-border/40 bg-surface/50 px-3 py-1 text-xs font-semibold text-primary">
           <span aria-hidden="true" className="size-1.5 rounded-full bg-primary" />
@@ -51,7 +59,11 @@ export function HowItWorks() {
           aria-hidden="true"
           className="pointer-events-none absolute start-[12.5%] end-[12.5%] top-12 hidden h-px border-t border-dashed border-border-muted/70 lg:block"
         />
-        <ol className="relative grid list-none gap-6 p-0 sm:grid-cols-2 lg:grid-cols-4">
+        <ol
+          ref={stepsReveal}
+          data-reveal-stagger
+          className="relative grid list-none gap-6 p-0 sm:grid-cols-2 lg:grid-cols-4"
+        >
           {STEPS.map((step, index) => (
             <li key={step.title} className="relative">
               <GlassPanel className="group flex h-full flex-col items-center gap-3 p-5 text-center transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-card-hover motion-reduce:hover:translate-y-0">

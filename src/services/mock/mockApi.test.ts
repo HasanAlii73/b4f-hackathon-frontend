@@ -2,7 +2,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { COLLECTION_KEYS, setMockDelay } from './db'
 import { setTokens } from '@/lib/tokenStorage'
 import { mockApi } from './index'
-import { corridorStats, SEED_TRIP_IDS } from './shared'
+import { readMockUsers } from './mockAuth'
+import { corridorStats, SEED_REQUEST_IDS, SEED_TRIP_IDS } from './shared'
 
 // in-memory localStorage stub (node has none)
 function createMemoryStorage(): Storage {
@@ -203,6 +204,54 @@ describe('mockApi request lifecycle', () => {
     const delivered = await mockApi.requests.deliver(ok.id, { deliveryCode: codeB })
     expect(delivered.status).toBe('delivered')
     expect(delivered.deliveredAt).not.toBeNull()
+  })
+
+  it('lets both parties rate a delivered request once and returns each review per viewer', async () => {
+    const request = await createRequestOn(T1, {
+      pickupCityId: CITY.baniyas,
+      dropoffCityId: CITY.tartus,
+      weightKg: 100,
+    })
+    actAs(DRIVER1)
+    await mockApi.requests.respond(request.id, { status: 'accepted' })
+    actAs(SHIPPER1)
+    const deliveryCode = (await mockApi.requests.get(request.id)).deliveryCode
+    if (!deliveryCode) throw new Error('Expected the accepted request to have a delivery code')
+    actAs(DRIVER1)
+    await mockApi.requests.deliver(request.id, { deliveryCode })
+
+    actAs(SHIPPER1)
+    await mockApi.requests.rate(request.id, { score: 5, comment: 'تسليم ممتاز' })
+    const shipperView = await mockApi.requests.get(request.id)
+    expect(shipperView.myRating).toEqual({ score: 5, comment: 'تسليم ممتاز' })
+    expect(shipperView.otherRating).toBeNull()
+    expect(readMockUsers().find((user) => user.id === DRIVER1)).toMatchObject({
+      ratingAvg: 4.6,
+      ratingCount: 13,
+    })
+    await expectAppError(mockApi.requests.rate(request.id, { score: 4 }), 409, 'ALREADY_RATED')
+
+    actAs(DRIVER1)
+    await mockApi.requests.rate(request.id, { score: 4 })
+    const driverView = await mockApi.requests.get(request.id)
+    expect(driverView.myRating).toEqual({ score: 4, comment: null })
+    expect(driverView.otherRating).toEqual({ score: 5, comment: 'تسليم ممتاز' })
+    expect(readMockUsers().find((user) => user.id === SHIPPER1)).toMatchObject({
+      ratingAvg: 4.7,
+      ratingCount: 7,
+    })
+  })
+
+  it('returns previously submitted reviews to both parties on delivered requests', async () => {
+    actAs(SHIPPER2)
+    const shipperView = await mockApi.requests.get(SEED_REQUEST_IDS.deliveredPotatoes)
+    expect(shipperView.myRating?.score).toBe(5)
+    expect(shipperView.otherRating?.score).toBe(4)
+
+    actAs(DRIVER2)
+    const driverView = await mockApi.requests.get(SEED_REQUEST_IDS.deliveredPotatoes)
+    expect(driverView.myRating?.score).toBe(4)
+    expect(driverView.otherRating?.score).toBe(5)
   })
 
   it('(d) a reversed-direction trip does not match', async () => {

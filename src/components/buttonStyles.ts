@@ -5,7 +5,7 @@ export type ButtonSize = 'sm' | 'md' | 'lg'
 
 const baseClasses = [
   'relative inline-flex select-none items-center justify-center rounded-xl font-semibold',
-  'transition-[background-color,border-color,color,box-shadow,transform] duration-200 ease-out',
+  'transition-[background-color,border-color,color,box-shadow,transform] duration-200 ease-out not-disabled:hover:scale-[1.01] not-disabled:active:scale-[0.98]',
   'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background',
   'disabled:cursor-not-allowed disabled:opacity-50 aria-busy:cursor-wait',
 ]

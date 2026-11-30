@@ -349,14 +349,14 @@ export async function rate(id: string, payload: CreateRatingPayload): Promise<Ra
   }
   writeCollection(COLLECTION_KEYS.ratings, [...ratings, rating])
 
-  // refresh the rated user's aggregates in the users store used by mockAuth
-  const allForUser = [...ratings, rating].filter((r) => r.ratedUserId === ratedUserId)
-  const avg = allForUser.reduce((total, r) => total + r.score, 0) / allForUser.length
+  // Extend the current aggregate so seeded historical ratings are preserved.
   const users = readMockUsers()
   const target = users.find((user) => user.id === ratedUserId)
   if (target) {
-    target.ratingAvg = Math.round(avg * 10) / 10
-    target.ratingCount = allForUser.length
+    const nextCount = target.ratingCount + 1
+    const previousTotal = (target.ratingAvg ?? 0) * target.ratingCount
+    target.ratingAvg = Math.round(((previousTotal + rating.score) / nextCount) * 10) / 10
+    target.ratingCount = nextCount
     writeMockUsers(users)
   }
 

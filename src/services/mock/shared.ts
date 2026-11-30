@@ -42,7 +42,7 @@ export type StoredTrip = {
 
 export type StoredLoad = Omit<Load, 'owner'> & { ownerId: Id }
 
-export type StoredRequest = Omit<Request, 'driver' | 'shipper' | 'myRating'> & {
+export type StoredRequest = Omit<Request, 'driver' | 'shipper' | 'myRating' | 'otherRating'> & {
   shipperId: Id
   driverId: Id
 }
@@ -247,6 +247,15 @@ export function toViewerRequest(request: StoredRequest, view: Viewer): Request {
   const myRating = ratings.find(
     (rating) => rating.requestId === request.id && rating.raterId === view.id,
   )
+  const otherPartyId =
+    view.id === request.driverId
+      ? request.shipperId
+      : view.id === request.shipperId
+        ? request.driverId
+        : null
+  const otherRating = otherPartyId
+    ? ratings.find((rating) => rating.requestId === request.id && rating.raterId === otherPartyId)
+    : undefined
   const revealContact = request.status === 'accepted' || request.status === 'delivered'
   const driver = toUserSummary(findUser(request.driverId))
   const shipper = toUserSummary(findUser(request.shipperId))
@@ -258,6 +267,7 @@ export function toViewerRequest(request: StoredRequest, view: Viewer): Request {
       shipper: { ...shipper, phone: revealContact ? shipper.phone : null },
       deliveryCode: null,
       myRating: myRating ? { score: myRating.score, comment: myRating.comment } : null,
+      otherRating: otherRating ? { score: otherRating.score, comment: otherRating.comment } : null,
     }
   }
 
@@ -268,6 +278,7 @@ export function toViewerRequest(request: StoredRequest, view: Viewer): Request {
     shipper,
     deliveryCode: request.status === 'accepted' ? request.deliveryCode : null,
     myRating: myRating ? { score: myRating.score, comment: myRating.comment } : null,
+    otherRating: otherRating ? { score: otherRating.score, comment: otherRating.comment } : null,
   }
 }
 

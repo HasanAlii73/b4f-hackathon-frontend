@@ -7,6 +7,7 @@ import { StatusBadge } from '@/components/StatusBadge'
 import TruckLoader from '@/components/truck-loader/TruckLoader'
 import { formatNumber, formatSyp } from '@/lib/format'
 import { useAsyncData } from '@/lib/useAsyncData'
+import { useRevealOnScroll } from '@/lib/useRevealOnScroll'
 import * as adminService from '@/services/admin/adminService'
 import type { AdminOverview } from '@/types/domain'
 import { Link } from 'react-router'
@@ -79,6 +80,8 @@ function attentionItems(overview: AdminOverview) {
 }
 
 export function AdminDashboardPage() {
+  const overviewReveal = useRevealOnScroll<HTMLDivElement>()
+  const statsReveal = useRevealOnScroll<HTMLElement>()
   const dashboard = useAsyncData(
     () => Promise.all([adminService.getOverview(), adminService.getCorridorStats()]),
     [],
@@ -107,7 +110,11 @@ export function AdminDashboardPage() {
         description="ملخص المنصة ومؤشرات الممر."
       />
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div
+        ref={overviewReveal}
+        data-reveal-stagger
+        className="grid gap-4 lg:grid-cols-2"
+      >
         <CountGroupCard
           title="المستخدمون"
           items={[
@@ -147,7 +154,12 @@ export function AdminDashboardPage() {
         />
       </div>
 
-      <section aria-labelledby="corridor-stats-heading" className="space-y-3">
+      <section
+        ref={statsReveal}
+        data-reveal
+        aria-labelledby="corridor-stats-heading"
+        className="space-y-3"
+      >
         <h2 id="corridor-stats-heading" className="text-xl font-bold">
           إحصائيات الممر
         </h2>

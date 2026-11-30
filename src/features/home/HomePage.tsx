@@ -5,6 +5,7 @@ import { RoadDivider } from '@/components/decor/RoadDivider'
 import { RoadPattern } from '@/components/decor/RoadPattern'
 import { PageLoader } from '@/components/PageLoader'
 import { APP_NAME, APP_TAGLINE } from '@/lib/constants'
+import { useRevealOnScroll } from '@/lib/useRevealOnScroll'
 import { useAuth } from '@/features/auth/useAuth'
 import { RoleCard } from './components/RoleCard'
 import { CrateIcon, TruckIcon } from './components/roleIcons'
@@ -38,6 +39,7 @@ const ROLE_CARDS: {
 
 export function HomePage() {
   const { user, status } = useAuth()
+  const roleCardsReveal = useRevealOnScroll<HTMLElement>()
 
   if (status === 'loading') return <PageLoader />
   if (user) {
@@ -86,7 +88,12 @@ export function HomePage() {
           </GlassPanel>
         </section>
 
-        <section aria-label="اختر نوع الحساب" className="w-full max-w-3xl">
+        <section
+          ref={roleCardsReveal}
+          data-reveal
+          aria-label="اختر نوع الحساب"
+          className="w-full max-w-3xl"
+        >
           <div className="grid gap-5 sm:grid-cols-2">
             {ROLE_CARDS.map((card, index) => (
               <div

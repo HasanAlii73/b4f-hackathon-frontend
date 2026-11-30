@@ -124,6 +124,7 @@ export type Request = {
   acceptedAt: IsoDate | null
   deliveredAt: IsoDate | null
   myRating: MyRating | null
+  otherRating: MyRating | null
   createdAt: IsoDate
   updatedAt: IsoDate
 }
@@ -305,6 +306,12 @@ export type ErrorCode =
   | 'NOT_DELIVERED'
   | 'ALREADY_RATED'
   | 'ACCOUNT_DISABLED'
+  | 'USER_NOT_FOUND'
+  | 'CANNOT_DISABLE_SELF'
+  | 'LAST_ADMIN'
+  | 'REQUEST_NOT_FOUND'
+  | 'RATING_NOT_FOUND'
+  | 'REQUEST_TIMEOUT'
 
 export type ApiError = {
   statusCode: number

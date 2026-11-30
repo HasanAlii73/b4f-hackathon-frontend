@@ -11,6 +11,7 @@ export const COLLECTION_KEYS = {
   requests: 'mock_requests_v1',
   ratings: 'mock_ratings_v1',
   attempts: 'mock_attempts_v1',
+  auditLog: 'mock_audit_log_v1',
 } as const
 
 const MOCK_DATA_KEYS = Object.values(COLLECTION_KEYS)

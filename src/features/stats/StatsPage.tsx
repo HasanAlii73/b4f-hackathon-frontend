@@ -5,6 +5,7 @@ import { PageHeader } from '@/components/PageHeader'
 import TruckLoader from '@/components/truck-loader/TruckLoader'
 import { formatKg, formatNumber, formatSyp } from '@/lib/format'
 import { useAsyncData } from '@/lib/useAsyncData'
+import { useRevealOnScroll } from '@/lib/useRevealOnScroll'
 import { getCorridorStats } from '@/services/statsService'
 
 function Tile({
@@ -49,6 +50,8 @@ function Tile({
 
 export function StatsPage() {
   const stats = useAsyncData(() => getCorridorStats(), [])
+  const primaryStatsReveal = useRevealOnScroll<HTMLDivElement>()
+  const secondaryStatsReveal = useRevealOnScroll<HTMLDivElement>()
 
   if (stats.loading)
     return (
@@ -68,7 +71,11 @@ export function StatsPage() {
         description="أثر مشاركة الشاحنات على تكلفة الكيلو والسعة على ممر اللاذقية ↔ دمشق."
       />
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div
+        ref={primaryStatsReveal}
+        data-reveal-stagger
+        className="grid gap-4 lg:grid-cols-3"
+      >
         <Tile
           large
           label="توفير في تكلفة الكيلو"
@@ -89,7 +96,11 @@ export function StatsPage() {
         />
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div
+        ref={secondaryStatsReveal}
+        data-reveal-stagger
+        className="grid gap-4 sm:grid-cols-3"
+      >
         <Tile label="كغ تم تسليمها" value={formatKg(data.deliveredKg)} />
         <Tile label="طلبات مسلّمة" value={formatNumber(data.deliveredRequests)} />
         <Tile label="رحلات عودة محمّلة" value={formatNumber(data.returnTripsWithLoad)} />

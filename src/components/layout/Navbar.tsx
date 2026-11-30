@@ -40,9 +40,9 @@ export function Navbar() {
                     end
                     className={({ isActive }) =>
                       cn(
-                        'relative inline-flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold transition-[background-color,color] duration-200 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary',
+                        'relative inline-flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold transition-[background-color,color] duration-200 after:absolute after:inset-x-3 after:bottom-1 after:h-0.5 after:origin-center after:scale-x-0 after:rounded-full after:bg-primary/70 after:transition-transform after:duration-200 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary',
                         isActive
-                          ? 'bg-primary/10 text-primary after:absolute after:inset-x-3 after:bottom-1 after:h-0.5 after:rounded-full after:bg-primary/70'
+                          ? 'bg-primary/10 text-primary after:scale-x-100'
                           : 'text-muted hover:bg-surface/70 hover:text-foreground',
                       )
                     }

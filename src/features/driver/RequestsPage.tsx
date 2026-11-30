@@ -201,6 +201,15 @@ export function RequestsPage() {
                       تأكيد التسليم
                     </ButtonLink>
                   )}
+                  {request.status === 'delivered' && (
+                    <ButtonLink
+                      to={`/driver/requests/${request.id}/deliver`}
+                      variant="secondary"
+                      size="sm"
+                    >
+                      عرض التقييم
+                    </ButtonLink>
+                  )}
                   {request.status === 'accepted' &&
                     tripsById.get(request.tripId)?.status === 'scheduled' && (
                       <Button
