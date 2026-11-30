@@ -1,5 +1,5 @@
 import { me as getAuthMe } from '@/services/authService'
-import { getCorridorStats as getSharedCorridorStats } from '@/services/driver/statsService'
+import { getCorridorStats as getSharedCorridorStats } from '@/services/statsService'
 import type { Me } from '@/types/domain'
 
 // Contract v0.2: these stay null until the first delivery / trip start.

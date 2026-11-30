@@ -1,0 +1,52 @@
+import { NavLink } from 'react-router'
+import { useAuth } from '@/features/auth/useAuth'
+import { APP_NAME } from '@/lib/constants'
+import { guestNavItems, visibleNavItems } from '@/layouts/navItems'
+
+const CORRIDOR_CITIES = 'اللاذقية، جبلة، بانياس، طرطوس، حمص، دمشق'
+const SERVICE_LINE = 'نوصل حمولتك إلى شاحنة مسافرة أصلًا على الممر'
+
+export function Footer() {
+  const { user } = useAuth()
+  const links = user ? visibleNavItems(user) : guestNavItems
+  const year = new Date().getFullYear()
+
+  return (
+    <footer className="mt-auto border-t border-border-muted bg-surface">
+      <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-6 md:grid-cols-3">
+        <div>
+          <p className="text-lg font-bold">{APP_NAME}</p>
+          <p className="mt-2 max-w-xs text-sm text-muted">{SERVICE_LINE}</p>
+        </div>
+
+        <nav aria-label="روابط التذييل">
+          <p className="text-sm font-bold">روابط سريعة</p>
+          <ul className="mt-3 flex flex-col gap-1">
+            {links.map((item) => (
+              <li key={item.to}>
+                <NavLink
+                  to={item.to}
+                  end
+                  className="inline-flex min-h-11 items-center rounded-lg px-2 text-sm text-muted transition-colors hover:bg-surface-dark hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
+                >
+                  {item.label}
+                </NavLink>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <div>
+          <p className="text-sm font-bold">الممر</p>
+          <p className="mt-3 text-sm leading-7 text-muted">{CORRIDOR_CITIES}</p>
+        </div>
+      </div>
+
+      <div className="border-t border-border-muted">
+        <p className="mx-auto max-w-7xl px-4 py-4 text-center text-xs text-muted sm:px-6">
+          © {year} {APP_NAME}
+        </p>
+      </div>
+    </footer>
+  )
+}
