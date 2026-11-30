@@ -1,16 +1,17 @@
 import { Card } from '@/components/Card'
 
-// Placeholder until Task 3 builds the full admin dashboard.
 export function AdminDashboardPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold">لوحة الإدارة</h1>
-        <p className="mt-2 text-sm text-muted">نظرة عامة على أداء الممر من بيانات /stats/corridor.</p>
+        <h1 className="text-2xl font-bold">نظرة عامة</h1>
+        <p className="mt-2 text-sm text-muted">ملخص المنصة ومؤشرات الممر.</p>
       </div>
-      <Card className="p-8 text-center">
-        <p className="font-bold">لوحة الإدارة قيد الإنشاء</p>
-        <p className="mt-2 text-sm text-muted">ستظهر هنا مؤشرات الممر وإحصائيات التسليم.</p>
+      <Card className="p-8">
+        <p className="font-bold">لوحة الإدارة جاهزة للربط</p>
+        <p className="mt-2 text-sm text-muted">
+          ستظهر هنا الإحصائيات والتنبيهات بعد توصيل واجهات الإدارة.
+        </p>
       </Card>
     </div>
   )

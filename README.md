@@ -59,6 +59,7 @@ npm run dev
 | `/driver/trips/:id`            | Trip details       | Driver                                          |
 | `/driver/requests`             | Incoming requests  | Driver                                          |
 | `/driver/requests/:id/deliver` | Confirm delivery   | Driver                                          |
+| `/admin`                       | Admin overview     | Admin                                           |
 | `/stats`                       | Corridor stats     | Any authenticated role                          |
 | `/dev/components`              | Component showcase | Development only (not in production builds)     |
 

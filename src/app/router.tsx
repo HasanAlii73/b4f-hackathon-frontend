@@ -51,14 +51,14 @@ export const router = createBrowserRouter([
                 element: <ProtectedRoute allowedRoles={['driver']} />,
                 children: driverRoutes,
               },
-              {
-                element: <ProtectedRoute allowedRoles={['admin']} />,
-                children: adminRoutes,
-              },
               ...(import.meta.env.DEV
                 ? [{ path: 'dev/components', element: <ShowcasePage /> }]
                 : []),
             ],
+          },
+          {
+            element: <ProtectedRoute allowedRoles={['admin']} />,
+            children: adminRoutes,
           },
         ],
       },

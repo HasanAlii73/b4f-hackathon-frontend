@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef } from 'react'
+import { useEffect, useId, useRef, type ReactNode } from 'react'
 import { Alert } from '@/components/Alert'
 import { Button } from '@/components/Button'
 
@@ -10,8 +10,10 @@ type ConfirmDialogProps = {
   cancelLabel?: string
   error?: string | null
   loading?: boolean
+  children?: ReactNode
   onConfirm: () => void
   onCancel: () => void
+  onClosed?: () => void
 }
 
 export function ConfirmDialog({
@@ -22,8 +24,10 @@ export function ConfirmDialog({
   cancelLabel = 'تراجع',
   error,
   loading = false,
+  children,
   onConfirm,
   onCancel,
+  onClosed,
 }: ConfirmDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const titleId = useId()
@@ -42,6 +46,7 @@ export function ConfirmDialog({
       ref={dialogRef}
       aria-labelledby={titleId}
       aria-describedby={descriptionId}
+      onClose={onClosed}
       onCancel={(event) => {
         event.preventDefault()
         if (!loading) onCancel()
@@ -57,6 +62,7 @@ export function ConfirmDialog({
             {description}
           </p>
         </div>
+        {children}
         {error && <Alert>{error}</Alert>}
         <div className="flex justify-end gap-3">
           <Button variant="secondary" disabled={loading} onClick={onCancel}>
