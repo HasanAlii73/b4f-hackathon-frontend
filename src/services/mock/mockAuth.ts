@@ -3,15 +3,24 @@ import { getAccessToken } from '@/lib/tokenStorage'
 import type { User } from '@/types/auth'
 import {
   REGISTERABLE_ROLES,
+  type IsoDate,
   type LoginPayload,
   type Me,
   type RegisterPayload,
   type TokenPair,
 } from '@/types/domain'
 
-export type MockUser = User & { password: string; ratingAvg: number | null; ratingCount: number }
+export type MockUser = User & {
+  password: string
+  ratingAvg: number | null
+  ratingCount: number
+  isActive: boolean
+  createdAt: IsoDate
+  updatedAt: IsoDate
+}
 
 export const DEMO_PASSWORD = 'Demo@1234567'
+const FALLBACK_USER_DATE: IsoDate = '2026-01-01T00:00:00.000Z'
 
 const USERS_KEY = 'mock_users_v3'
 const ACCESS_PREFIX = 'mock-access-'
@@ -28,6 +37,9 @@ const seedUsers: MockUser[] = [
     password: DEMO_PASSWORD,
     ratingAvg: 4.8,
     ratingCount: 6,
+    isActive: true,
+    createdAt: FALLBACK_USER_DATE,
+    updatedAt: FALLBACK_USER_DATE,
   },
   {
     id: '65f100000000000000000002',
@@ -38,6 +50,9 @@ const seedUsers: MockUser[] = [
     password: DEMO_PASSWORD,
     ratingAvg: 4.6,
     ratingCount: 12,
+    isActive: true,
+    createdAt: FALLBACK_USER_DATE,
+    updatedAt: FALLBACK_USER_DATE,
   },
   {
     id: '65f100000000000000000003',
@@ -48,6 +63,9 @@ const seedUsers: MockUser[] = [
     password: DEMO_PASSWORD,
     ratingAvg: null,
     ratingCount: 0,
+    isActive: true,
+    createdAt: FALLBACK_USER_DATE,
+    updatedAt: FALLBACK_USER_DATE,
   },
   {
     id: '65f100000000000000000004',
@@ -58,6 +76,9 @@ const seedUsers: MockUser[] = [
     password: DEMO_PASSWORD,
     ratingAvg: null,
     ratingCount: 0,
+    isActive: true,
+    createdAt: FALLBACK_USER_DATE,
+    updatedAt: FALLBACK_USER_DATE,
   },
   {
     id: '65f100000000000000000005',
@@ -68,6 +89,9 @@ const seedUsers: MockUser[] = [
     password: DEMO_PASSWORD,
     ratingAvg: null,
     ratingCount: 0,
+    isActive: true,
+    createdAt: FALLBACK_USER_DATE,
+    updatedAt: FALLBACK_USER_DATE,
   },
 ]
 
@@ -83,11 +107,27 @@ export function writeMockUsers(users: MockUser[]) {
   }
 }
 
-// exported for the shared mock backend (ratings, user summaries)
+function normalizeMockUser(user: MockUser): MockUser {
+  return {
+    ...user,
+    isActive: user.isActive ?? true,
+    createdAt: user.createdAt ?? FALLBACK_USER_DATE,
+    updatedAt: user.updatedAt ?? FALLBACK_USER_DATE,
+  }
+}
+
+// exported for the shared mock backend (ratings, user summaries, admin reads)
 export function readMockUsers(): MockUser[] {
   try {
     const raw = localStorage.getItem(USERS_KEY)
-    if (raw) return JSON.parse(raw) as MockUser[]
+    if (raw) {
+      const parsed = JSON.parse(raw) as MockUser[]
+      if (Array.isArray(parsed)) {
+        const normalized = parsed.map(normalizeMockUser)
+        writeMockUsers(normalized)
+        return normalized
+      }
+    }
   } catch {
     // corrupted or unavailable storage, fall back to the seed
   }
@@ -160,6 +200,7 @@ export async function register({
   if (users.some((candidate) => normalizeEmail(candidate.email) === normalizeEmail(email))) {
     throw new AppError('هذا البريد الإلكتروني مسجل مسبقًا', 'EMAIL_TAKEN', 409)
   }
+  const timestamp = new Date().toISOString()
   const user: MockUser = {
     id: createId(),
     email: email.trim(),
@@ -169,6 +210,9 @@ export async function register({
     role,
     ratingAvg: null,
     ratingCount: 0,
+    isActive: true,
+    createdAt: timestamp,
+    updatedAt: timestamp,
   }
   writeMockUsers([...users, user])
   return toTokenPair(user)

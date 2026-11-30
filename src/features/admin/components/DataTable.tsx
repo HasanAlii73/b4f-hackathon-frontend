@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
-import { Button } from '@/components/Button'
 import { EmptyState } from '@/components/EmptyState'
+import { cn } from '@/lib/cn'
 
 export type DataTableColumn<Row> = {
   id: string
@@ -13,40 +13,32 @@ type DataTableProps<Row> = {
   rows: readonly Row[]
   columns: readonly DataTableColumn<Row>[]
   getRowKey: (row: Row) => string
-  page: number
-  pageCount: number
-  onPageChange: (page: number) => void
+  caption?: string
   loading?: boolean
   emptyTitle?: string
   emptyMessage?: string
+  renderCard?: (row: Row) => ReactNode
 }
 
 export function DataTable<Row>({
   rows,
   columns,
   getRowKey,
-  page,
-  pageCount,
-  onPageChange,
+  caption,
   loading = false,
   emptyTitle = 'لا توجد بيانات',
   emptyMessage = 'لا توجد نتائج لعرضها.',
+  renderCard,
 }: DataTableProps<Row>) {
-  const safePageCount = Math.max(1, pageCount)
-  const safePage = Math.min(Math.max(1, page), safePageCount)
-
   return (
     <div className="overflow-hidden rounded-xl border border-border-muted bg-surface">
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[640px] border-collapse text-start text-sm">
+      <div className="hidden overflow-x-auto md:block">
+        <table className="w-full min-w-[720px] border-collapse text-start text-sm">
+          {caption && <caption className="sr-only">{caption}</caption>}
           <thead className="bg-surface-dark text-xs text-muted">
             <tr>
               {columns.map((column) => (
-                <th
-                  key={column.id}
-                  scope="col"
-                  className={`px-4 py-3 font-bold ${column.className ?? ''}`}
-                >
+                <th key={column.id} scope="col" className={cn('px-4 py-3 font-bold', column.className)}>
                   {column.header}
                 </th>
               ))}
@@ -71,7 +63,7 @@ export function DataTable<Row>({
               rows.map((row) => (
                 <tr key={getRowKey(row)} className="transition-colors hover:bg-surface-dark/60">
                   {columns.map((column) => (
-                    <td key={column.id} className={`px-4 py-3 ${column.className ?? ''}`}>
+                    <td key={column.id} className={cn('px-4 py-3', column.className)}>
                       {column.render(row)}
                     </td>
                   ))}
@@ -82,28 +74,35 @@ export function DataTable<Row>({
         </table>
       </div>
 
-      <div className="flex flex-col gap-3 border-t border-border-muted px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-        <p aria-live="polite" className="text-xs text-muted">
-          الصفحة {safePage} من {safePageCount}
-        </p>
-        <div className="flex gap-2">
-          <Button
-            size="sm"
-            variant="secondary"
-            disabled={loading || safePage <= 1}
-            onClick={() => onPageChange(safePage - 1)}
-          >
-            السابقة
-          </Button>
-          <Button
-            size="sm"
-            variant="secondary"
-            disabled={loading || safePage >= safePageCount}
-            onClick={() => onPageChange(safePage + 1)}
-          >
-            التالية
-          </Button>
-        </div>
+      <div className="md:hidden">
+        {loading ? (
+          <p role="status" className="px-4 py-10 text-center text-sm text-muted">
+            جارٍ تحميل البيانات
+          </p>
+        ) : rows.length === 0 ? (
+          <div className="p-4">
+            <EmptyState title={emptyTitle} description={emptyMessage} />
+          </div>
+        ) : (
+          <ul className="divide-y divide-border-muted">
+            {rows.map((row) => (
+              <li key={getRowKey(row)} className="p-4">
+                {renderCard ? (
+                  renderCard(row)
+                ) : (
+                  <dl className="grid gap-3">
+                    {columns.map((column) => (
+                      <div key={column.id} className="grid gap-1">
+                        <dt className="text-xs font-semibold text-muted">{column.header}</dt>
+                        <dd className="text-sm text-foreground">{column.render(row)}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </div>
   )
