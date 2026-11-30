@@ -217,20 +217,36 @@ export async function respond(id: string, payload: UpdateRequestPayload): Promis
   return toViewerRequest(request, view)
 }
 
-// POST /requests/:id/cancel (shipper who owns it), only from pending
+// POST /requests/:id/cancel (shipper or driver), per contract 5.6
 export async function cancel(id: string): Promise<Request> {
   await delay()
   const view = viewer()
-  requireRole(view.role, ['shipper'])
+  requireRole(view.role, ['shipper', 'driver'])
+  const trips = readTrips()
   const requests = readRequests()
   const loads = readLoads()
   const request = findStoredRequest(requests, id)
-  if (request.shipperId !== view.id) {
+  const trip = findStoredTrip(trips, request.tripId)
+
+  if (view.role === 'shipper' && request.shipperId !== view.id) {
     throw new AppError('هذا الطلب لا يخصك', 'LOAD_NOT_YOURS', 403)
   }
-  if (request.status !== 'pending') {
+  if (view.role === 'driver' && trip.driverId !== view.id) {
+    throw new AppError('هذا الطلب لا يخصك', 'FORBIDDEN', 403)
+  }
+
+  const canCancelAsShipper =
+    view.role === 'shipper' &&
+    (request.status === 'pending' ||
+      (request.status === 'accepted' &&
+        trip.status === 'scheduled' &&
+        Date.parse(trip.departureTime) > Date.now()))
+  const canCancelAsDriver =
+    view.role === 'driver' && request.status === 'accepted' && trip.status === 'scheduled'
+  if (!canCancelAsShipper && !canCancelAsDriver) {
     throw new AppError('لا يمكن إلغاء هذا الطلب', 'INVALID_STATUS_TRANSITION', 409)
   }
+
   const timestamp = nowIso()
   request.status = 'cancelled'
   request.updatedAt = timestamp

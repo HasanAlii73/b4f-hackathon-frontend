@@ -10,6 +10,7 @@ import type {
   Match,
   MyRequestsQuery,
   Request,
+  Trip,
 } from '@/types/domain'
 
 // GET /cities is public (contract 5.2)
@@ -72,6 +73,13 @@ export async function getMyRequests(query?: MyRequestsQuery): Promise<Request[]>
 export async function getRequest(id: string): Promise<Request> {
   if (USE_MOCK) return mockApi.requests.get(id)
   const response = await http.get<Request>(`/requests/${id}`)
+  return response.data
+}
+
+// GET /trips/:id (driver who owns it, or any shipper)
+export async function getTrip(id: string): Promise<Trip> {
+  if (USE_MOCK) return mockApi.trips.get(id)
+  const response = await http.get<Trip>(`/trips/${id}`)
   return response.data
 }
 

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { setMockDelay } from './db'
+import { COLLECTION_KEYS, setMockDelay } from './db'
 import { setTokens } from '@/lib/tokenStorage'
 import { mockApi } from './index'
 import { SEED_TRIP_IDS } from './shared'
@@ -110,6 +110,50 @@ describe('mockApi request lifecycle', () => {
     const after = await mockApi.trips.get(T3)
     expect(after.segments[0].remainingKg).toBe(700)
     expect(after.segments[0].usedKg).toBe(500)
+  })
+
+  it('lets shippers cancel pending requests and either party cancel eligible accepted requests', async () => {
+    const pending = await createRequestOn(T3)
+    const pendingCancelled = await mockApi.requests.cancel(pending.id)
+    expect(pendingCancelled.status).toBe('cancelled')
+
+    const acceptedByShipper = await createRequestOn(T1)
+    actAs(DRIVER1)
+    await mockApi.requests.respond(acceptedByShipper.id, { status: 'accepted' })
+    actAs(SHIPPER1)
+    const shipperCancelled = await mockApi.requests.cancel(acceptedByShipper.id)
+    expect(shipperCancelled.status).toBe('cancelled')
+    expect((await mockApi.loads.get(acceptedByShipper.loadId)).status).toBe('open')
+
+    const acceptedByDriver = await createRequestOn(T3)
+    actAs(DRIVER2)
+    await mockApi.requests.respond(acceptedByDriver.id, { status: 'accepted' })
+    const driverCancelled = await mockApi.requests.cancel(acceptedByDriver.id)
+    expect(driverCancelled.status).toBe('cancelled')
+    actAs(SHIPPER1)
+    expect((await mockApi.loads.get(acceptedByDriver.loadId)).status).toBe('open')
+  })
+
+  it('rejects request cancellation by a non-party or after departure', async () => {
+    const request = await createRequestOn(T3)
+    actAs(SHIPPER2)
+    await expectAppError(mockApi.requests.cancel(request.id), 403, 'LOAD_NOT_YOURS')
+
+    actAs(DRIVER1)
+    await expectAppError(mockApi.requests.cancel(request.id), 403, 'FORBIDDEN')
+
+    actAs(DRIVER2)
+    await mockApi.requests.respond(request.id, { status: 'accepted' })
+    const storedTrips = JSON.parse(
+      localStorage.getItem(COLLECTION_KEYS.trips) ?? '[]',
+    ) as { id: string; departureTime: string }[]
+    const trip = storedTrips.find((candidate) => candidate.id === T3)
+    if (!trip) throw new Error('Expected seeded trip to exist')
+    trip.departureTime = new Date(Date.now() - 60_000).toISOString()
+    localStorage.setItem(COLLECTION_KEYS.trips, JSON.stringify(storedTrips))
+
+    actAs(SHIPPER1)
+    await expectAppError(mockApi.requests.cancel(request.id), 409, 'INVALID_STATUS_TRANSITION')
   })
 
   it('(b) accept reveals the code and driver phone to the shipper only', async () => {
