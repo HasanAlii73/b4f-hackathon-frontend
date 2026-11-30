@@ -154,13 +154,21 @@ export async function updateStatus(id: string, payload: UpdateTripStatusPayload)
     )
   }
 
-  if (payload.status === 'cancelled') {
-    const hasAccepted = requests.some(
-      (request) => request.tripId === trip.id && request.status === 'accepted',
+  const hasAccepted = requests.some(
+    (request) => request.tripId === trip.id && request.status === 'accepted',
+  )
+  if (payload.status === 'cancelled' && hasAccepted) {
+    throw new AppError('لا يمكن إلغاء رحلة فيها طلبات مقبولة', 'TRIP_HAS_ACCEPTED_REQUESTS', 409)
+  }
+  if (payload.status === 'completed' && hasAccepted) {
+    throw new AppError(
+      'يجب تسليم الطلبات المقبولة أو إلغاؤها أولًا',
+      'TRIP_HAS_UNDELIVERED_REQUESTS',
+      409,
     )
-    if (hasAccepted) {
-      throw new AppError('لا يمكن إلغاء رحلة فيها طلبات مقبولة', 'TRIP_HAS_ACCEPTED_REQUESTS', 409)
-    }
+  }
+
+  if (payload.status === 'cancelled' || payload.status === 'completed') {
     const timestamp = nowIso()
     const rejectedIds = new Set<Id>()
     for (const request of requests) {
