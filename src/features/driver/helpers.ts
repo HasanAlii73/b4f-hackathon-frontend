@@ -1,12 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { driverErrorMessage } from './errorMessages'
 import type { RequestStatus, TripStatus, TruckType } from '@/types/domain'
+export { formatNumber } from '@/lib/format'
 
 // TODO: swap for shared helpers once a common lib exists
-export function formatNumber(value: number) {
-  return new Intl.NumberFormat('ar-SY', { maximumFractionDigits: 0 }).format(value)
-}
-
 export const TRUCK_TYPE_LABELS: Record<TruckType, string> = {
   open: 'مكشوفة',
   covered: 'مغطاة',

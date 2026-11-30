@@ -16,6 +16,13 @@ export const adminRoutes: RouteObject[] = [
           return { Component: AdminDashboardPage }
         },
       },
+      {
+        path: ':section',
+        lazy: async () => {
+          const { AdminSectionPlaceholderPage } = await import('./AdminSectionPlaceholderPage')
+          return { Component: AdminSectionPlaceholderPage }
+        },
+      },
     ],
   },
 ]

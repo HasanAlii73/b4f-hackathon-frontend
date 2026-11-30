@@ -328,11 +328,11 @@ export function corridorStats(trips: StoredTrip[], requests: StoredRequest[]): C
   const delivered = requests.filter((request) => request.status === 'delivered')
   const deliveredKg = delivered.reduce((total, request) => total + request.weightKg, 0)
   const costTotal = delivered.reduce((total, request) => total + request.totalPrice, 0)
-  const platformAvgCostPerKg = deliveredKg > 0 ? Math.round(costTotal / deliveredKg) : 0
+  const platformAvgCostPerKg = deliveredKg > 0 ? Math.round(costTotal / deliveredKg) : null
   const savingsPercent =
-    delivered.length > 0 && BASELINE_COST_PER_KG > 0
+    deliveredKg > 0 && BASELINE_COST_PER_KG > 0 && platformAvgCostPerKg !== null
       ? Math.round(((BASELINE_COST_PER_KG - platformAvgCostPerKg) / BASELINE_COST_PER_KG) * 100)
-      : 0
+      : null
 
   const occupancyRatios = trips
     .filter((trip) => trip.status === 'completed' || trip.status === 'in_progress')
@@ -347,7 +347,7 @@ export function corridorStats(trips: StoredTrip[], requests: StoredRequest[]): C
           (occupancyRatios.reduce((total, ratio) => total + ratio, 0) / occupancyRatios.length) *
             100,
         )
-      : 0
+      : null
 
   const returnTripsWithLoad = trips.filter(
     (trip) =>

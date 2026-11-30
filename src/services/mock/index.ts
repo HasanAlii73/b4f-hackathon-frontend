@@ -1,3 +1,4 @@
+import * as admin from './admin'
 import * as cities from './cities'
 import * as loads from './loads'
 import * as requests from './requests'
@@ -9,6 +10,7 @@ import * as trips from './trips'
 // and driver services call this when USE_MOCK is on. Matching, capacity and
 // price are computed only here (contract section 3).
 export const mockApi = {
+  admin,
   cities,
   trucks,
   trips,

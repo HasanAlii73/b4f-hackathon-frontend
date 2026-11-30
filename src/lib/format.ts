@@ -20,12 +20,16 @@ const dateFormat = new Intl.DateTimeFormat(LOCALE, {
 
 const timeFormat = new Intl.DateTimeFormat(LOCALE, { hour: 'numeric', minute: '2-digit' })
 
+export function formatNumber(n: number): string {
+  return numberFormat.format(n)
+}
+
 export function formatKg(n: number): string {
-  return `${numberFormat.format(n)} كغ`
+  return `${formatNumber(n)} كغ`
 }
 
 export function formatSyp(n: number): string {
-  return `${numberFormat.format(n)} ل.س`
+  return `${formatNumber(n)} ل.س`
 }
 
 export function formatDateTime(iso: string): string {
