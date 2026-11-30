@@ -14,7 +14,7 @@ export function VideoControl({ playing, onToggle, visible }: VideoControlProps) 
       type="button"
       aria-label={label}
       onClick={onToggle}
-      className="absolute bottom-4 end-4 z-30 inline-flex size-11 items-center justify-center rounded-full border border-border/70 bg-surface/85 text-foreground transition-colors hover:bg-surface md:backdrop-blur-md focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
+      className="animate-fade-in absolute bottom-5 end-5 z-30 inline-flex size-11 items-center justify-center rounded-full border border-border/60 bg-surface/80 text-foreground shadow-card backdrop-blur-md transition-[background-color,transform,box-shadow] duration-200 hover:scale-105 hover:bg-surface hover:shadow-card-hover focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary active:scale-95"
     >
       {playing ? (
         <svg viewBox="0 0 20 20" className="size-5" fill="currentColor" aria-hidden="true">

@@ -5,6 +5,7 @@ import { Button } from '@/components/Button'
 import { ButtonLink } from '@/components/ButtonLink'
 import { Card } from '@/components/Card'
 import { ErrorState } from '@/components/ErrorState'
+import { PageHeader } from '@/components/PageHeader'
 import TruckLoader from '@/components/truck-loader/TruckLoader'
 import * as driverService from '@/services/driver/driverService'
 import { formatDateTime, formatKg } from '@/lib/format'
@@ -69,40 +70,50 @@ export function TripDetailsPage() {
   const actions = ACTIONS[data.status]
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-        <div className="min-w-0 flex-1 space-y-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <StatusBadge status={data.status} />
-            {data.returnOfTripId && (
-              <span className="rounded-full bg-surface-dark px-3 py-1 text-xs font-bold text-muted">
-                رحلة عودة
-              </span>
-            )}
-          </div>
-          <RouteLine stops={data.stops.map((stop) => ({ cityName: stop.cityName }))} />
-          <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
-            <div>
-              <dt className="text-xs text-muted">المغادرة</dt>
-              <dd className="font-semibold">{formatDateTime(data.departureTime)}</dd>
-            </div>
-            <div>
-              <dt className="text-xs text-muted">الشاحنة</dt>
-              <dd className="font-semibold">{data.truck.plateNumber}</dd>
-            </div>
-            <div>
-              <dt className="text-xs text-muted">السعة</dt>
-              <dd className="font-semibold">{formatKg(data.capacityKg)}</dd>
-            </div>
-            <div>
-              <dt className="text-xs text-muted">سعر الكيلو</dt>
-              <dd className="font-semibold">{formatNumber(data.pricePerKg)} ل.س</dd>
-            </div>
-          </dl>
+      <PageHeader
+        eyebrow="لوحة السائق"
+        title="تفاصيل الرحلة"
+        description="تابع محطات الرحلة والسعة المتبقية على كل مقطع."
+        actions={
+          <ButtonLink to="/driver/trips" variant="secondary" size="sm">
+            رجوع للرحلات
+          </ButtonLink>
+        }
+      />
+
+      <Card className="p-5">
+        <div className="flex flex-wrap items-center gap-2">
+          <StatusBadge status={data.status} />
+          {data.returnOfTripId && (
+            <span className="rounded-full border border-border-muted/60 bg-surface-dark/70 px-3 py-1 text-xs font-bold text-muted">
+              رحلة عودة
+            </span>
+          )}
         </div>
-        <ButtonLink to="/driver/trips" variant="secondary" size="sm">
-          رجوع للرحلات
-        </ButtonLink>
-      </div>
+        <div className="mt-4">
+          <RouteLine stops={data.stops.map((stop) => ({ cityName: stop.cityName }))} />
+        </div>
+        <dl className="mt-4 grid grid-cols-2 gap-2.5 text-sm sm:grid-cols-4">
+          <div className="rounded-lg border border-border-muted/40 bg-surface-dark/30 p-2.5">
+            <dt className="text-xs text-muted">المغادرة</dt>
+            <dd className="mt-0.5 font-semibold">{formatDateTime(data.departureTime)}</dd>
+          </div>
+          <div className="rounded-lg border border-border-muted/40 bg-surface-dark/30 p-2.5">
+            <dt className="text-xs text-muted">الشاحنة</dt>
+            <dd className="mt-0.5 font-semibold">{data.truck.plateNumber}</dd>
+          </div>
+          <div className="rounded-lg border border-border-muted/40 bg-surface-dark/30 p-2.5">
+            <dt className="text-xs text-muted">السعة</dt>
+            <dd className="mt-0.5 font-semibold tabular-nums">{formatKg(data.capacityKg)}</dd>
+          </div>
+          <div className="rounded-lg border border-border-muted/40 bg-surface-dark/30 p-2.5">
+            <dt className="text-xs text-muted">سعر الكيلو</dt>
+            <dd className="mt-0.5 font-semibold tabular-nums">
+              {formatNumber(data.pricePerKg)} ل.س
+            </dd>
+          </div>
+        </dl>
+      </Card>
 
       {actionError && (
         <Alert>
@@ -139,13 +150,17 @@ export function TripDetailsPage() {
 
       <Card className="p-5">
         <h2 className="mb-4 font-bold">محطات الرحلة</h2>
-        <ol className="space-y-3">
+        <ol className="relative space-y-3">
+          <span
+            aria-hidden="true"
+            className="absolute bottom-4 start-7 top-4 w-px border-s border-dashed border-border-muted/50"
+          />
           {data.stops.map((stop) => (
             <li
               key={stop.id}
-              className="flex items-center gap-3 rounded-xl border border-border-muted bg-surface-dark p-3"
+              className="relative flex items-center gap-3 rounded-xl border border-border-muted/40 bg-surface-dark/40 p-3"
             >
-              <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary">
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-full border border-primary/30 bg-primary/10 text-sm font-bold text-primary">
                 {stop.order + 1}
               </span>
               <div className="min-w-0 flex-1">

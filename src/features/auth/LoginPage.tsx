@@ -48,7 +48,27 @@ export function LoginPage() {
 
   return (
     <>
-      <h2 className="mb-6 text-xl font-semibold">تسجيل الدخول</h2>
+      <div className="mb-6">
+        <span
+          aria-hidden="true"
+          className="mb-4 flex size-11 items-center justify-center rounded-2xl border border-primary/25 bg-primary/10 text-primary"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            className="size-5"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M15 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3" />
+            <path d="M10 17l5-5-5-5M15 12H3" />
+          </svg>
+        </span>
+        <h2 className="text-2xl font-bold tracking-tight">تسجيل الدخول</h2>
+        <p className="mt-1.5 text-sm text-muted">أدخل بياناتك للوصول إلى حسابك.</p>
+      </div>
       <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-4">
         <Input
           label="البريد الإلكتروني"
@@ -90,21 +110,38 @@ export function LoginPage() {
         ) : (
           submitError && <Alert>{submitError}</Alert>
         )}
-        <Button type="submit" loading={submitting} className="w-full">
+        <Button type="submit" size="lg" loading={submitting} className="w-full">
           تسجيل الدخول
         </Button>
       </form>
       <p className="mt-6 text-center text-sm text-muted">
         ليس لديك حساب؟{' '}
-        <Link to="/register" className="text-primary hover:underline">
+        <Link
+          to="/register"
+          className="font-semibold text-primary underline-offset-4 transition-colors hover:text-primary/80 hover:underline"
+        >
           إنشاء حساب
         </Link>
       </p>
       {USE_MOCK && (
-        <p className="mt-4 text-center text-xs text-muted">
-          <bdi dir="ltr">shipper@example.com</bdi> أو <bdi dir="ltr">driver@example.com</bdi> أو{' '}
-          <bdi dir="ltr">admin@example.com</bdi> (كلمة المرور <bdi dir="ltr">Demo@1234567</bdi>)
-        </p>
+        <div className="mt-5 rounded-xl border border-border-muted/40 bg-surface-dark/40 p-3 text-center text-xs leading-relaxed text-muted">
+          <bdi dir="ltr" className="font-semibold text-foreground">
+            shipper@example.com
+          </bdi>{' '}
+          أو{' '}
+          <bdi dir="ltr" className="font-semibold text-foreground">
+            driver@example.com
+          </bdi>{' '}
+          أو{' '}
+          <bdi dir="ltr" className="font-semibold text-foreground">
+            admin@example.com
+          </bdi>{' '}
+          (كلمة المرور{' '}
+          <bdi dir="ltr" className="font-semibold text-foreground">
+            Demo@1234567
+          </bdi>
+          )
+        </div>
       )}
     </>
   )

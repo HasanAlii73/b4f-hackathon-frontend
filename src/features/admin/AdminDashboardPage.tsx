@@ -2,6 +2,7 @@ import { Alert } from '@/components/Alert'
 import { Card } from '@/components/Card'
 import { EmptyState } from '@/components/EmptyState'
 import { ErrorState } from '@/components/ErrorState'
+import { PageHeader } from '@/components/PageHeader'
 import { StatusBadge } from '@/components/StatusBadge'
 import TruckLoader from '@/components/truck-loader/TruckLoader'
 import { formatNumber, formatSyp } from '@/lib/format'
@@ -33,11 +34,14 @@ function CountGroupCard({ title, items }: { title: string; items: CountItem[] })
       <h2 className="text-lg font-bold">{title}</h2>
       <dl className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {items.map((item) => (
-          <div key={item.label} className="rounded-lg bg-surface-dark p-3">
+          <div
+            key={item.label}
+            className="rounded-xl border border-border-muted/40 bg-surface-dark/40 p-3 transition-colors duration-200 hover:border-border/60"
+          >
             <dt className="text-xs text-muted">
               {item.status ? <StatusBadge status={item.status} /> : item.label}
             </dt>
-            <dd className="mt-2 text-xl font-bold">{formatNumber(item.value)}</dd>
+            <dd className="mt-2 text-xl font-bold tabular-nums">{formatNumber(item.value)}</dd>
           </div>
         ))}
       </dl>
@@ -97,10 +101,11 @@ export function AdminDashboardPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold">نظرة عامة</h1>
-        <p className="mt-2 text-sm text-muted">ملخص المنصة ومؤشرات الممر.</p>
-      </div>
+      <PageHeader
+        eyebrow="لوحة الإدارة"
+        title="نظرة عامة"
+        description="ملخص المنصة ومؤشرات الممر."
+      />
 
       <div className="grid gap-4 lg:grid-cols-2">
         <CountGroupCard
@@ -182,15 +187,15 @@ export function AdminDashboardPage() {
           {attention.length === 0 ? (
             <EmptyState title="لا توجد حالات تحتاج إلى متابعة" />
           ) : (
-            <ul className="divide-y divide-border-muted">
+            <ul className="divide-y divide-border-muted/50">
               {attention.map((item) => (
                 <li key={item.id}>
                   <Link
                     to={item.to}
-                    className="flex min-h-14 items-center justify-between gap-4 rounded-lg px-3 py-2 transition-colors hover:bg-surface-dark focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
+                    className="group flex min-h-14 items-center justify-between gap-4 rounded-xl px-3 py-2 transition-colors duration-200 hover:bg-surface-dark focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
                   >
                     <span className="font-semibold">{item.label}</span>
-                    <span className="inline-flex min-w-9 items-center justify-center rounded-full bg-danger/10 px-2.5 py-1 text-sm font-bold text-danger">
+                    <span className="inline-flex min-w-9 items-center justify-center rounded-full bg-danger/10 px-2.5 py-1 text-sm font-bold text-danger ring-1 ring-danger/20 transition-transform duration-200 group-hover:scale-105">
                       {formatNumber(item.count)}
                     </span>
                   </Link>

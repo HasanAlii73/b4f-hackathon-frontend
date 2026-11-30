@@ -30,8 +30,8 @@ export function SelectField({
   const messageId = error ? errorId : hint ? hintId : undefined
   const describedBy = [ariaDescribedBy, messageId].filter(Boolean).join(' ') || undefined
   return (
-    <div className={cn('flex flex-col gap-1.5', containerClassName)}>
-      <label htmlFor={selectId} className="text-sm font-semibold text-foreground">
+    <div className={cn('flex flex-col gap-2', containerClassName)}>
+      <label htmlFor={selectId} className="text-sm font-semibold text-foreground/90">
         {label}
         {required && (
           <span aria-hidden="true" className="ms-1 text-danger">
@@ -46,19 +46,31 @@ export function SelectField({
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy}
         className={cn(
-          'min-h-12 w-full rounded-lg border border-border bg-surface-dark px-3 text-start text-foreground transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:border-primary disabled:cursor-not-allowed disabled:opacity-50',
-          error && 'border-danger focus-visible:ring-danger focus-visible:border-danger',
+          'min-h-11 w-full rounded-xl border border-border/70 bg-surface-dark/80 px-3.5 text-start text-foreground shadow-[inset_0_1px_0_0_rgba(255,255,255,0.03)] transition-[border-color,box-shadow,background-color] duration-200 ease-out hover:border-border focus-visible:border-primary focus-visible:bg-surface-dark focus-visible:outline-hidden focus-visible:ring-4 focus-visible:ring-primary/15 disabled:cursor-not-allowed disabled:opacity-50',
+          error &&
+            'border-danger/70 bg-danger/5 focus-visible:border-danger focus-visible:ring-danger/20',
           className,
         )}
       >
         {children}
       </select>
       {error ? (
-        <p id={errorId} role="alert" className="text-sm text-danger">
-          {error}
+        <p id={errorId} role="alert" className="flex items-start gap-1.5 text-sm text-danger">
+          <svg
+            viewBox="0 0 20 20"
+            className="mt-0.5 size-4 shrink-0"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            aria-hidden="true"
+          >
+            <circle cx="10" cy="10" r="7.5" />
+            <path d="M10 6.5v4.5M10 13.6h.01" strokeLinecap="round" />
+          </svg>
+          <span>{error}</span>
         </p>
       ) : hint ? (
-        <p id={hintId} className="text-sm text-muted">
+        <p id={hintId} className="text-sm text-muted/90">
           {hint}
         </p>
       ) : null}
@@ -83,7 +95,7 @@ export function RouteLine({
               ←
             </span>
           )}
-          <span className="rounded-lg border border-border-muted bg-surface-dark px-3 py-1.5">
+          <span className="rounded-lg border border-border-muted/70 bg-surface-dark/70 px-3 py-1.5 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.03)]">
             {stop.cityName}
           </span>
         </span>
@@ -93,39 +105,57 @@ export function RouteLine({
 }
 
 const TRIP_STATUS_CLASSES: Record<TripStatus, string> = {
-  scheduled: 'bg-surface-dark text-muted',
-  in_progress: 'bg-primary/10 text-primary',
-  completed: 'bg-primary/15 text-primary',
-  cancelled: 'bg-danger/10 text-danger',
+  scheduled: 'bg-surface-dark/80 text-muted border-border-muted/70',
+  in_progress: 'bg-primary/10 text-primary border-primary/35',
+  completed: 'bg-primary/15 text-primary border-primary/40',
+  cancelled: 'bg-danger/10 text-danger border-danger/35',
+}
+const TRIP_STATUS_DOTS: Record<TripStatus, string> = {
+  scheduled: 'bg-muted',
+  in_progress: 'bg-primary',
+  completed: 'bg-primary',
+  cancelled: 'bg-danger',
 }
 export function StatusBadge({ status }: { status: TripStatus }) {
   return (
     <span
       className={cn(
-        'inline-flex items-center rounded-full px-3 py-1 text-xs font-bold',
+        'inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold',
         TRIP_STATUS_CLASSES[status],
       )}
     >
+      <span aria-hidden="true" className={cn('size-1.5 rounded-full', TRIP_STATUS_DOTS[status])} />
       {TRIP_STATUS_LABELS[status]}
     </span>
   )
 }
 
 const REQUEST_STATUS_CLASSES: Record<RequestStatus, string> = {
-  pending: 'bg-surface-dark text-muted',
-  accepted: 'bg-primary/10 text-primary',
-  rejected: 'bg-danger/10 text-danger',
-  delivered: 'bg-primary/15 text-primary',
-  cancelled: 'bg-surface-dark text-muted',
+  pending: 'bg-surface-dark/80 text-muted border-border-muted/70',
+  accepted: 'bg-primary/10 text-primary border-primary/35',
+  rejected: 'bg-danger/10 text-danger border-danger/35',
+  delivered: 'bg-primary/15 text-primary border-primary/40',
+  cancelled: 'bg-surface-dark/80 text-muted border-border-muted/70',
+}
+const REQUEST_STATUS_DOTS: Record<RequestStatus, string> = {
+  pending: 'bg-muted',
+  accepted: 'bg-primary',
+  rejected: 'bg-danger',
+  delivered: 'bg-primary',
+  cancelled: 'bg-muted',
 }
 export function RequestStatusBadge({ status }: { status: RequestStatus }) {
   return (
     <span
       className={cn(
-        'inline-flex items-center rounded-full px-3 py-1 text-xs font-bold',
+        'inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold',
         REQUEST_STATUS_CLASSES[status],
       )}
     >
+      <span
+        aria-hidden="true"
+        className={cn('size-1.5 rounded-full', REQUEST_STATUS_DOTS[status])}
+      />
       {REQUEST_STATUS_LABELS[status]}
     </span>
   )
@@ -147,7 +177,9 @@ export function SegmentBar({
   const total = usedKg + remainingKg
   const percent = total > 0 ? Math.min(100, Math.round((usedKg / total) * 100)) : 0
   return (
-    <div className={cn('rounded-xl border border-border-muted bg-surface-dark p-3', className)}>
+    <div
+      className={cn('rounded-xl border border-border-muted/60 bg-surface-dark/60 p-3', className)}
+    >
       <div className="mb-2 flex items-center justify-between gap-3 text-sm">
         <span className="font-semibold">
           {fromCityName}{' '}
@@ -156,12 +188,12 @@ export function SegmentBar({
           </span>{' '}
           {toCityName}
         </span>
-        <span className="text-xs text-muted">
+        <span className="text-xs tabular-nums text-muted">
           {formatKg(usedKg)} / {formatKg(total)} • {percent}%
         </span>
       </div>
       <div
-        className="h-2.5 overflow-hidden rounded-full bg-surface"
+        className="h-2.5 overflow-hidden rounded-full bg-surface shadow-[inset_0_1px_2px_rgba(0,0,0,0.4)]"
         role="progressbar"
         aria-valuemin={0}
         aria-valuemax={100}
@@ -169,7 +201,7 @@ export function SegmentBar({
         aria-label={`السعة المستخدمة بين ${fromCityName} و${toCityName}`}
       >
         <div
-          className="h-full rounded-full bg-primary transition-all"
+          className="h-full rounded-full bg-gradient-to-l from-primary to-primary/70 transition-all duration-500 ease-out"
           style={{ width: `${percent}%` }}
         />
       </div>
@@ -187,9 +219,27 @@ export function EmptyState({
   action?: ReactNode
 }) {
   return (
-    <div className="rounded-xl border border-border bg-surface p-8 text-center">
+    <div className="animate-fade-in rounded-2xl border border-dashed border-border-muted/70 bg-surface/40 p-10 text-center shadow-card">
+      <span
+        aria-hidden="true"
+        className="mx-auto mb-4 flex size-14 items-center justify-center rounded-2xl border border-border-muted/60 bg-surface-dark/70 text-primary"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          className="size-7"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M7 21V5.5L12 3l5 2.5V21" />
+          <path d="M10 21v-5h4v5" />
+          <path d="M3 21h18" strokeDasharray="2 3" />
+        </svg>
+      </span>
       <p className="font-bold">{title}</p>
-      {description && <p className="mt-2 text-sm text-muted">{description}</p>}
+      {description && <p className="mt-2 text-sm leading-relaxed text-muted">{description}</p>}
       {action && <div className="mt-5 flex justify-center">{action}</div>}
     </div>
   )

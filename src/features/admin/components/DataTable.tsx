@@ -36,23 +36,23 @@ export function DataTable<Row>({
   const safePage = Math.min(Math.max(1, page), safePageCount)
 
   return (
-    <div className="overflow-hidden rounded-xl border border-border-muted bg-surface">
+    <div className="overflow-hidden rounded-2xl border border-border-muted/60 bg-surface shadow-card">
       <div className="overflow-x-auto">
         <table className="w-full min-w-[640px] border-collapse text-start text-sm">
-          <thead className="bg-surface-dark text-xs text-muted">
+          <thead className="bg-surface-dark/70 text-xs text-muted">
             <tr>
               {columns.map((column) => (
                 <th
                   key={column.id}
                   scope="col"
-                  className={`px-4 py-3 font-bold ${column.className ?? ''}`}
+                  className={`px-4 py-3.5 font-bold ${column.className ?? ''}`}
                 >
                   {column.header}
                 </th>
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-border-muted">
+          <tbody className="divide-y divide-border-muted/50">
             {loading ? (
               <tr>
                 <td colSpan={Math.max(columns.length, 1)} className="px-4 py-10 text-center">
@@ -69,9 +69,12 @@ export function DataTable<Row>({
               </tr>
             ) : (
               rows.map((row) => (
-                <tr key={getRowKey(row)} className="transition-colors hover:bg-surface-dark/60">
+                <tr
+                  key={getRowKey(row)}
+                  className="transition-colors duration-150 hover:bg-surface-dark/50"
+                >
                   {columns.map((column) => (
-                    <td key={column.id} className={`px-4 py-3 ${column.className ?? ''}`}>
+                    <td key={column.id} className={`px-4 py-3.5 ${column.className ?? ''}`}>
                       {column.render(row)}
                     </td>
                   ))}
@@ -82,7 +85,7 @@ export function DataTable<Row>({
         </table>
       </div>
 
-      <div className="flex flex-col gap-3 border-t border-border-muted px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 border-t border-border-muted/60 bg-surface-dark/20 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
         <p aria-live="polite" className="text-xs text-muted">
           الصفحة {safePage} من {safePageCount}
         </p>

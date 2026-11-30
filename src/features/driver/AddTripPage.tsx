@@ -6,6 +6,7 @@ import { ButtonLink } from '@/components/ButtonLink'
 import { Card } from '@/components/Card'
 import { ErrorState } from '@/components/ErrorState'
 import { Input } from '@/components/Input'
+import { PageHeader } from '@/components/PageHeader'
 import TruckLoader from '@/components/truck-loader/TruckLoader'
 import * as driverService from '@/services/driver/driverService'
 import type { CreateTripPayload } from '@/types'
@@ -140,13 +141,14 @@ export function AddTripPage() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold">أضف رحلة</h1>
-        <p className="mt-2 text-sm text-muted">اختر الشاحنة والسعر، ثم رتّب محطات الممر وأوقاتها.</p>
-      </div>
+      <PageHeader
+        eyebrow="لوحة السائق"
+        title="أضف رحلة"
+        description="اختر الشاحنة والسعر، ثم رتّب محطات الممر وأوقاتها."
+      />
 
-      <Card className="p-5">
-        <form onSubmit={handleSubmit} className="space-y-5" noValidate>
+      <Card className="p-5 sm:p-6">
+        <form onSubmit={handleSubmit} className="space-y-6" noValidate>
           {submitError && <Alert>{submitError}</Alert>}
 
           <div className="grid gap-4 sm:grid-cols-2">
@@ -194,7 +196,7 @@ export function AddTripPage() {
             ))}
           </SelectField>
 
-          <div className="space-y-3">
+          <div className="space-y-3 border-t border-border-muted/50 pt-5">
             <div className="flex items-center justify-between gap-3">
               <h2 className="font-bold">محطات الرحلة</h2>
               <Button
@@ -217,10 +219,15 @@ export function AddTripPage() {
               {stops.map((stop, index) => (
                 <div
                   key={index}
-                  className="rounded-xl border border-border-muted bg-surface-dark p-3"
+                  className="rounded-xl border border-border-muted/50 bg-surface-dark/40 p-3 transition-colors hover:border-border-muted/80"
                 >
                   <div className="mb-3 flex items-center justify-between gap-2">
-                    <span className="text-sm font-bold text-muted">المحطة {index + 1}</span>
+                    <span className="inline-flex items-center gap-2 text-sm font-bold text-muted">
+                      <span className="flex size-6 items-center justify-center rounded-full border border-primary/30 bg-primary/10 text-xs font-bold text-primary">
+                        {index + 1}
+                      </span>
+                      المحطة {index + 1}
+                    </span>
                     <div className="flex gap-1">
                       <Button
                         type="button"
@@ -280,7 +287,7 @@ export function AddTripPage() {
               ))}
             </div>
 
-            <div className="rounded-xl border border-border-muted p-3">
+            <div className="rounded-xl border border-border-muted/50 bg-surface-dark/30 p-3">
               <p className="mb-2 text-xs font-bold text-muted">معاينة المسار</p>
               <RouteLine
                 stops={stops.map((stop) => ({ cityName: cityNameById.get(stop.cityId) ?? '—' }))}
@@ -288,7 +295,7 @@ export function AddTripPage() {
             </div>
           </div>
 
-          <div className="flex flex-col gap-3 border-t border-border-muted pt-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-3 border-t border-border-muted/50 pt-5 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-sm text-muted">
               {selectedTruck
                 ? `السعة: ${formatKg(selectedTruck.capacityKg)}`

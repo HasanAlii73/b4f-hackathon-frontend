@@ -5,6 +5,7 @@ import { Card } from '@/components/Card'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { ErrorState } from '@/components/ErrorState'
 import { EmptyState } from '@/components/EmptyState'
+import { PageHeader } from '@/components/PageHeader'
 import { PriceTag } from '@/components/PriceTag'
 import { StatusBadge } from '@/components/StatusBadge'
 import TruckLoader from '@/components/truck-loader/TruckLoader'
@@ -78,19 +79,24 @@ export function MyRequestsPage() {
   }
 
   return (
-    <div className="space-y-5">
-      <div>
-        <h1 className="text-2xl font-bold">طلباتي</h1>
-        <p className="mt-2 text-sm text-muted">متابعة طلباتك على الشاحنات المسافرة.</p>
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        eyebrow="لوحة الشاحن"
+        title="طلباتي"
+        description="متابعة طلباتك على الشاحنات المسافرة."
+      />
 
-      <div className="flex flex-wrap gap-2" role="group" aria-label="تصفية حسب الحالة">
+      <div
+        className="flex flex-wrap gap-2 rounded-xl border border-border-muted/40 bg-surface/40 p-2"
+        role="group"
+        aria-label="تصفية حسب الحالة"
+      >
         {STATUS_FILTERS.map((filter) => (
           <Button
             key={filter.value || 'all'}
             type="button"
             size="sm"
-            variant={status === filter.value ? 'primary' : 'secondary'}
+            variant={status === filter.value ? 'primary' : 'ghost'}
             aria-pressed={status === filter.value}
             onClick={() => setStatus(filter.value)}
           >
@@ -113,7 +119,7 @@ export function MyRequestsPage() {
       ) : (
         <div className="space-y-4">
           {requestItems.map((request) => (
-            <Card key={request.id} className="p-5">
+            <Card key={request.id} className="card-hover p-5">
               <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                 <div className="min-w-0 flex-1 space-y-3">
                   <div className="flex flex-wrap items-center gap-2">
@@ -122,25 +128,25 @@ export function MyRequestsPage() {
                   </div>
                   <div>
                     <p className="font-bold">{request.productType}</p>
-                    <p className="text-sm text-muted">{formatKg(request.weightKg)}</p>
+                    <p className="text-sm tabular-nums text-muted">{formatKg(request.weightKg)}</p>
                   </div>
-                  <p className="text-sm font-semibold">
+                  <p className="inline-flex items-center gap-2 rounded-lg border border-border-muted/40 bg-surface-dark/30 px-3 py-1.5 text-sm font-semibold">
                     {request.pickupStop.cityName}{' '}
                     <span className="text-muted" aria-hidden="true">
                       ←
                     </span>{' '}
                     {request.dropoffStop.cityName}
                   </p>
-                  <dl className="grid grid-cols-2 gap-3 text-sm">
-                    <div>
+                  <dl className="grid grid-cols-2 gap-2.5 text-sm">
+                    <div className="rounded-lg border border-border-muted/40 bg-surface-dark/30 p-2.5">
                       <dt className="text-xs text-muted">وقت الاستلام</dt>
-                      <dd className="font-semibold">
+                      <dd className="mt-0.5 font-semibold">
                         {formatDateTime(request.pickupStop.expectedTime)}
                       </dd>
                     </div>
-                    <div>
+                    <div className="rounded-lg border border-border-muted/40 bg-surface-dark/30 p-2.5">
                       <dt className="text-xs text-muted">السائق</dt>
-                      <dd className="font-semibold">
+                      <dd className="mt-0.5 font-semibold">
                         {request.driver.name}
                         <span className="ms-2 text-xs font-normal text-muted">
                           {request.driver.ratingAvg === null

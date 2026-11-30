@@ -62,13 +62,13 @@ export function VideoBackground() {
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 overflow-hidden"
       >
-        <div className="absolute inset-0 bg-gradient-to-b from-background via-background/80 to-surface" />
+        <div className="absolute inset-0 bg-gradient-to-b from-background via-background/85 to-surface" />
         {!posterError && (
           <img
-            src="/videos/hero-poster.jpg"
+            src="/videos/hero-poster.png"
             alt=""
             decoding="async"
-            className="absolute inset-0 h-full w-full object-cover"
+            className="animate-fade-in absolute inset-0 h-full w-full object-cover"
             onError={() => setPosterError(true)}
           />
         )}
@@ -81,6 +81,7 @@ export function VideoBackground() {
             loop
             playsInline
             preload="metadata"
+            poster="/videos/hero-poster.png"
             onError={markFailed}
           >
             {sources.map((source) => (
@@ -93,7 +94,8 @@ export function VideoBackground() {
             ))}
           </video>
         )}
-        <div className="absolute inset-0 bg-gradient-to-b from-background/75 via-background/65 to-background/55" />
+        <div className="absolute inset-0 bg-gradient-to-b from-background/80 via-background/60 to-background/90" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_35%,rgba(0,44,42,0.55)_100%)]" />
       </div>
       <VideoControl playing={playing} onToggle={togglePlay} visible={controlVisible} />
     </>

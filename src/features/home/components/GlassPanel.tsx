@@ -6,7 +6,7 @@ export function GlassPanel({ className, ...props }: ComponentProps<'div'>) {
     <div
       {...props}
       className={cn(
-        'rounded-xl border border-border/60 bg-surface/85 md:bg-surface/75 md:backdrop-blur-md',
+        'rounded-2xl border border-border/50 bg-gradient-to-b from-surface/85 to-surface-dark/70 shadow-card backdrop-blur-md',
         className,
       )}
     />

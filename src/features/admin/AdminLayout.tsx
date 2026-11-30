@@ -27,8 +27,10 @@ function AdminNavigation({ onNavigate }: { onNavigate?: () => void }) {
               onClick={onNavigate}
               className={({ isActive }) =>
                 cn(
-                  'flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary',
-                  isActive ? 'bg-primary/10 text-primary' : 'text-foreground hover:bg-surface-dark',
+                  'relative flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold transition-colors duration-200 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary',
+                  isActive
+                    ? 'bg-primary/10 text-primary before:absolute before:inset-y-2 before:start-0 before:w-1 before:rounded-full before:bg-primary'
+                    : 'text-foreground hover:bg-surface-dark',
                 )
               }
             >
@@ -74,7 +76,7 @@ export function AdminLayout() {
         تخطى إلى المحتوى
       </a>
 
-      <header className="sticky top-0 z-40 border-b border-border-muted bg-background/95 backdrop-blur">
+      <header className="sticky top-0 z-40 border-b border-border-muted/70 bg-background/80 shadow-[0_1px_0_0_rgba(255,255,255,0.04)] backdrop-blur-lg">
         <div className="mx-auto flex h-16 max-w-[1600px] items-center gap-3 px-4 sm:px-6">
           <button
             type="button"
@@ -109,7 +111,7 @@ export function AdminLayout() {
       </header>
 
       <div className="mx-auto flex w-full max-w-[1600px] gap-6 p-4 sm:p-6">
-        <aside className="sticky top-24 hidden h-fit w-64 shrink-0 rounded-2xl border border-border-muted bg-surface p-4 md:block">
+        <aside className="sticky top-24 hidden h-fit w-64 shrink-0 rounded-2xl border border-border-muted/60 bg-surface/80 p-4 shadow-card backdrop-blur md:block">
           <AdminNavigation />
         </aside>
 
@@ -128,7 +130,7 @@ export function AdminLayout() {
           />
           <aside
             id="admin-mobile-navigation"
-            className="absolute inset-y-0 end-0 w-72 overflow-y-auto border-s border-border bg-surface p-4 shadow-xl"
+            className="animate-panel-in absolute inset-y-0 end-0 w-72 overflow-y-auto border-s border-border bg-surface p-4 shadow-2xl"
           >
             <AdminNavigation onNavigate={closeMobileNavigation} />
           </aside>

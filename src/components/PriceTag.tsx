@@ -11,7 +11,11 @@ type PriceTagProps = {
 export function PriceTag({ amount, size = 'md', className }: PriceTagProps) {
   return (
     <span
-      className={cn('font-bold text-primary', size === 'sm' ? 'text-sm' : 'text-lg', className)}
+      className={cn(
+        'font-bold tabular-nums text-primary',
+        size === 'sm' ? 'text-sm' : 'text-lg',
+        className,
+      )}
     >
       {formatSyp(amount)}
     </span>

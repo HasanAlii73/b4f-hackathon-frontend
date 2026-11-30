@@ -21,7 +21,7 @@ export function Navbar() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-border-muted bg-background/90 backdrop-blur">
+      <header className="sticky top-0 z-40 border-b border-border/35 bg-background/80 shadow-[0_1px_0_0_rgba(255,255,255,0.03)] backdrop-blur-xl">
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:start-2 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-primary-foreground"
@@ -40,10 +40,10 @@ export function Navbar() {
                     end
                     className={({ isActive }) =>
                       cn(
-                        'inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary',
+                        'relative inline-flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold transition-[background-color,color] duration-200 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary',
                         isActive
-                          ? 'bg-surface text-primary'
-                          : 'text-muted hover:bg-surface hover:text-foreground',
+                          ? 'bg-primary/10 text-primary after:absolute after:inset-x-3 after:bottom-1 after:h-0.5 after:rounded-full after:bg-primary/70'
+                          : 'text-muted hover:bg-surface/70 hover:text-foreground',
                       )
                     }
                   >
@@ -62,7 +62,7 @@ export function Navbar() {
               aria-controls={menuId}
               aria-label={menuOpen ? 'إغلاق القائمة' : 'فتح القائمة'}
               onClick={() => setMenuOpen((current) => !current)}
-              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-foreground transition-colors hover:bg-surface focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary md:hidden"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl text-foreground transition-[background-color,transform] duration-200 hover:bg-surface focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary active:scale-95 md:hidden"
             >
               <svg
                 viewBox="0 0 20 20"
@@ -76,7 +76,7 @@ export function Navbar() {
               </svg>
             </button>
             {status === 'loading' ? (
-              <div className="h-10 w-28 animate-pulse rounded-lg bg-surface" aria-hidden="true" />
+              <div className="shimmer h-10 w-28 rounded-xl bg-surface" aria-hidden="true" />
             ) : user ? (
               <UserMenu user={user} />
             ) : (

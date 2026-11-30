@@ -5,6 +5,7 @@ import { Button } from '@/components/Button'
 import { ButtonAnchor } from '@/components/ButtonAnchor'
 import { ButtonLink } from '@/components/ButtonLink'
 import { Card } from '@/components/Card'
+import { PageHeader } from '@/components/PageHeader'
 import { PriceTag } from '@/components/PriceTag'
 import { RouteLine } from '@/components/RouteLine'
 import { SegmentBar } from '@/components/SegmentBar'
@@ -22,7 +23,7 @@ const AUTO_REFRESH_STATUSES = new Set(['pending', 'accepted'])
 
 function Notice({ children }: { children: ReactNode }) {
   return (
-    <div className="rounded-lg border border-border-muted bg-surface-dark p-3 text-sm text-foreground">
+    <div className="animate-fade-in rounded-xl border border-border-muted/50 border-s-4 border-s-primary/60 bg-surface-dark/50 p-3.5 text-sm text-foreground shadow-card">
       {children}
     </div>
   )
@@ -158,17 +159,22 @@ export function RequestDetailsPage() {
 
   return (
     <div className="space-y-5">
-      <div>
-        <ButtonLink to="/shipper/requests" variant="secondary" size="sm" className="mb-4">
+      <div className="space-y-4">
+        <ButtonLink to="/shipper/requests" variant="secondary" size="sm">
           رجوع إلى طلباتي
         </ButtonLink>
-        <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-2xl font-bold">تفاصيل الطلب</h1>
-          <StatusBadge status={data.status} />
-          <Button variant="secondary" size="sm" className="ms-auto" onClick={() => void reload()}>
-            تحديث
-          </Button>
-        </div>
+        <PageHeader
+          eyebrow="لوحة الشاحن"
+          title="تفاصيل الطلب"
+          actions={
+            <>
+              <StatusBadge status={data.status} />
+              <Button variant="secondary" size="sm" onClick={() => void reload()}>
+                تحديث
+              </Button>
+            </>
+          }
+        />
       </div>
 
       {data.status === 'pending' && <Notice>بانتظار موافقة السائق</Notice>}
@@ -197,30 +203,39 @@ export function RequestDetailsPage() {
 
       <Card className="p-5">
         <h2 className="mb-4 font-bold">ملخص الطلب</h2>
-        <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
-          <div>
+        <dl className="grid grid-cols-1 gap-2.5 text-sm sm:grid-cols-2">
+          <div className="rounded-lg border border-border-muted/40 bg-surface-dark/30 p-2.5">
             <dt className="text-xs text-muted">المنتج</dt>
-            <dd className="font-semibold">{data.productType}</dd>
+            <dd className="mt-0.5 font-semibold">{data.productType}</dd>
           </div>
-          <div>
+          <div className="rounded-lg border border-border-muted/40 bg-surface-dark/30 p-2.5">
             <dt className="text-xs text-muted">الوزن</dt>
-            <dd className="font-semibold">{formatKg(data.weightKg)}</dd>
+            <dd className="mt-0.5 font-semibold tabular-nums">{formatKg(data.weightKg)}</dd>
           </div>
-          <div>
+          <div className="rounded-lg border border-border-muted/40 bg-surface-dark/30 p-2.5">
             <dt className="text-xs text-muted">الاستلام — {data.pickupStop.cityName}</dt>
-            <dd className="font-semibold">{formatDateTime(data.pickupStop.expectedTime)}</dd>
+            <dd className="mt-0.5 font-semibold">{formatDateTime(data.pickupStop.expectedTime)}</dd>
           </div>
-          <div>
+          <div className="rounded-lg border border-border-muted/40 bg-surface-dark/30 p-2.5">
             <dt className="text-xs text-muted">التسليم — {data.dropoffStop.cityName}</dt>
-            <dd className="font-semibold">{formatDateTime(data.dropoffStop.expectedTime)}</dd>
+            <dd className="mt-0.5 font-semibold">
+              {formatDateTime(data.dropoffStop.expectedTime)}
+            </dd>
           </div>
         </dl>
       </Card>
 
       <Card className="p-5">
         <h2 className="mb-4 font-bold">تفاصيل السعر</h2>
-        <p className="text-sm">
-          {formatSyp(data.pricePerKg)} × {formatKg(data.weightKg)} ={' '}
+        <p className="flex flex-wrap items-baseline gap-2 rounded-xl border border-primary/20 bg-primary/5 p-3 text-sm">
+          <span className="tabular-nums text-muted">{formatSyp(data.pricePerKg)}</span>
+          <span className="text-muted" aria-hidden="true">
+            ×
+          </span>
+          <span className="tabular-nums text-muted">{formatKg(data.weightKg)}</span>
+          <span className="text-muted" aria-hidden="true">
+            =
+          </span>
           <PriceTag amount={data.totalPrice} />
         </p>
       </Card>
@@ -228,17 +243,28 @@ export function RequestDetailsPage() {
       <Card className="p-5">
         <h2 className="mb-4 font-bold">السائق</h2>
         <div className="space-y-3 text-sm">
-          <p className="font-semibold">
-            {data.driver.name}
-            <span className="ms-2 text-xs font-normal text-muted">
-              {data.driver.ratingAvg === null
-                ? 'بدون تقييم'
-                : `تقييم ${data.driver.ratingAvg} (${data.driver.ratingCount})`}
+          <div className="flex items-center gap-3">
+            <span
+              aria-hidden="true"
+              className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/15 text-sm font-bold text-primary ring-1 ring-primary/25"
+            >
+              {data.driver.name.trim().charAt(0) || '؟'}
             </span>
-          </p>
+            <p className="font-semibold">
+              {data.driver.name}
+              <span className="ms-2 text-xs font-normal text-muted">
+                {data.driver.ratingAvg === null
+                  ? 'بدون تقييم'
+                  : `تقييم ${data.driver.ratingAvg} (${data.driver.ratingCount})`}
+              </span>
+            </p>
+          </div>
           {driverPhone !== null ? (
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-              <span dir="ltr" className="select-text font-semibold">
+              <span
+                dir="ltr"
+                className="select-text rounded-lg border border-border-muted/40 bg-surface-dark/40 px-3 py-1.5 font-semibold tabular-nums"
+              >
                 {driverPhone}
               </span>
               <ButtonAnchor
@@ -259,25 +285,30 @@ export function RequestDetailsPage() {
 
       {data.status === 'accepted' &&
         (deliveryCode !== null ? (
-          <Card className="p-5">
-            <h2 className="mb-4 font-bold">رمز التسليم</h2>
-            <p dir="ltr" className="text-center text-4xl font-bold tracking-widest tabular-nums">
-              {deliveryCode}
-            </p>
-            <p className="mt-3 text-center text-sm text-muted">
-              سلّم هذا الرمز للمستلم فقط، وسيعطيه المستلم للسائق عند وصول الحمولة
-            </p>
-            <div className="mt-4 flex flex-col items-center gap-2">
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => void handleCopyCode(deliveryCode)}
+          <Card className="overflow-hidden border-primary/30 bg-gradient-to-b from-primary/10 to-surface p-0">
+            <div className="p-5">
+              <h2 className="mb-4 font-bold">رمز التسليم</h2>
+              <p
+                dir="ltr"
+                className="rounded-xl border border-primary/30 bg-background/60 px-4 py-4 text-center text-4xl font-bold tracking-[0.35em] tabular-nums text-primary shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)]"
               >
-                نسخ الرمز
-              </Button>
-              <p aria-live="polite" className="text-sm text-muted">
-                {copyMessage}
+                {deliveryCode}
               </p>
+              <p className="mt-3 text-center text-sm leading-relaxed text-muted">
+                سلّم هذا الرمز للمستلم فقط، وسيعطيه المستلم للسائق عند وصول الحمولة
+              </p>
+              <div className="mt-4 flex flex-col items-center gap-2">
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => void handleCopyCode(deliveryCode)}
+                >
+                  نسخ الرمز
+                </Button>
+                <p aria-live="polite" className="text-sm text-muted">
+                  {copyMessage}
+                </p>
+              </div>
             </div>
           </Card>
         ) : (
@@ -313,14 +344,25 @@ export function RequestDetailsPage() {
 
       <Card className="p-5">
         <h2 className="mb-4 font-bold">المراحل</h2>
-        <ol className="space-y-3">
-          {timeline.map((entry) => (
-            <li
-              key={entry.label}
-              className="flex flex-col gap-1 text-sm sm:flex-row sm:items-baseline sm:justify-between"
-            >
-              <span className="font-semibold">{entry.label}</span>
-              <span className="text-xs text-muted">{formatDateTime(entry.at)}</span>
+        <ol className="relative space-y-4">
+          <span
+            aria-hidden="true"
+            className="absolute bottom-2 start-[7px] top-2 w-px bg-border-muted/50"
+          />
+          {timeline.map((entry, index) => (
+            <li key={entry.label} className="relative flex items-start gap-3 text-sm">
+              <span
+                aria-hidden="true"
+                className={
+                  index === timeline.length - 1
+                    ? 'mt-1 size-3.5 shrink-0 rounded-full border-2 border-primary bg-primary ring-4 ring-primary/15'
+                    : 'mt-1 size-3.5 shrink-0 rounded-full border-2 border-border-muted bg-surface-dark'
+                }
+              />
+              <span className="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between">
+                <span className="font-semibold">{entry.label}</span>
+                <span className="text-xs text-muted">{formatDateTime(entry.at)}</span>
+              </span>
             </li>
           ))}
         </ol>
@@ -366,10 +408,10 @@ export function RequestDetailsPage() {
                   {[1, 2, 3, 4, 5].map((score) => (
                     <label
                       key={score}
-                      className={`flex cursor-pointer items-center gap-1.5 rounded-lg border px-3 py-2 text-sm ${
+                      className={`flex cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-2 text-sm transition-colors duration-200 ${
                         ratingScore === score
                           ? 'border-primary bg-primary/15 font-semibold text-foreground'
-                          : 'border-border-muted text-muted'
+                          : 'border-border-muted/70 text-muted hover:border-border hover:text-foreground'
                       }`}
                     >
                       <input
@@ -380,6 +422,14 @@ export function RequestDetailsPage() {
                         onChange={() => setRatingScore(score)}
                         className="accent-primary"
                       />
+                      <span
+                        aria-hidden="true"
+                        className={
+                          ratingScore !== null && score <= ratingScore ? 'text-primary' : ''
+                        }
+                      >
+                        ★
+                      </span>
                       {score}
                     </label>
                   ))}
@@ -396,7 +446,7 @@ export function RequestDetailsPage() {
                   maxLength={300}
                   rows={3}
                   placeholder="شاركنا رأيك في التعامل مع السائق"
-                  className="w-full rounded-lg border border-border bg-surface-dark px-3 py-2 text-sm text-foreground placeholder:text-muted focus-visible:border-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
+                  className="w-full rounded-xl border border-border/70 bg-surface-dark/80 px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted/70 transition-[border-color,box-shadow,background-color] duration-200 hover:border-border focus-visible:border-primary focus-visible:bg-surface-dark focus-visible:outline-hidden focus-visible:ring-4 focus-visible:ring-primary/15"
                 />
               </div>
               {ratingError && <Alert>{ratingError}</Alert>}
