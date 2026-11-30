@@ -1,5 +1,5 @@
 import { USE_MOCK } from '@/lib/constants'
-import { http } from '@/services/http'
+import { http, postIdempotent } from '@/services/http'
 import { mockApi } from '@/services/mock'
 import type {
   City,
@@ -51,15 +51,13 @@ export async function getMatches(loadId: string): Promise<Match[]> {
 // POST /loads (shipper) — contract 5.5
 export async function createLoad(payload: CreateLoadPayload): Promise<Load> {
   if (USE_MOCK) return mockApi.loads.create(payload)
-  const response = await http.post<Load>('/loads', payload)
-  return response.data
+  return postIdempotent<Load>('/loads', payload)
 }
 
 // POST /requests (shipper)
 export async function createRequest(payload: CreateRequestPayload): Promise<Request> {
   if (USE_MOCK) return mockApi.requests.create(payload)
-  const response = await http.post<Request>('/requests', payload)
-  return response.data
+  return postIdempotent<Request>('/requests', payload)
 }
 
 // GET /requests/mine (shipper)

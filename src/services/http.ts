@@ -25,6 +25,18 @@ export const http = axios.create({
   baseURL: API_URL,
 })
 
+export async function postIdempotent<T>(url: string, payload: unknown): Promise<T> {
+  const idempotencyKey = crypto.randomUUID()
+  const config = { headers: { 'Idempotency-Key': idempotencyKey } }
+
+  try {
+    return (await http.post<T>(url, payload, config)).data
+  } catch (error) {
+    if (!isAxiosError(error) || (error.response && error.response.status !== 408)) throw error
+    return (await http.post<T>(url, payload, config)).data
+  }
+}
+
 http.interceptors.request.use((config) => {
   const token = getAccessToken()
   if (token) config.headers.set('Authorization', `Bearer ${token}`)
