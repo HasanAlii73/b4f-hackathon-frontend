@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useSearchParams } from 'react-router'
 import { Alert } from '@/components/Alert'
 import { Button } from '@/components/Button'
 import { ButtonLink } from '@/components/ButtonLink'
@@ -27,8 +28,11 @@ function whatsappUrl(phone: string) {
 }
 
 export function RequestsPage() {
-  const [status, setStatus] = useState<StatusFilter>('pending')
-  const [tripId, setTripId] = useState('')
+  const [searchParams] = useSearchParams()
+  const initialStatus =
+    STATUS_OPTIONS.find((option) => option.value === searchParams.get('status'))?.value ?? 'pending'
+  const [status, setStatus] = useState<StatusFilter>(initialStatus)
+  const [tripId, setTripId] = useState(searchParams.get('tripId') ?? '')
   const data = useAsyncData(
     () =>
       Promise.all([

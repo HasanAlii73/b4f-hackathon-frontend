@@ -256,6 +256,30 @@ describe('mockApi request lifecycle', () => {
     )
   })
 
+  it('blocks trip completion until accepted requests are delivered and rejects pending ones', async () => {
+    const accepted = await createRequestOn(T3, { weightKg: 100 })
+    const pending = await createRequestOn(T3, { weightKg: 100 })
+    actAs(DRIVER2)
+    await mockApi.requests.respond(accepted.id, { status: 'accepted' })
+    await mockApi.trips.updateStatus(T3, { status: 'in_progress' })
+    await expectAppError(
+      mockApi.trips.updateStatus(T3, { status: 'completed' }),
+      409,
+      'TRIP_HAS_UNDELIVERED_REQUESTS',
+    )
+
+    actAs(SHIPPER1)
+    const deliveryCode = (await mockApi.requests.get(accepted.id)).deliveryCode
+    if (!deliveryCode) throw new Error('Expected the accepted request to have a delivery code')
+    actAs(DRIVER2)
+    await mockApi.requests.deliver(accepted.id, { deliveryCode })
+    expect((await mockApi.trips.updateStatus(T3, { status: 'completed' })).status).toBe('completed')
+
+    actAs(SHIPPER1)
+    expect((await mockApi.requests.get(pending.id)).status).toBe('rejected')
+    expect((await mockApi.loads.get(pending.loadId)).status).toBe('open')
+  })
+
   it('(h) matches are sorted by totalPrice then pickup time', async () => {
     const load = await createLoad({ weightKg: 800 })
     const matches = await mockApi.loads.matches(load.id)
