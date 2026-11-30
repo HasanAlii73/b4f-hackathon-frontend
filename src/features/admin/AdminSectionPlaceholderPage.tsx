@@ -17,16 +17,12 @@ export function AdminSectionPlaceholderPage() {
   const label = section ? SECTION_LABELS[section] : undefined
 
   if (!label) {
-<<<<<<< HEAD
     return (
       <EmptyState
         title="القسم غير موجود"
         action={<ButtonLink to="/admin">العودة للنظرة العامة</ButtonLink>}
       />
     )
-=======
-    return <EmptyState title="القسم غير موجود" action={<ButtonLink to="/admin">العودة للنظرة العامة</ButtonLink>} />
->>>>>>> 46df3bc78f27048c0276f1952c59e97d1f8bcae6
   }
 
   const filters = searchParams.toString()

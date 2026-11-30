@@ -98,16 +98,9 @@ export function useVideoPlayback() {
   useEffect(() => {
     const node = containerRef.current
     if (!node || typeof IntersectionObserver === 'undefined') return
-<<<<<<< HEAD
     const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), {
       threshold: 0,
     })
-=======
-    const observer = new IntersectionObserver(
-      ([entry]) => setInView(entry.isIntersecting),
-      { threshold: 0 },
-    )
->>>>>>> 46df3bc78f27048c0276f1952c59e97d1f8bcae6
     observer.observe(node)
     return () => observer.disconnect()
   }, [])

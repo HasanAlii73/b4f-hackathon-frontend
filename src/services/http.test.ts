@@ -1,13 +1,4 @@
-<<<<<<< HEAD
 import { AxiosError, AxiosHeaders, type AxiosRequestConfig, type AxiosResponse } from 'axios'
-=======
-import {
-  AxiosError,
-  AxiosHeaders,
-  type AxiosRequestConfig,
-  type AxiosResponse,
-} from 'axios'
->>>>>>> 46df3bc78f27048c0276f1952c59e97d1f8bcae6
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { http, postIdempotent, setUnauthorizedHandler } from './http'
 

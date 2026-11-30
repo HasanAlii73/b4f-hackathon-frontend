@@ -14,7 +14,6 @@ import { StatCard } from './components/StatCard'
 type CountItem = {
   label: string
   value: number
-<<<<<<< HEAD
   status?:
     | 'scheduled'
     | 'in_progress'
@@ -26,9 +25,6 @@ type CountItem = {
     | 'pending'
     | 'accepted'
     | 'rejected'
-=======
-  status?: 'scheduled' | 'in_progress' | 'completed' | 'cancelled' | 'open' | 'matched' | 'delivered' | 'pending' | 'accepted' | 'rejected'
->>>>>>> 46df3bc78f27048c0276f1952c59e97d1f8bcae6
 }
 
 function CountGroupCard({ title, items }: { title: string; items: CountItem[] }) {
@@ -39,15 +35,7 @@ function CountGroupCard({ title, items }: { title: string; items: CountItem[] })
         {items.map((item) => (
           <div key={item.label} className="rounded-lg bg-surface-dark p-3">
             <dt className="text-xs text-muted">
-<<<<<<< HEAD
               {item.status ? <StatusBadge status={item.status} /> : item.label}
-=======
-              {item.status ? (
-                <StatusBadge status={item.status} />
-              ) : (
-                item.label
-              )}
->>>>>>> 46df3bc78f27048c0276f1952c59e97d1f8bcae6
             </dt>
             <dd className="mt-2 text-xl font-bold">{formatNumber(item.value)}</dd>
           </div>
@@ -100,13 +88,7 @@ export function AdminDashboardPage() {
     )
   }
   if (dashboard.error) {
-<<<<<<< HEAD
     return <ErrorState message={dashboard.error} onRetry={() => void dashboard.reload()} />
-=======
-    return (
-      <ErrorState message={dashboard.error} onRetry={() => void dashboard.reload()} />
-    )
->>>>>>> 46df3bc78f27048c0276f1952c59e97d1f8bcae6
   }
   if (!dashboard.data) return <Alert>تعذر تحميل بيانات لوحة الإدارة</Alert>
 
@@ -168,13 +150,9 @@ export function AdminDashboardPage() {
           <StatCard label="تكلفة الكيلو الأساسية" value={formatSyp(stats.baselineCostPerKg)} />
           <StatCard
             label="متوسط تكلفة الكيلو على المنصة"
-<<<<<<< HEAD
             value={
               stats.platformAvgCostPerKg === null ? null : formatSyp(stats.platformAvgCostPerKg)
             }
-=======
-            value={stats.platformAvgCostPerKg === null ? null : formatSyp(stats.platformAvgCostPerKg)}
->>>>>>> 46df3bc78f27048c0276f1952c59e97d1f8bcae6
           />
           <StatCard
             label="التوفير في تكلفة الكيلو"

@@ -63,13 +63,7 @@ export function StatsPage() {
         />
         <Tile
           label="متوسط كلفة المنصة"
-<<<<<<< HEAD
           value={data.platformAvgCostPerKg === null ? '—' : formatSyp(data.platformAvgCostPerKg)}
-=======
-          value={
-            data.platformAvgCostPerKg === null ? '—' : formatSyp(data.platformAvgCostPerKg)
-          }
->>>>>>> 46df3bc78f27048c0276f1952c59e97d1f8bcae6
           hint={`مقابل ${formatSyp(data.baselineCostPerKg)} منفردًا`}
         />
         <Tile

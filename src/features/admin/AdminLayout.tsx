@@ -5,7 +5,6 @@ import { UserMenu } from '@/components/layout/UserMenu'
 import { cn } from '@/lib/cn'
 import { useAuth } from '@/features/auth/useAuth'
 
-<<<<<<< HEAD
 const UPCOMING_SECTIONS = [
   'المستخدمون',
   'الرحلات',
@@ -14,9 +13,6 @@ const UPCOMING_SECTIONS = [
   'التقييمات',
   'سجل التدقيق',
 ]
-=======
-const UPCOMING_SECTIONS = ['المستخدمون', 'الرحلات', 'الحمولات', 'الطلبات', 'التقييمات', 'سجل التدقيق']
->>>>>>> 46df3bc78f27048c0276f1952c59e97d1f8bcae6
 
 function AdminNavigation({ onNavigate }: { onNavigate?: () => void }) {
   return (
@@ -32,13 +28,7 @@ function AdminNavigation({ onNavigate }: { onNavigate?: () => void }) {
               className={({ isActive }) =>
                 cn(
                   'flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary',
-<<<<<<< HEAD
                   isActive ? 'bg-primary/10 text-primary' : 'text-foreground hover:bg-surface-dark',
-=======
-                  isActive
-                    ? 'bg-primary/10 text-primary'
-                    : 'text-foreground hover:bg-surface-dark',
->>>>>>> 46df3bc78f27048c0276f1952c59e97d1f8bcae6
                 )
               }
             >
@@ -114,13 +104,7 @@ export function AdminLayout() {
             </p>
           </div>
 
-<<<<<<< HEAD
           <div className="ms-auto flex items-center gap-2">{user && <UserMenu user={user} />}</div>
-=======
-          <div className="ms-auto flex items-center gap-2">
-            {user && <UserMenu user={user} />}
-          </div>
->>>>>>> 46df3bc78f27048c0276f1952c59e97d1f8bcae6
         </div>
       </header>
 
