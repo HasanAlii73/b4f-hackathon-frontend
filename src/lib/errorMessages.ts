@@ -8,6 +8,8 @@ export const ERROR_MESSAGES: Record<ErrorCode, string> = {
     'لا يمكن ربطها كرحلة عودة: يجب أن تبدأ من مدينة وصول رحلتك الأصلية وبعد انتهائها',
   INVALID_STATUS_TRANSITION: 'لا يمكن تنفيذ هذا الإجراء في الحالة الحالية',
   TRIP_HAS_ACCEPTED_REQUESTS: 'لا يمكن إلغاء رحلة فيها طلبات مقبولة',
+  TRIP_HAS_UNDELIVERED_REQUESTS: 'يجب تسليم الطلبات المقبولة أو إلغاؤها أولًا',
+  FORBIDDEN: 'ليس لديك صلاحية لتنفيذ هذا الإجراء',
   LOAD_NOT_OPEN: 'هذه الحمولة لم تعد متاحة',
   LOAD_NOT_YOURS: 'هذه الحمولة لا تخصك',
   LOAD_NOT_FOUND: 'الحمولة غير موجودة',
@@ -18,13 +20,15 @@ export const ERROR_MESSAGES: Record<ErrorCode, string> = {
   INVALID_DELIVERY_CODE: 'رمز التسليم غير صحيح',
   NOT_DELIVERED: 'لا يمكن التقييم قبل تسليم الطلب',
   ALREADY_RATED: 'لقد قيّمت هذا الطلب مسبقًا',
+  ACCOUNT_DISABLED: 'Your account is disabled, contact support',
 }
 
 export const STATUS_MESSAGES: Partial<Record<number, string>> = {
   401: 'انتهت الجلسة، يرجى تسجيل الدخول مجددًا',
   403: 'ليس لديك صلاحية لتنفيذ هذا الإجراء',
   404: 'العنصر المطلوب غير موجود',
-  429: 'محاولات كثيرة، حاول مجددًا بعد 15 دقيقة',
+  408: 'انتهت مهلة الطلب. أعد المحاولة للقراءة، وتحقق من حالة العملية قبل تكرارها.',
+  429: 'محاولات كثيرة، يرجى الانتظار قليلًا قبل المحاولة مجددًا',
   500: 'حدث خطأ في الخادم، حاول مجددًا لاحقًا',
 }
 

@@ -1,15 +1,18 @@
 import { USE_MOCK } from '@/lib/constants'
-import { http } from '@/services/http'
+import { http, postIdempotent } from '@/services/http'
 import { mockApi } from '@/services/mock'
 import type {
   City,
   CreateLoadPayload,
+  CreateRatingPayload,
   CreateRequestPayload,
   Load,
   LoadsQuery,
   Match,
   MyRequestsQuery,
+  RatingResponse,
   Request,
+  Trip,
 } from '@/types/domain'
 
 // GET /cities is public (contract 5.2)
@@ -33,6 +36,13 @@ export async function getLoad(id: string): Promise<Load> {
   return response.data
 }
 
+// POST /loads/:id/cancel (shipper who owns it)
+export async function cancelLoad(id: string): Promise<Load> {
+  if (USE_MOCK) return mockApi.loads.cancel(id)
+  const response = await http.post<Load>(`/loads/${id}/cancel`)
+  return response.data
+}
+
 // GET /loads/:id/matches (owning shipper)
 export async function getMatches(loadId: string): Promise<Match[]> {
   if (USE_MOCK) return mockApi.loads.matches(loadId)
@@ -43,15 +53,13 @@ export async function getMatches(loadId: string): Promise<Match[]> {
 // POST /loads (shipper) — contract 5.5
 export async function createLoad(payload: CreateLoadPayload): Promise<Load> {
   if (USE_MOCK) return mockApi.loads.create(payload)
-  const response = await http.post<Load>('/loads', payload)
-  return response.data
+  return postIdempotent<Load>('/loads', payload)
 }
 
 // POST /requests (shipper)
 export async function createRequest(payload: CreateRequestPayload): Promise<Request> {
   if (USE_MOCK) return mockApi.requests.create(payload)
-  const response = await http.post<Request>('/requests', payload)
-  return response.data
+  return postIdempotent<Request>('/requests', payload)
 }
 
 // GET /requests/mine (shipper)
@@ -68,9 +76,26 @@ export async function getRequest(id: string): Promise<Request> {
   return response.data
 }
 
+// GET /trips/:id (driver who owns it, or any shipper)
+export async function getTrip(id: string): Promise<Trip> {
+  if (USE_MOCK) return mockApi.trips.get(id)
+  const response = await http.get<Trip>(`/trips/${id}`)
+  return response.data
+}
+
 // POST /requests/:id/cancel (shipper who owns it)
 export async function cancelRequest(id: string): Promise<Request> {
   if (USE_MOCK) return mockApi.requests.cancel(id)
   const response = await http.post<Request>(`/requests/${id}/cancel`)
+  return response.data
+}
+
+// POST /requests/:id/rating (shipper rates the driver)
+export async function rateRequest(
+  id: string,
+  payload: CreateRatingPayload,
+): Promise<RatingResponse> {
+  if (USE_MOCK) return mockApi.requests.rate(id, payload)
+  const response = await http.post<RatingResponse>(`/requests/${id}/rating`, payload)
   return response.data
 }

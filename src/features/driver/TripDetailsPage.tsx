@@ -4,9 +4,11 @@ import { Alert } from '@/components/Alert'
 import { Button } from '@/components/Button'
 import { ButtonLink } from '@/components/ButtonLink'
 import { Card } from '@/components/Card'
+import { ErrorState } from '@/components/ErrorState'
 import TruckLoader from '@/components/truck-loader/TruckLoader'
 import * as driverService from '@/services/driver/driverService'
 import { formatDateTime, formatKg } from '@/lib/format'
+import { parseApiError } from '@/lib/errors'
 import type { TripStatus } from '@/types/domain'
 import { RouteLine, SegmentBar, StatusBadge } from './common'
 import { driverErrorMessage } from './errorMessages'
@@ -31,6 +33,7 @@ export function TripDetailsPage() {
   const tripId = id ?? ''
   const trip = useAsyncData(() => driverService.getTrip(tripId), [tripId])
   const [actionError, setActionError] = useState('')
+  const [hasUndeliveredRequests, setHasUndeliveredRequests] = useState(false)
   const [busy, setBusy] = useState<ActionStatus | null>(null)
 
   async function changeStatus(status: ActionStatus) {
@@ -38,10 +41,14 @@ export function TripDetailsPage() {
     if (status === 'cancelled' && !window.confirm('هل أنت متأكد من إلغاء الرحلة؟')) return
     setBusy(status)
     setActionError('')
+    setHasUndeliveredRequests(false)
     try {
       await driverService.updateTripStatus(tripId, { status })
       await trip.reload()
     } catch (error) {
+      setHasUndeliveredRequests(
+        status === 'completed' && parseApiError(error).code === 'TRIP_HAS_UNDELIVERED_REQUESTS',
+      )
       setActionError(driverErrorMessage(error))
     } finally {
       setBusy(null)
@@ -55,7 +62,7 @@ export function TripDetailsPage() {
         <TruckLoader size={120} label="جارٍ تحميل الرحلة" />
       </Card>
     )
-  if (trip.error) return <Alert>{trip.error}</Alert>
+  if (trip.error) return <ErrorState message={trip.error} onRetry={() => void trip.reload()} />
   const data = trip.data
   if (!data) return <Alert>الرحلة غير موجودة</Alert>
 
@@ -97,7 +104,21 @@ export function TripDetailsPage() {
         </ButtonLink>
       </div>
 
-      {actionError && <Alert>{actionError}</Alert>}
+      {actionError && (
+        <Alert>
+          <p>{actionError}</p>
+          {hasUndeliveredRequests && (
+            <ButtonLink
+              to={`/driver/requests?status=accepted&tripId=${encodeURIComponent(tripId)}`}
+              variant="secondary"
+              size="sm"
+              className="mt-3"
+            >
+              عرض الطلبات المقبولة لهذه الرحلة
+            </ButtonLink>
+          )}
+        </Alert>
+      )}
       {actions.length > 0 && (
         <div className="flex flex-col gap-3 sm:flex-row">
           {actions.map((action) => (

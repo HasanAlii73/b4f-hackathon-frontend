@@ -1,16 +1,37 @@
-import { Link, Navigate } from 'react-router'
-import { Card } from '@/components/Card'
+import type { ReactNode } from 'react'
+import { Navigate } from 'react-router'
+import { RoadDivider } from '@/components/decor/RoadDivider'
+import { RoadPattern } from '@/components/decor/RoadPattern'
 import { PageLoader } from '@/components/PageLoader'
 import { APP_NAME } from '@/lib/constants'
 import { useAuth } from '@/features/auth/useAuth'
+import { RoleCard } from './components/RoleCard'
+import { CrateIcon, TruckIcon } from './components/roleIcons'
+import { HowItWorks } from './components/HowItWorks'
+import { VideoBackground } from './components/VideoBackground'
+import { GlassPanel } from './components/GlassPanel'
 import type { RegisterRole } from '@/types/domain'
 
-const ROLE_CARDS: { role: RegisterRole; title: string; description: string }[] = [
-  { role: 'shipper', title: 'التسجيل كشاحن', description: 'لديك محاصيل أو بضاعة تريد نقلها' },
+const ROLE_CARDS: {
+  role: RegisterRole
+  title: string
+  description: string
+  icon: ReactNode
+  segments: boolean[]
+}[] = [
+  {
+    role: 'shipper',
+    title: 'التسجيل كشاحن',
+    description: 'لديك محاصيل أو بضاعة تريد نقلها',
+    icon: <CrateIcon />,
+    segments: [true, false, true, false, true, false],
+  },
   {
     role: 'driver',
     title: 'التسجيل كسائق',
     description: 'لديك شاحنة تسافر على ممر اللاذقية – دمشق',
+    icon: <TruckIcon />,
+    segments: [false, true, false, true, false, true],
   },
 ]
 
@@ -29,25 +50,36 @@ export function HomePage() {
   }
 
   return (
-    <main className="flex min-h-svh flex-col items-center justify-center gap-8 p-6">
-      <div className="text-center">
-        <h1 className="text-3xl font-bold">{APP_NAME}</h1>
-        <p className="mt-2 text-muted">نوصل حمولتك إلى شاحنة مسافرة أصلًا على الممر</p>
-      </div>
-      <div className="grid w-full max-w-2xl gap-4 sm:grid-cols-2">
-        {ROLE_CARDS.map((card) => (
-          <Card key={card.role} className="flex flex-col gap-3 p-6 text-center">
-            <h2 className="text-xl font-semibold">{card.title}</h2>
-            <p className="text-sm text-muted">{card.description}</p>
-            <Link
+    <main className="relative flex min-h-svh flex-col items-center justify-center p-6 pb-20">
+      <VideoBackground />
+      <div className="relative z-10 flex w-full flex-col items-center gap-8">
+        <GlassPanel className="px-6 py-4 text-center">
+          <h1 className="text-3xl font-bold">{APP_NAME}</h1>
+          <p className="mt-2 text-muted">نوصل حمولتك إلى شاحنة مسافرة أصلًا على الممر</p>
+        </GlassPanel>
+    <main className="relative flex min-h-svh flex-col overflow-hidden px-4 pb-16 pt-6 sm:px-6">
+      <RoadPattern />
+      <RoadDivider className="absolute inset-x-0 top-0" />
+      <div className="relative z-10 mx-auto flex w-full max-w-5xl flex-col items-center gap-12">
+        <div className="text-center">
+          <h1 className="text-3xl font-bold">{APP_NAME}</h1>
+          <p className="mt-2 text-muted">نوصل حمولتك إلى شاحنة مسافرة أصلًا على الممر</p>
+        </div>
+        <div className="grid w-full max-w-2xl gap-4 sm:grid-cols-2">
+          {ROLE_CARDS.map((card) => (
+            <RoleCard
+              key={card.role}
+              icon={card.icon}
+              title={card.title}
+              description={card.description}
               to="/register"
               state={{ role: card.role }}
-              className="mt-2 inline-flex h-10 items-center justify-center rounded-lg bg-primary px-4 font-semibold text-primary-foreground transition-colors hover:bg-primary/85"
-            >
-              ابدأ الآن
-            </Link>
-          </Card>
-        ))}
+              segments={card.segments}
+            />
+          ))}
+        </div>
+        <RoadDivider className="w-full max-w-3xl" />
+        <HowItWorks />
       </div>
     </main>
   )

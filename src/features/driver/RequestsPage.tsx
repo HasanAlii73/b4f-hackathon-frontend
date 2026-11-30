@@ -1,12 +1,15 @@
 import { useState } from 'react'
+import { useSearchParams } from 'react-router'
 import { Alert } from '@/components/Alert'
 import { Button } from '@/components/Button'
 import { ButtonLink } from '@/components/ButtonLink'
 import { Card } from '@/components/Card'
+import { ConfirmDialog } from '@/components/ConfirmDialog'
+import { ErrorState } from '@/components/ErrorState'
 import TruckLoader from '@/components/truck-loader/TruckLoader'
 import * as driverService from '@/services/driver/driverService'
 import { formatDateTime, formatKg, formatSyp } from '@/lib/format'
-import type { RequestStatus } from '@/types/domain'
+import type { Request, RequestStatus } from '@/types/domain'
 import { EmptyState, RequestStatusBadge, SelectField } from './common'
 import { driverErrorMessage } from './errorMessages'
 import { REQUEST_STATUS_LABELS, useAsyncData } from './helpers'
@@ -26,8 +29,11 @@ function whatsappUrl(phone: string) {
 }
 
 export function RequestsPage() {
-  const [status, setStatus] = useState<StatusFilter>('pending')
-  const [tripId, setTripId] = useState('')
+  const [searchParams] = useSearchParams()
+  const initialStatus =
+    STATUS_OPTIONS.find((option) => option.value === searchParams.get('status'))?.value ?? 'pending'
+  const [status, setStatus] = useState<StatusFilter>(initialStatus)
+  const [tripId, setTripId] = useState(searchParams.get('tripId') ?? '')
   const data = useAsyncData(
     () =>
       Promise.all([
@@ -39,11 +45,17 @@ export function RequestsPage() {
       ]),
     [status, tripId],
   )
-  const [action, setAction] = useState<{ id: string; status: 'accepted' | 'rejected' } | null>(null)
+  const [action, setAction] = useState<{
+    id: string
+    status: 'accepted' | 'rejected' | 'cancelled'
+  } | null>(null)
+  const [requestToCancel, setRequestToCancel] = useState<Request | null>(null)
+  const [cancelError, setCancelError] = useState('')
   const [actionError, setActionError] = useState('')
 
   const requests = data.data?.[0] ?? []
   const trips = data.data?.[1] ?? []
+  const tripsById = new Map(trips.map((trip) => [trip.id, trip]))
 
   async function respond(requestId: string, nextStatus: 'accepted' | 'rejected') {
     setAction({ id: requestId, status: nextStatus })
@@ -58,13 +70,29 @@ export function RequestsPage() {
     }
   }
 
+  async function cancelRequest() {
+    if (!requestToCancel || action !== null) return
+    setAction({ id: requestToCancel.id, status: 'cancelled' })
+    setCancelError('')
+    try {
+      await driverService.cancelRequest(requestToCancel.id)
+      setRequestToCancel(null)
+    } catch (error) {
+      setCancelError(driverErrorMessage(error))
+      setAction(null)
+      return
+    }
+    setAction(null)
+    await Promise.allSettled([data.reload()])
+  }
+
   if (data.loading)
     return (
       <Card className="flex min-h-64 items-center justify-center p-6">
         <TruckLoader size={120} label="جارٍ تحميل الطلبات" />
       </Card>
     )
-  if (data.error) return <Alert>{data.error}</Alert>
+  if (data.error) return <ErrorState message={data.error} onRetry={() => void data.reload()} />
 
   return (
     <div className="space-y-5">
@@ -169,12 +197,41 @@ export function RequestsPage() {
                       تأكيد التسليم
                     </ButtonLink>
                   )}
+                  {request.status === 'accepted' &&
+                    tripsById.get(request.tripId)?.status === 'scheduled' && (
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        disabled={action !== null}
+                        onClick={() => {
+                          setCancelError('')
+                          setRequestToCancel(request)
+                        }}
+                      >
+                        إلغاء الطلب
+                      </Button>
+                    )}
                 </div>
               </div>
             </Card>
           ))}
         </div>
       )}
+
+      <ConfirmDialog
+        open={requestToCancel !== null}
+        title="إلغاء الطلب المقبول"
+        description="هل أنت متأكد من إلغاء هذا الطلب؟ ستصبح الحمولة متاحة مجددًا."
+        confirmLabel="تأكيد الإلغاء"
+        error={cancelError}
+        loading={action?.id === requestToCancel?.id && action?.status === 'cancelled'}
+        onConfirm={() => void cancelRequest()}
+        onCancel={() => {
+          if (action !== null) return
+          setRequestToCancel(null)
+          setCancelError('')
+        }}
+      />
     </div>
   )
 }

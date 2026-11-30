@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Alert } from '@/components/Alert'
 import { Button } from '@/components/Button'
 import { Card } from '@/components/Card'
+import { ErrorState } from '@/components/ErrorState'
 import { Input } from '@/components/Input'
 import TruckLoader from '@/components/truck-loader/TruckLoader'
 import * as driverService from '@/services/driver/driverService'
@@ -51,15 +52,17 @@ export function MyTrucksPage() {
     setSubmitting(true)
     try {
       await driverService.createTruck(payload)
-      await trucks.reload()
-      setCapacityKg('')
-      setPlateNumber('')
-      setNotice('تمت إضافة الشاحنة بنجاح')
     } catch (error) {
       setSubmitError(driverErrorMessage(error))
-    } finally {
       setSubmitting(false)
+      return
     }
+
+    setCapacityKg('')
+    setPlateNumber('')
+    setNotice('تمت إضافة الشاحنة بنجاح')
+    setSubmitting(false)
+    await Promise.allSettled([trucks.reload()])
   }
 
   const truckList = trucks.data ?? []
@@ -142,7 +145,7 @@ export function MyTrucksPage() {
               <TruckLoader size={120} label="جارٍ تحميل الشاحنات" />
             </Card>
           ) : trucks.error ? (
-            <Alert>{trucks.error}</Alert>
+            <ErrorState message={trucks.error} onRetry={() => void trucks.reload()} />
           ) : truckList.length === 0 ? (
             <Card className="p-8 text-center">
               <p className="font-bold">لا توجد شاحنات بعد</p>

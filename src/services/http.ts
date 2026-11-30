@@ -1,16 +1,18 @@
 import axios, { isAxiosError, type InternalAxiosRequestConfig } from 'axios'
 import { clearTokens, getAccessToken } from '@/lib/tokenStorage'
 
-const API_URL = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '')
+const configuredApiUrl = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '')
+const API_URL = configuredApiUrl.endsWith('/api') ? configuredApiUrl : `${configuredApiUrl}/api`
 const NO_REFRESH_ENDPOINTS = ['/auth/login', '/auth/register', '/auth/refresh', '/auth/logout']
 
 type RetriableConfig = InternalAxiosRequestConfig & { _retried?: boolean }
+export type UnauthorizedReason = 'account-disabled'
 
-let unauthorizedHandler: (() => void) | null = null
+let unauthorizedHandler: ((reason?: UnauthorizedReason) => void) | null = null
 let refreshHandler: (() => Promise<unknown>) | null = null
 let refreshPromise: Promise<unknown> | null = null
 
-export function setUnauthorizedHandler(fn: (() => void) | null) {
+export function setUnauthorizedHandler(fn: ((reason?: UnauthorizedReason) => void) | null) {
   unauthorizedHandler = fn
 }
 
@@ -19,8 +21,20 @@ export function setRefreshHandler(fn: (() => Promise<unknown>) | null) {
 }
 
 export const http = axios.create({
-  baseURL: `${API_URL}/api`,
+  baseURL: API_URL,
 })
+
+export async function postIdempotent<T>(url: string, payload: unknown): Promise<T> {
+  const idempotencyKey = crypto.randomUUID()
+  const config = { headers: { 'Idempotency-Key': idempotencyKey } }
+
+  try {
+    return (await http.post<T>(url, payload, config)).data
+  } catch (error) {
+    if (!isAxiosError(error) || (error.response && error.response.status !== 408)) throw error
+    return (await http.post<T>(url, payload, config)).data
+  }
+}
 
 http.interceptors.request.use((config) => {
   const token = getAccessToken()
@@ -37,15 +51,22 @@ function refreshOnce() {
   return refreshPromise
 }
 
-function endSession() {
+function endSession(reason?: UnauthorizedReason) {
   clearTokens()
-  unauthorizedHandler?.()
+  unauthorizedHandler?.(reason)
 }
 
 http.interceptors.response.use(
   (response) => response,
   async (error: unknown) => {
-    if (!isAxiosError(error) || error.response?.status !== 401 || !error.config) throw error
+    if (!isAxiosError(error)) throw error
+
+    if (error.response?.status === 403 && error.response.data?.code === 'ACCOUNT_DISABLED') {
+      endSession('account-disabled')
+      throw error
+    }
+
+    if (error.response?.status !== 401 || !error.config) throw error
 
     const config: RetriableConfig = error.config
     const url = config.url ?? ''

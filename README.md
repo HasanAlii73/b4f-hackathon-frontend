@@ -25,10 +25,10 @@ npm run dev
 
 ## Environment variables
 
-| Variable        | Description                                                                                          | Default                 |
-| --------------- | ---------------------------------------------------------------------------------------------------- | ----------------------- |
-| `VITE_API_URL`  | Base URL of the backend API.                                                                         | `http://localhost:3000` |
-| `VITE_USE_MOCK` | Use the in-browser mock auth service instead of the backend. Set to false once the backend is ready. | `true`                  |
+| Variable        | Description                                                                                      | Default                                   |
+| --------------- | ------------------------------------------------------------------------------------------------ | ----------------------------------------- |
+| `VITE_API_URL`  | Backend URL, either the server origin or API root ending in `/api`.                              | `https://hackathon-zoz1.onrender.com/api` |
+| `VITE_USE_MOCK` | Use the in-browser mock services instead of the backend. Set to `false` to use the deployed API. | `false`                                   |
 
 ## Scripts
 
@@ -59,6 +59,7 @@ npm run dev
 | `/driver/trips/:id`            | Trip details       | Driver                                          |
 | `/driver/requests`             | Incoming requests  | Driver                                          |
 | `/driver/requests/:id/deliver` | Confirm delivery   | Driver                                          |
+| `/admin`                       | Admin overview     | Admin                                           |
 | `/stats`                       | Corridor stats     | Any authenticated role                          |
 | `/dev/components`              | Component showcase | Development only (not in production builds)     |
 
@@ -138,4 +139,4 @@ Backend repository: TODO: add link to the backend repo.
 - Follow the API contract in `docs/API_CONTRACT.md`.
 - Set `VITE_API_URL` to the backend's base URL.
 
-If the backend is unavailable, deploying with `VITE_USE_MOCK=true` is a safe fallback for demos.
+For local development, copy `.env.example` to `.env`. The API client accepts either the backend origin (for example, `https://hackathon-zoz1.onrender.com`) or the API root ending in `/api`; it adds the prefix only when needed. For a Vercel deployment, set `VITE_API_URL` and `VITE_USE_MOCK=false` in the project's environment variables, then redeploy so Vite includes the settings in the build. If the backend is unavailable, set `VITE_USE_MOCK=true` as a demo fallback.

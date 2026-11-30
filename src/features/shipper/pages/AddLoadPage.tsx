@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router'
 import { Alert } from '@/components/Alert'
 import { Button } from '@/components/Button'
 import { Card } from '@/components/Card'
+import { ErrorState } from '@/components/ErrorState'
 import { Input } from '@/components/Input'
 import TruckLoader from '@/components/truck-loader/TruckLoader'
 import { getErrorMessage } from '@/lib/errors'
@@ -118,7 +119,8 @@ export function AddLoadPage() {
       </Card>
     )
   }
-  if (cities.error) return <Alert>{cities.error}</Alert>
+  if (cities.error)
+    return <ErrorState message={cities.error} onRetry={() => void cities.reload()} />
 
   const options = cityOptions(cities.data ?? [])
   return (

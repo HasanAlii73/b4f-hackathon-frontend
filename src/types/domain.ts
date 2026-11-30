@@ -140,12 +140,26 @@ export type Match = {
 
 export type CorridorStats = {
   baselineCostPerKg: number
-  platformAvgCostPerKg: number
-  savingsPercent: number
-  avgOccupancyPercent: number
+  platformAvgCostPerKg: number | null
+  savingsPercent: number | null
+  avgOccupancyPercent: number | null
   deliveredRequests: number
   deliveredKg: number
   returnTripsWithLoad: number
+}
+
+export type AdminOverview = {
+  users: Record<UserRole, number> & { disabled: number }
+  trips: Record<TripStatus, number>
+  loads: Record<LoadStatus, number>
+  requests: Record<RequestStatus, number>
+  stuck: {
+    acceptedOnDepartedTrips: number
+    tripsInProgressOver24h: number
+    lockedDeliveries: number
+    openLoadsOlderThan7Days: number
+  }
+  stats: Pick<CorridorStats, 'baselineCostPerKg' | 'platformAvgCostPerKg'>
 }
 
 export type RatingResponse = {
@@ -278,6 +292,8 @@ export type ErrorCode =
   | 'INVALID_RETURN_TRIP'
   | 'INVALID_STATUS_TRANSITION'
   | 'TRIP_HAS_ACCEPTED_REQUESTS'
+  | 'TRIP_HAS_UNDELIVERED_REQUESTS'
+  | 'FORBIDDEN'
   | 'LOAD_NOT_OPEN'
   | 'LOAD_NOT_YOURS'
   | 'LOAD_NOT_FOUND'
@@ -288,6 +304,7 @@ export type ErrorCode =
   | 'INVALID_DELIVERY_CODE'
   | 'NOT_DELIVERED'
   | 'ALREADY_RATED'
+  | 'ACCOUNT_DISABLED'
 
 export type ApiError = {
   statusCode: number

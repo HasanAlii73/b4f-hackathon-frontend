@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { Alert } from '@/components/Alert'
-import { Button } from '@/components/Button'
 import { ButtonLink } from '@/components/ButtonLink'
 import { Card } from '@/components/Card'
 import { EmptyState } from '@/components/EmptyState'
+import { ErrorState } from '@/components/ErrorState'
 import TruckLoader from '@/components/truck-loader/TruckLoader'
 import { MatchCard } from '@/features/shipper/components/MatchCard'
 import { getErrorMessage, parseApiError } from '@/lib/errors'
@@ -51,6 +51,10 @@ export function MatchResultsPage() {
 
   if (!id) return <Alert>معرّف الحمولة غير موجود</Alert>
 
+  if (cities.error) {
+    return <ErrorState message={cities.error} onRetry={() => void cities.reload()} />
+  }
+
   if (load.loading || matches.loading) {
     return (
       <Card className="flex min-h-64 items-center justify-center p-6">
@@ -60,25 +64,11 @@ export function MatchResultsPage() {
   }
 
   if (load.error) {
-    return (
-      <div className="space-y-3">
-        <Alert>{load.error}</Alert>
-        <Button variant="secondary" onClick={() => void load.reload()}>
-          إعادة المحاولة
-        </Button>
-      </div>
-    )
+    return <ErrorState message={load.error} onRetry={() => void load.reload()} />
   }
 
   if (matches.error) {
-    return (
-      <div className="space-y-3">
-        <Alert>{matches.error}</Alert>
-        <Button variant="secondary" onClick={() => void matches.reload()}>
-          إعادة المحاولة
-        </Button>
-      </div>
-    )
+    return <ErrorState message={matches.error} onRetry={() => void matches.reload()} />
   }
 
   const loadData = load.data

@@ -1,0 +1,148 @@
+import { useEffect, useRef } from 'react'
+import { NavLink, useLocation, useNavigate } from 'react-router'
+import { useAuth } from '@/features/auth/useAuth'
+import { guestNavItems, ROLE_LABELS, visibleNavItems } from '@/layouts/navItems'
+import { BrandLink } from './BrandLink'
+
+type MobileMenuProps = {
+  open: boolean
+  onClose: () => void
+  id: string
+}
+
+export function MobileMenu({ open, onClose, id }: MobileMenuProps) {
+  const { user, logout } = useAuth()
+  const navigate = useNavigate()
+  const location = useLocation()
+  const closeButtonRef = useRef<HTMLButtonElement>(null)
+  const previousPath = useRef(location.pathname)
+
+  useEffect(() => {
+    if (!open) return
+    closeButtonRef.current?.focus()
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') onClose()
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.body.style.overflow = previousOverflow
+      document.removeEventListener('keydown', onKeyDown)
+    }
+  }, [open, onClose])
+
+  useEffect(() => {
+    if (location.pathname !== previousPath.current) {
+      previousPath.current = location.pathname
+      onClose()
+    }
+  }, [location.pathname, onClose])
+
+  function handleLogout() {
+    logout()
+    onClose()
+    navigate('/login', { replace: true })
+  }
+
+  if (!open) return null
+
+  const items = visibleNavItems(user)
+
+  return (
+    <>
+      <button
+        type="button"
+        aria-label="إغلاق القائمة"
+        onClick={onClose}
+        className="fixed inset-0 z-40 cursor-default bg-foreground/40"
+      />
+      <aside
+        id={id}
+        role="dialog"
+        aria-modal="true"
+        aria-label="قائمة التنقل"
+        className="fixed inset-y-0 start-0 z-50 flex w-80 max-w-[85vw] flex-col border-e border-border-muted bg-surface shadow-xl"
+      >
+        <div className="flex h-16 items-center justify-between border-b border-border-muted px-4">
+          <BrandLink />
+          <button
+            ref={closeButtonRef}
+            type="button"
+            onClick={onClose}
+            aria-label="إغلاق القائمة"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg transition-colors hover:bg-surface-dark focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            <svg
+              viewBox="0 0 20 20"
+              className="size-5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              aria-hidden="true"
+            >
+              <path d="M5 5l10 10M15 5L5 15" strokeLinecap="round" />
+            </svg>
+          </button>
+        </div>
+
+        <nav aria-label="روابط التنقل" className="flex-1 overflow-y-auto p-4">
+          {items.length > 0 && (
+            <ul className="flex flex-col gap-1">
+              {items.map((item) => (
+                <li key={item.to}>
+                  <NavLink
+                    to={item.to}
+                    end
+                    onClick={onClose}
+                    className={({ isActive }) =>
+                      `flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold transition-colors ${
+                        isActive
+                          ? 'bg-surface text-primary'
+                          : 'text-muted hover:bg-surface-dark hover:text-foreground'
+                      }`
+                    }
+                  >
+                    {item.label}
+                  </NavLink>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          <div className="mt-4 border-t border-border-muted pt-4">
+            {user ? (
+              <div className="space-y-2">
+                <div className="px-3 py-2">
+                  <p className="truncate text-sm font-bold">{user.name}</p>
+                  <p className="mt-0.5 text-xs text-muted">{ROLE_LABELS[user.role]}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="flex min-h-11 w-full items-center rounded-lg px-3 text-start text-sm font-semibold text-danger transition-colors hover:bg-surface-dark focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
+                >
+                  تسجيل الخروج
+                </button>
+              </div>
+            ) : (
+              <ul className="flex flex-col gap-1">
+                {guestNavItems.map((item) => (
+                  <li key={item.to}>
+                    <NavLink
+                      to={item.to}
+                      onClick={onClose}
+                      className="flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold text-muted transition-colors hover:bg-surface-dark hover:text-foreground"
+                    >
+                      {item.label}
+                    </NavLink>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </nav>
+      </aside>
+    </>
+  )
+}

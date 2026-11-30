@@ -1,5 +1,5 @@
-// TODO: replace once the idea is chosen
 export const APP_NAME = 'Kaskal | كاسكال'
+export const APP_TAGLINE = 'ولا رحلة بترجع فاضية'
 
 export const USE_MOCK = import.meta.env.VITE_USE_MOCK !== 'false'
 

@@ -1,16 +1,18 @@
 import { useState } from 'react'
-import { Alert } from '@/components/Alert'
 import { Button } from '@/components/Button'
 import { ButtonLink } from '@/components/ButtonLink'
 import { Card } from '@/components/Card'
+import { ConfirmDialog } from '@/components/ConfirmDialog'
+import { ErrorState } from '@/components/ErrorState'
 import { EmptyState } from '@/components/EmptyState'
 import { PriceTag } from '@/components/PriceTag'
 import { StatusBadge } from '@/components/StatusBadge'
 import TruckLoader from '@/components/truck-loader/TruckLoader'
+import { getErrorMessage } from '@/lib/errors'
 import { formatDateTime, formatKg } from '@/lib/format'
 import { useAsyncData } from '@/lib/useAsyncData'
 import * as shipperService from '@/services/shipper/shipperService'
-import type { RequestStatus } from '@/types/domain'
+import type { Request, RequestStatus } from '@/types/domain'
 
 type StatusFilter = '' | RequestStatus
 
@@ -25,10 +27,55 @@ const STATUS_FILTERS: { value: StatusFilter; label: string }[] = [
 
 export function MyRequestsPage() {
   const [status, setStatus] = useState<StatusFilter>('')
-  const requests = useAsyncData(
-    () => shipperService.getMyRequests(status ? { status } : undefined),
-    [status],
-  )
+  const [requestToCancel, setRequestToCancel] = useState<Request | null>(null)
+  const [cancelError, setCancelError] = useState<string | null>(null)
+  const [cancelling, setCancelling] = useState(false)
+  const requests = useAsyncData(async () => {
+    const items = await shipperService.getMyRequests(status ? { status } : undefined)
+    const tripIds = [
+      ...new Set(items.filter((request) => request.status === 'accepted').map((r) => r.tripId)),
+    ]
+    const trips = await Promise.all(tripIds.map((tripId) => shipperService.getTrip(tripId)))
+    const tripsById = new Map(trips.map((trip) => [trip.id, trip]))
+    const cancellableAcceptedRequestIds = new Set(
+      items
+        .filter((request) => {
+          if (request.status !== 'accepted') return false
+          const trip = tripsById.get(request.tripId)
+          return trip?.status === 'scheduled' && Date.parse(trip.departureTime) > Date.now()
+        })
+        .map((request) => request.id),
+    )
+    return { items, cancellableAcceptedRequestIds }
+  }, [status])
+
+  const requestItems = requests.data?.items ?? []
+
+  function canCancel(request: Request) {
+    if (request.status === 'pending') return true
+    return (
+      request.status === 'accepted' &&
+      requests.data?.cancellableAcceptedRequestIds.has(request.id) === true
+    )
+  }
+
+  async function cancelRequest() {
+    if (!requestToCancel || cancelling) return
+    setCancelling(true)
+    setCancelError(null)
+
+    try {
+      await shipperService.cancelRequest(requestToCancel.id)
+      setRequestToCancel(null)
+    } catch (error) {
+      setCancelError(getErrorMessage(error))
+      setCancelling(false)
+      return
+    }
+
+    setCancelling(false)
+    await Promise.allSettled([requests.reload()])
+  }
 
   return (
     <div className="space-y-5">
@@ -57,20 +104,15 @@ export function MyRequestsPage() {
           <TruckLoader size={120} label="جارٍ تحميل الطلبات" />
         </Card>
       ) : requests.error ? (
-        <div className="space-y-3">
-          <Alert>{requests.error}</Alert>
-          <Button variant="secondary" onClick={() => void requests.reload()}>
-            إعادة المحاولة
-          </Button>
-        </div>
-      ) : (requests.data ?? []).length === 0 ? (
+        <ErrorState message={requests.error} onRetry={() => void requests.reload()} />
+      ) : requestItems.length === 0 ? (
         <EmptyState
           title="لا توجد طلبات"
           description="أنشئ حمولة واعرض الشاحنات المناسبة لتظهر طلباتك هنا."
         />
       ) : (
         <div className="space-y-4">
-          {(requests.data ?? []).map((request) => (
+          {requestItems.map((request) => (
             <Card key={request.id} className="p-5">
               <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                 <div className="min-w-0 flex-1 space-y-3">
@@ -114,12 +156,39 @@ export function MyRequestsPage() {
                   <ButtonLink to={`/shipper/requests/${request.id}`} size="sm">
                     التفاصيل
                   </ButtonLink>
+                  {canCancel(request) && (
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      onClick={() => {
+                        setCancelError(null)
+                        setRequestToCancel(request)
+                      }}
+                    >
+                      إلغاء الطلب
+                    </Button>
+                  )}
                 </div>
               </div>
             </Card>
           ))}
         </div>
       )}
+
+      <ConfirmDialog
+        open={requestToCancel !== null}
+        title="إلغاء الطلب"
+        description="هل أنت متأكد من إلغاء هذا الطلب؟ ستصبح الحمولة متاحة مجددًا."
+        confirmLabel="تأكيد الإلغاء"
+        error={cancelError}
+        loading={cancelling}
+        onConfirm={() => void cancelRequest()}
+        onCancel={() => {
+          if (cancelling) return
+          setRequestToCancel(null)
+          setCancelError(null)
+        }}
+      />
     </div>
   )
 }

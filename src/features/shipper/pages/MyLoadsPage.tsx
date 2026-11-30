@@ -1,15 +1,17 @@
 import { useState } from 'react'
-import { Alert } from '@/components/Alert'
 import { Button } from '@/components/Button'
 import { ButtonLink } from '@/components/ButtonLink'
 import { Card } from '@/components/Card'
+import { ConfirmDialog } from '@/components/ConfirmDialog'
+import { ErrorState } from '@/components/ErrorState'
 import { EmptyState } from '@/components/EmptyState'
 import { StatusBadge } from '@/components/StatusBadge'
 import TruckLoader from '@/components/truck-loader/TruckLoader'
+import { getErrorMessage } from '@/lib/errors'
 import { formatDateTime, formatKg } from '@/lib/format'
 import { useAsyncData } from '@/lib/useAsyncData'
 import * as shipperService from '@/services/shipper/shipperService'
-import type { LoadStatus } from '@/types/domain'
+import type { Load, LoadStatus } from '@/types/domain'
 
 type StatusFilter = '' | LoadStatus
 
@@ -23,10 +25,31 @@ const STATUS_FILTERS: { value: StatusFilter; label: string }[] = [
 
 export function MyLoadsPage() {
   const [status, setStatus] = useState<StatusFilter>('')
+  const [loadToCancel, setLoadToCancel] = useState<Load | null>(null)
+  const [cancelError, setCancelError] = useState<string | null>(null)
+  const [cancelling, setCancelling] = useState(false)
   const loads = useAsyncData(
     () => shipperService.getMyLoads(status ? { status } : undefined),
     [status],
   )
+
+  async function cancelLoad() {
+    if (!loadToCancel || cancelling) return
+    setCancelling(true)
+    setCancelError(null)
+
+    try {
+      await shipperService.cancelLoad(loadToCancel.id)
+      setLoadToCancel(null)
+    } catch (error) {
+      setCancelError(getErrorMessage(error))
+      setCancelling(false)
+      return
+    }
+
+    setCancelling(false)
+    await Promise.allSettled([loads.reload()])
+  }
 
   return (
     <div className="space-y-5">
@@ -57,12 +80,7 @@ export function MyLoadsPage() {
           <TruckLoader size={120} label="جارٍ تحميل الحمولات" />
         </Card>
       ) : loads.error ? (
-        <div className="space-y-3">
-          <Alert>{loads.error}</Alert>
-          <Button variant="secondary" onClick={() => void loads.reload()}>
-            إعادة المحاولة
-          </Button>
-        </div>
+        <ErrorState message={loads.error} onRetry={() => void loads.reload()} />
       ) : (loads.data ?? []).length === 0 ? (
         <EmptyState
           title="لا توجد حمولات"
@@ -107,6 +125,18 @@ export function MyLoadsPage() {
                       عرض الشاحنات المناسبة
                     </ButtonLink>
                   )}
+                  {load.status === 'open' && load.activeRequestId === null && (
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      onClick={() => {
+                        setCancelError(null)
+                        setLoadToCancel(load)
+                      }}
+                    >
+                      إلغاء الحمولة
+                    </Button>
+                  )}
                   {load.activeRequestId && (
                     <ButtonLink
                       to={`/shipper/requests/${load.activeRequestId}`}
@@ -122,6 +152,21 @@ export function MyLoadsPage() {
           ))}
         </div>
       )}
+
+      <ConfirmDialog
+        open={loadToCancel !== null}
+        title="إلغاء الحمولة"
+        description="هل أنت متأكد من إلغاء هذه الحمولة؟ لن تعود متاحة للمطابقة."
+        confirmLabel="تأكيد الإلغاء"
+        error={cancelError}
+        loading={cancelling}
+        onConfirm={() => void cancelLoad()}
+        onCancel={() => {
+          if (cancelling) return
+          setLoadToCancel(null)
+          setCancelError(null)
+        }}
+      />
     </div>
   )
 }

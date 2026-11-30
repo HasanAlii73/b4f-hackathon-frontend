@@ -6,13 +6,14 @@ import { ProtectedRoute } from '@/features/auth/ProtectedRoute'
 import { LoginPage } from '@/features/auth/LoginPage'
 import { RegisterPage } from '@/features/auth/RegisterPage'
 import { HomePage } from '@/features/home/HomePage'
+import { adminRoutes } from '@/features/admin/routes'
+import { PublicLayout } from '@/components/layout/PublicLayout'
 import { driverRoutes } from '@/features/driver/routes'
 import { shipperRoutes } from '@/features/shipper/routes'
 import { statsRoutes } from '@/features/stats/routes'
 import { ShowcasePage } from '@/features/dev/ShowcasePage'
 import { ErrorPage } from '@/features/errors/ErrorPage'
 import { NotFoundPage } from '@/features/errors/NotFoundPage'
-
 export const router = createBrowserRouter([
   {
     errorElement: <ErrorPage />,
@@ -30,7 +31,11 @@ export const router = createBrowserRouter([
         ],
       },
       // landing page handles guests, loading and role redirects itself
-      { path: '/', element: <HomePage /> },
+      {
+        path: '/',
+        element: <PublicLayout />,
+        children: [{ index: true, element: <HomePage /> }],
+      },
       {
         element: <ProtectedRoute />,
         children: [
@@ -50,6 +55,10 @@ export const router = createBrowserRouter([
                 ? [{ path: 'dev/components', element: <ShowcasePage /> }]
                 : []),
             ],
+          },
+          {
+            element: <ProtectedRoute allowedRoles={['admin']} />,
+            children: adminRoutes,
           },
         ],
       },

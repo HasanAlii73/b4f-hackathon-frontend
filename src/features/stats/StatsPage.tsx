@@ -1,9 +1,10 @@
 import { Alert } from '@/components/Alert'
 import { Card } from '@/components/Card'
+import { ErrorState } from '@/components/ErrorState'
 import TruckLoader from '@/components/truck-loader/TruckLoader'
-import { formatKg, formatSyp } from '@/lib/format'
+import { formatKg, formatNumber, formatSyp } from '@/lib/format'
+import { useAsyncData } from '@/lib/useAsyncData'
 import { getCorridorStats } from '@/services/statsService'
-import { formatNumber, useAsyncData } from '../driver/helpers'
 
 function Tile({
   label,
@@ -40,7 +41,7 @@ export function StatsPage() {
         <TruckLoader size={120} label="جارٍ تحميل الإحصائيات" />
       </Card>
     )
-  if (stats.error) return <Alert>{stats.error}</Alert>
+  if (stats.error) return <ErrorState message={stats.error} onRetry={() => void stats.reload()} />
   const data = stats.data
   if (!data) return <Alert>لا توجد بيانات</Alert>
 
@@ -57,17 +58,19 @@ export function StatsPage() {
         <Tile
           large
           label="توفير في تكلفة الكيلو"
-          value={`${formatNumber(data.savingsPercent)}%`}
+          value={data.savingsPercent === null ? '—' : `${formatNumber(data.savingsPercent)}%`}
           hint="مقارنة بين الشاحنة المنفردة والمنصة"
         />
         <Tile
           label="متوسط كلفة المنصة"
-          value={formatSyp(data.platformAvgCostPerKg)}
+          value={data.platformAvgCostPerKg === null ? '—' : formatSyp(data.platformAvgCostPerKg)}
           hint={`مقابل ${formatSyp(data.baselineCostPerKg)} منفردًا`}
         />
         <Tile
           label="متوسط الإشغال"
-          value={`${formatNumber(data.avgOccupancyPercent)}%`}
+          value={
+            data.avgOccupancyPercent === null ? '—' : `${formatNumber(data.avgOccupancyPercent)}%`
+          }
           hint="نسبة السعة المستخدمة على المقاطع"
         />
       </div>
