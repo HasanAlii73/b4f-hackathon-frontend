@@ -12,7 +12,6 @@ import { statsRoutes } from '@/features/stats/routes'
 import { ShowcasePage } from '@/features/dev/ShowcasePage'
 import { ErrorPage } from '@/features/errors/ErrorPage'
 import { NotFoundPage } from '@/features/errors/NotFoundPage'
-
 export const router = createBrowserRouter([
   {
     errorElement: <ErrorPage />,
