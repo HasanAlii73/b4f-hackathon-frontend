@@ -5,13 +5,21 @@ import { useAuth } from './useAuth'
 const GUEST_PATHS = ['/login', '/register']
 
 export function GuestRoute() {
-  const { status } = useAuth()
+  const { user, status } = useAuth()
   const location = useLocation()
 
   if (status === 'loading') return <PageLoader />
   if (status === 'authenticated') {
     const from = (location.state as { from?: Location } | null)?.from
-    const target = from && !GUEST_PATHS.includes(from.pathname) ? from : '/'
+    const fallback =
+      user?.role === 'admin'
+        ? '/admin'
+        : user?.role === 'driver'
+          ? '/driver/trips'
+          : user?.role === 'shipper'
+            ? '/shipper/loads'
+            : '/'
+    const target = from && !GUEST_PATHS.includes(from.pathname) ? from : fallback
     return <Navigate to={target} replace />
   }
   return <Outlet />

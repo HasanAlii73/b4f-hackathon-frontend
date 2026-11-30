@@ -85,8 +85,8 @@ export function LoginPage() {
       </p>
       {USE_MOCK && (
         <p className="mt-4 text-center text-xs text-muted">
-          <bdi dir="ltr">shipper@example.com</bdi> أو <bdi dir="ltr">driver@example.com</bdi> (كلمة
-          المرور <bdi dir="ltr">Demo@1234567</bdi>)
+          <bdi dir="ltr">shipper@example.com</bdi> أو <bdi dir="ltr">driver@example.com</bdi> أو{' '}
+          <bdi dir="ltr">admin@example.com</bdi> (كلمة المرور <bdi dir="ltr">Demo@1234567</bdi>)
         </p>
       )}
     </>
