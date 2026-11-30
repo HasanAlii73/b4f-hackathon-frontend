@@ -3,6 +3,10 @@ import { useEffect, useRef } from 'react'
 const WHEEL_DAMPING = 0.68
 const EASING = 0.1
 
+function getMaxScrollY() {
+  return Math.max(0, document.documentElement.scrollHeight - window.innerHeight)
+}
+
 export function useDampedWheelScroll(enabled: boolean) {
   const mainRef = useRef<HTMLElement>(null)
 
@@ -27,8 +31,7 @@ export function useDampedWheelScroll(enabled: boolean) {
         if (element instanceof HTMLElement) {
           const overflowY = window.getComputedStyle(element).overflowY
           const maxScroll = element.scrollHeight - element.clientHeight
-          const canMove =
-            deltaY > 0 ? element.scrollTop < maxScroll - 1 : element.scrollTop > 1
+          const canMove = deltaY > 0 ? element.scrollTop < maxScroll - 1 : element.scrollTop > 1
 
           if ((overflowY === 'auto' || overflowY === 'scroll') && maxScroll > 1 && canMove) {
             return true
@@ -48,6 +51,8 @@ export function useDampedWheelScroll(enabled: boolean) {
     }
 
     function animateScroll() {
+      const maxY = getMaxScrollY()
+      targetY = Math.max(0, Math.min(maxY, targetY))
       const remaining = targetY - window.scrollY
       if (Math.abs(remaining) < 1) {
         window.scrollTo({ top: targetY, behavior: 'instant' })
@@ -76,7 +81,7 @@ export function useDampedWheelScroll(enabled: boolean) {
       if (canScrollWithinTarget(event.target, deltaY)) return
 
       const currentY = window.scrollY
-      const maxY = document.documentElement.scrollHeight - window.innerHeight
+      const maxY = getMaxScrollY()
       if (
         (deltaY < 0 && currentY === 0 && targetY === 0) ||
         (deltaY > 0 && currentY >= maxY && targetY >= maxY)

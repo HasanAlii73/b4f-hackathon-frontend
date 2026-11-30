@@ -9,7 +9,7 @@ export function HeroVideo() {
   return (
     <div
       ref={containerRef}
-      className="relative isolate mt-6 aspect-video w-full max-w-3xl overflow-hidden rounded-2xl border border-primary/25 bg-surface-dark shadow-glow sm:rounded-3xl"
+      className="relative isolate mx-auto mt-6 aspect-video w-full max-w-3xl overflow-hidden rounded-2xl border border-primary/25 bg-surface-dark shadow-glow sm:rounded-3xl"
     >
       <img
         src="/videos/hero-poster.png"

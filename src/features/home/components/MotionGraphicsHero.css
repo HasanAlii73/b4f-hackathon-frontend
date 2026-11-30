@@ -1,0 +1,219 @@
+.motion-hero {
+  background:
+    radial-gradient(ellipse at 50% 32%, rgb(0 71 66 / 0.78), transparent 58%),
+    linear-gradient(145deg, #002c2a 3%, #063b36 55%, #002c2a 100%);
+}
+
+.motion-hero__grid {
+  opacity: 0.32;
+  background-image:
+    linear-gradient(rgb(95 228 143 / 0.12) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(95 228 143 / 0.12) 1px, transparent 1px);
+  background-size: 4.5rem 4.5rem;
+  mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 84%, transparent);
+}
+
+.motion-hero__network {
+  opacity: 0.28;
+  fill: rgb(95 228 143 / 0.85);
+  stroke: rgb(95 228 143 / 0.48);
+  stroke-width: 1.25;
+}
+
+.motion-hero__network path {
+  fill: none;
+}
+
+.motion-hero__network .motion-hero__route-dash {
+  stroke: rgb(95 228 143 / 0.8);
+  stroke-dasharray: 8 18;
+  animation: motion-route-flow 12s linear infinite;
+}
+
+.motion-hero__frame {
+  border: 1px solid rgb(95 228 143 / 0.15);
+  border-radius: 1.25rem;
+}
+
+.motion-hero__frame-light {
+  position: absolute;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: #5fe48f;
+  box-shadow: 0 0 14px rgb(95 228 143 / 0.8);
+}
+
+.motion-hero__frame-light--top {
+  inset-block-start: -0.22rem;
+  inset-inline-start: 18%;
+}
+
+.motion-hero__frame-light--bottom {
+  inset-block-end: -0.22rem;
+  inset-inline-end: 22%;
+}
+
+.motion-hero__brand-mark {
+  animation: motion-brand-reveal 850ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.motion-hero__brand-name,
+.motion-hero__tagline,
+.motion-hero__headline {
+  animation: motion-copy-reveal 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.motion-hero__tagline {
+  animation-delay: 180ms;
+}
+
+.motion-hero__headline {
+  animation-delay: 320ms;
+}
+
+.motion-hero__live-dot {
+  animation: motion-node-pulse 2.4s ease-in-out infinite;
+  box-shadow: 0 0 12px rgb(95 228 143 / 0.8);
+}
+
+.motion-hero__truck-lane {
+  height: 10rem;
+  border-block: 1px solid rgb(95 228 143 / 0.16);
+  background:
+    linear-gradient(
+      90deg,
+      transparent,
+      rgb(95 228 143 / 0.3) 18%,
+      rgb(95 228 143 / 0.68) 50%,
+      rgb(95 228 143 / 0.3) 82%,
+      transparent
+    ),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 5.5rem,
+      rgb(95 228 143 / 0.14) 5.5rem 5.56rem,
+      transparent 5.56rem 11rem
+    );
+}
+
+.motion-hero__truck-lane::after {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 50%;
+  height: 1px;
+  content: '';
+  background: repeating-linear-gradient(
+    90deg,
+    rgb(95 228 143 / 0.52) 0 18px,
+    transparent 18px 38px
+  );
+  opacity: 0.65;
+}
+
+.motion-hero__truck {
+  position: absolute;
+  left: 0;
+  right: auto;
+  inset-block-end: 2.5rem;
+  z-index: 2;
+  width: clamp(190px, 30vw, 360px);
+  aspect-ratio: 1776 / 896;
+  pointer-events: none;
+  animation: motion-truck-crossing 28s linear infinite;
+}
+
+.motion-hero__truck img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+@keyframes motion-route-flow {
+  to {
+    stroke-dashoffset: -208;
+  }
+}
+
+@keyframes motion-brand-reveal {
+  from {
+    clip-path: inset(0 100% 0 0);
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    clip-path: inset(0);
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes motion-copy-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes motion-node-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+@keyframes motion-truck-crossing {
+  from {
+    transform: translateX(100vw);
+  }
+  to {
+    transform: translateX(-150%);
+  }
+}
+
+@media (max-width: 639px) {
+  .motion-hero__truck-lane {
+    height: 8rem;
+  }
+
+  .motion-hero__truck {
+    inset-block-end: 2.5rem;
+    width: 58vw;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .motion-hero__network .motion-hero__route-dash,
+  .motion-hero__brand-mark,
+  .motion-hero__brand-name,
+  .motion-hero__tagline,
+  .motion-hero__headline,
+  .motion-hero__live-dot,
+  .motion-hero__truck {
+    animation: none;
+  }
+
+  .motion-hero__brand-mark,
+  .motion-hero__brand-name,
+  .motion-hero__tagline,
+  .motion-hero__headline {
+    clip-path: none;
+    opacity: 1;
+    transform: none;
+  }
+
+  .motion-hero__truck {
+    left: 50%;
+    transform: translateX(-50%);
+  }
+}
