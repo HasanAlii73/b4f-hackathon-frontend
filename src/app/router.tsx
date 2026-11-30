@@ -7,6 +7,7 @@ import { LoginPage } from '@/features/auth/LoginPage'
 import { RegisterPage } from '@/features/auth/RegisterPage'
 import { HomePage } from '@/features/home/HomePage'
 import { adminRoutes } from '@/features/admin/routes'
+import { PublicLayout } from '@/components/layout/PublicLayout'
 import { driverRoutes } from '@/features/driver/routes'
 import { shipperRoutes } from '@/features/shipper/routes'
 import { statsRoutes } from '@/features/stats/routes'
@@ -30,7 +31,11 @@ export const router = createBrowserRouter([
         ],
       },
       // landing page handles guests, loading and role redirects itself
-      { path: '/', element: <HomePage /> },
+      {
+        path: '/',
+        element: <PublicLayout />,
+        children: [{ index: true, element: <HomePage /> }],
+      },
       {
         element: <ProtectedRoute />,
         children: [
