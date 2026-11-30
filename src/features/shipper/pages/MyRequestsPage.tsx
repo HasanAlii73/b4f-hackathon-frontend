@@ -1,9 +1,9 @@
 import { useState } from 'react'
-import { Alert } from '@/components/Alert'
 import { Button } from '@/components/Button'
 import { ButtonLink } from '@/components/ButtonLink'
 import { Card } from '@/components/Card'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
+import { ErrorState } from '@/components/ErrorState'
 import { EmptyState } from '@/components/EmptyState'
 import { PriceTag } from '@/components/PriceTag'
 import { StatusBadge } from '@/components/StatusBadge'
@@ -109,12 +109,7 @@ export function MyRequestsPage() {
           <TruckLoader size={120} label="جارٍ تحميل الطلبات" />
         </Card>
       ) : requests.error ? (
-        <div className="space-y-3">
-          <Alert>{requests.error}</Alert>
-          <Button variant="secondary" onClick={() => void requests.reload()}>
-            إعادة المحاولة
-          </Button>
-        </div>
+        <ErrorState message={requests.error} onRetry={() => void requests.reload()} />
       ) : requestItems.length === 0 ? (
         <EmptyState
           title="لا توجد طلبات"

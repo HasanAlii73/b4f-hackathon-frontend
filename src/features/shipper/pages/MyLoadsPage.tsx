@@ -1,9 +1,9 @@
 import { useState } from 'react'
-import { Alert } from '@/components/Alert'
 import { Button } from '@/components/Button'
 import { ButtonLink } from '@/components/ButtonLink'
 import { Card } from '@/components/Card'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
+import { ErrorState } from '@/components/ErrorState'
 import { EmptyState } from '@/components/EmptyState'
 import { StatusBadge } from '@/components/StatusBadge'
 import TruckLoader from '@/components/truck-loader/TruckLoader'
@@ -80,12 +80,7 @@ export function MyLoadsPage() {
           <TruckLoader size={120} label="جارٍ تحميل الحمولات" />
         </Card>
       ) : loads.error ? (
-        <div className="space-y-3">
-          <Alert>{loads.error}</Alert>
-          <Button variant="secondary" onClick={() => void loads.reload()}>
-            إعادة المحاولة
-          </Button>
-        </div>
+        <ErrorState message={loads.error} onRetry={() => void loads.reload()} />
       ) : (loads.data ?? []).length === 0 ? (
         <EmptyState
           title="لا توجد حمولات"

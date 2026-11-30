@@ -290,6 +290,7 @@ export type ErrorCode =
   | 'INVALID_DELIVERY_CODE'
   | 'NOT_DELIVERED'
   | 'ALREADY_RATED'
+  | 'ACCOUNT_DISABLED'
 
 export type ApiError = {
   statusCode: number

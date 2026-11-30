@@ -1,8 +1,7 @@
 import { useParams } from 'react-router'
-import { Alert } from '@/components/Alert'
-import { Button } from '@/components/Button'
 import { ButtonLink } from '@/components/ButtonLink'
 import { Card } from '@/components/Card'
+import { ErrorState } from '@/components/ErrorState'
 import { PriceTag } from '@/components/PriceTag'
 import { StatusBadge } from '@/components/StatusBadge'
 import TruckLoader from '@/components/truck-loader/TruckLoader'
@@ -34,10 +33,10 @@ export function RequestDetailsPage() {
         <ButtonLink to="/shipper/requests" variant="secondary">
           العودة إلى طلباتي
         </ButtonLink>
-        <Alert>{request.error ?? 'تعذر تحميل تفاصيل الطلب'}</Alert>
-        <Button variant="secondary" onClick={() => void request.reload()}>
-          إعادة المحاولة
-        </Button>
+        <ErrorState
+          message={request.error ?? 'تعذر تحميل تفاصيل الطلب'}
+          onRetry={() => void request.reload()}
+        />
       </div>
     )
   }
@@ -106,7 +105,10 @@ export function RequestDetailsPage() {
           </p>
         </Card>
       ) : currentRequest.status === 'accepted' ? (
-        <Alert>رمز التسليم غير متاح حاليًا. يرجى إعادة تحميل تفاصيل الطلب.</Alert>
+        <ErrorState
+          message="رمز التسليم غير متاح حاليًا. يرجى إعادة تحميل تفاصيل الطلب."
+          onRetry={() => void request.reload()}
+        />
       ) : null}
 
       {currentRequest.status === 'delivered' && (

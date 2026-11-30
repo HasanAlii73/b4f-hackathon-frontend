@@ -9,7 +9,7 @@ import { useAuth } from './useAuth'
 import { validateLogin, type FieldErrors, type LoginValues } from './validation'
 
 export function LoginPage() {
-  const { login } = useAuth()
+  const { authNotice, clearAuthNotice, login, retrySessionCheck } = useAuth()
   const [values, setValues] = useState<LoginValues>({ email: '', password: '' })
   const [errors, setErrors] = useState<FieldErrors<LoginValues>>({})
   const [submitError, setSubmitError] = useState<string | null>(null)
@@ -33,6 +33,7 @@ export function LoginPage() {
 
     setSubmitting(true)
     setSubmitError(null)
+    clearAuthNotice()
     try {
       await login({ email: values.email.trim(), password: values.password })
     } catch (error) {
@@ -72,7 +73,23 @@ export function LoginPage() {
           onChange={handleChange}
           error={errors.password}
         />
-        {submitError && <Alert>{submitError}</Alert>}
+        {authNotice ? (
+          <div className="space-y-3">
+            <Alert>{authNotice.message}</Alert>
+            {authNotice.canRetry && (
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => void retrySessionCheck()}
+                className="w-full"
+              >
+                إعادة المحاولة
+              </Button>
+            )}
+          </div>
+        ) : (
+          submitError && <Alert>{submitError}</Alert>
+        )}
         <Button type="submit" loading={submitting} className="w-full">
           تسجيل الدخول
         </Button>

@@ -1,9 +1,18 @@
-import { AxiosError, type AxiosRequestConfig, type AxiosResponse } from 'axios'
+import {
+  AxiosError,
+  AxiosHeaders,
+  type AxiosRequestConfig,
+  type AxiosResponse,
+} from 'axios'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { http, postIdempotent } from './http'
+import { http, postIdempotent, setUnauthorizedHandler } from './http'
+
+const originalAdapter = http.defaults.adapter
 
 describe('postIdempotent', () => {
   afterEach(() => {
+    http.defaults.adapter = originalAdapter
+    setUnauthorizedHandler(null)
     vi.restoreAllMocks()
   })
 
@@ -60,5 +69,30 @@ describe('postIdempotent', () => {
       failure,
     )
     expect(post).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('HTTP auth handling', () => {
+  afterEach(() => {
+    http.defaults.adapter = originalAdapter
+    setUnauthorizedHandler(null)
+  })
+
+  it('ends the session when the API reports a disabled account', async () => {
+    const handler = vi.fn()
+    setUnauthorizedHandler(handler)
+    http.defaults.adapter = async (config) => {
+      const response: AxiosResponse = {
+        data: { code: 'ACCOUNT_DISABLED' },
+        status: 403,
+        statusText: 'Forbidden',
+        headers: new AxiosHeaders(),
+        config,
+      }
+      throw new AxiosError('Forbidden', 'ERR_BAD_REQUEST', config, undefined, response)
+    }
+
+    await expect(http.get('/auth/me')).rejects.toMatchObject({ response: { status: 403 } })
+    expect(handler).toHaveBeenCalledWith('account-disabled')
   })
 })
