@@ -5,7 +5,14 @@ import { UserMenu } from '@/components/layout/UserMenu'
 import { cn } from '@/lib/cn'
 import { useAuth } from '@/features/auth/useAuth'
 
-const UPCOMING_SECTIONS = ['المستخدمون', 'الرحلات', 'الحمولات', 'الطلبات', 'التقييمات', 'سجل التدقيق']
+const ADMIN_SECTIONS = [
+  { label: 'المستخدمون', to: '/admin/users', ready: true },
+  { label: 'الرحلات', to: '/admin/trips', ready: false },
+  { label: 'الحمولات', to: '/admin/loads', ready: false },
+  { label: 'الطلبات', to: '/admin/requests', ready: false },
+  { label: 'التقييمات', to: '/admin/ratings', ready: false },
+  { label: 'سجل التدقيق', to: '/admin/audit-log', ready: false },
+] as const
 
 function AdminNavigation({ onNavigate }: { onNavigate?: () => void }) {
   return (
@@ -36,16 +43,33 @@ function AdminNavigation({ onNavigate }: { onNavigate?: () => void }) {
       <div>
         <p className="px-3 text-xs font-bold text-muted">إدارة المنصة</p>
         <ul className="mt-2 space-y-1">
-          {UPCOMING_SECTIONS.map((section) => (
-            <li
-              key={section}
-              aria-disabled="true"
-              className="flex min-h-11 items-center justify-between gap-2 rounded-lg px-3 text-sm text-muted"
-            >
-              <span>{section}</span>
-              <span className="shrink-0 text-[10px]">قريبًا</span>
-            </li>
-          ))}
+          {ADMIN_SECTIONS.map((section) =>
+            section.ready ? (
+              <li key={section.to}>
+                <NavLink
+                  to={section.to}
+                  onClick={onNavigate}
+                  className={({ isActive }) =>
+                    cn(
+                      'flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary',
+                      isActive ? 'bg-primary/10 text-primary' : 'text-foreground hover:bg-surface-dark',
+                    )
+                  }
+                >
+                  {section.label}
+                </NavLink>
+              </li>
+            ) : (
+              <li
+                key={section.to}
+                aria-disabled="true"
+                className="flex min-h-11 items-center justify-between gap-2 rounded-lg px-3 text-sm text-muted"
+              >
+                <span>{section.label}</span>
+                <span className="shrink-0 text-[10px]">قريبًا</span>
+              </li>
+            ),
+          )}
         </ul>
       </div>
     </nav>
