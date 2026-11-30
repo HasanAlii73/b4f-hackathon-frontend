@@ -18,6 +18,10 @@ export const ADMIN_ERROR_MESSAGES: Record<string, string> = {
   FORBIDDEN: 'ليس لديك صلاحية لتنفيذ هذا الإجراء',
 }
 
+export function getAdminErrorCode(error: unknown): string | null {
+  return rawCode(error)
+}
+
 function rawCode(error: unknown): string | null {
   if (error instanceof AppError && typeof error.code === 'string') return error.code
   if (isAxiosError(error)) {

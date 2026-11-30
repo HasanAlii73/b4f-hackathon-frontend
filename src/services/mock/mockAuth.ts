@@ -172,6 +172,7 @@ function toTokenPair(user: MockUser): TokenPair {
 export function requireMockUser(): User {
   const user = findUserByToken(getAccessToken(), ACCESS_PREFIX)
   if (!user) throw new AppError('غير مصرح', undefined, 401)
+  if (!user.isActive) throw new AppError('تم تعطيل هذا الحساب', 'ACCOUNT_DISABLED', 403)
   return toUser(user)
 }
 
@@ -182,6 +183,7 @@ export async function login({ email, password }: LoginPayload): Promise<TokenPai
       normalizeEmail(candidate.email) === normalizeEmail(email) && candidate.password === password,
   )
   if (!user) throw new AppError('البريد الإلكتروني أو كلمة المرور غير صحيحة', undefined, 401)
+  if (!user.isActive) throw new AppError('تم تعطيل هذا الحساب', 'ACCOUNT_DISABLED', 403)
   return toTokenPair(user)
 }
 
@@ -222,6 +224,7 @@ export async function refresh(refreshToken: string): Promise<TokenPair> {
   await delay()
   const user = findUserByToken(refreshToken, REFRESH_PREFIX)
   if (!user) throw new AppError('انتهت الجلسة', undefined, 401)
+  if (!user.isActive) throw new AppError('تم تعطيل هذا الحساب', 'ACCOUNT_DISABLED', 403)
   return toTokenPair(user)
 }
 
@@ -236,5 +239,6 @@ export async function me(): Promise<Me> {
   await delay()
   const user = findUserByToken(getAccessToken(), ACCESS_PREFIX)
   if (!user) throw new AppError('غير مصرح', undefined, 401)
+  if (!user.isActive) throw new AppError('تم تعطيل هذا الحساب', 'ACCOUNT_DISABLED', 403)
   return toMe(user)
 }

@@ -1,5 +1,4 @@
 import type {
-  CorridorStats,
   Id,
   IsoDate,
   LoadStatus,
@@ -22,7 +21,7 @@ export type AdminUser = {
   email: string
   role: UserRole
   name: string
-  phone: string
+  phone: string | null
   isActive: boolean
   ratingAvg: number | null
   ratingCount: number
@@ -58,27 +57,8 @@ export type AuditLogEntry = {
   action: string
   targetType: string
   targetId: Id
-  reason: string | null
+  reason: string
   createdAt: IsoDate
-}
-
-export type AdminOverview = {
-  users: {
-    shipper: number
-    driver: number
-    admin: number
-    disabled: number
-  }
-  trips: Record<TripStatus, number>
-  loads: Record<LoadStatus, number>
-  requests: Record<RequestStatus, number>
-  stuck: {
-    acceptedOnDepartedTrips: number
-    tripsInProgressOver24h: number
-    lockedDeliveries: number
-    openLoadsOlderThan7Days: number
-  }
-  stats: CorridorStats
 }
 
 export type AdminUsersQuery = {
