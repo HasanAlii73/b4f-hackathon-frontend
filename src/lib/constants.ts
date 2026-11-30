@@ -1,4 +1,5 @@
 export const APP_NAME = 'كاسكال'
+export const APP_TAGLINE = 'ولا رحلة بترجع فاضية'
 
 export const USE_MOCK = import.meta.env.VITE_USE_MOCK !== 'false'
 

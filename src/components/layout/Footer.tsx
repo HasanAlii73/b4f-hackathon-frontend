@@ -1,10 +1,10 @@
 import { NavLink } from 'react-router'
 import { useAuth } from '@/features/auth/useAuth'
-import { APP_NAME } from '@/lib/constants'
+import { APP_NAME, APP_TAGLINE } from '@/lib/constants'
 import { guestNavItems, visibleNavItems } from '@/layouts/navItems'
+import kaskalMarkGreen from '@/assets/brand/kaskal-mark-green.svg'
 
 const CORRIDOR_CITIES = 'اللاذقية، جبلة، بانياس، طرطوس، حمص، دمشق'
-const SERVICE_LINE = 'نوصل حمولتك إلى شاحنة مسافرة أصلًا على الممر'
 
 export function Footer() {
   const { user } = useAuth()
@@ -16,10 +16,12 @@ export function Footer() {
       <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-6 md:grid-cols-3">
         <div>
           <div className="flex items-center gap-2">
-            <img src="/favicon.svg" alt="" className="size-8 shrink-0" />
-            <p className="text-lg font-bold">{APP_NAME}</p>
+            <img src={kaskalMarkGreen} alt="" className="size-8 shrink-0" />
+            <div className="flex flex-col leading-tight">
+              <p className="text-lg font-bold">{APP_NAME}</p>
+              <p className="text-xs text-muted">{APP_TAGLINE}</p>
+            </div>
           </div>
-          <p className="mt-2 max-w-xs text-sm text-muted">{SERVICE_LINE}</p>
         </div>
 
         <nav aria-label="روابط التذييل">
