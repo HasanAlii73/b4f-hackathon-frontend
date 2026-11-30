@@ -4,6 +4,7 @@ import { Alert } from '@/components/Alert'
 import { Button } from '@/components/Button'
 import { ButtonLink } from '@/components/ButtonLink'
 import { Card } from '@/components/Card'
+import { ErrorState } from '@/components/ErrorState'
 import { Input } from '@/components/Input'
 import TruckLoader from '@/components/truck-loader/TruckLoader'
 import * as driverService from '@/services/driver/driverService'
@@ -52,7 +53,8 @@ export function DeliverPage() {
         <TruckLoader size={120} label="جارٍ تحميل الطلب" />
       </Card>
     )
-  if (request.error) return <Alert>{request.error}</Alert>
+  if (request.error)
+    return <ErrorState message={request.error} onRetry={() => void request.reload()} />
   const data = request.data
   if (!data) return <Alert>الطلب غير موجود</Alert>
 

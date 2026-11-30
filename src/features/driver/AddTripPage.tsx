@@ -4,6 +4,7 @@ import { Alert } from '@/components/Alert'
 import { Button } from '@/components/Button'
 import { ButtonLink } from '@/components/ButtonLink'
 import { Card } from '@/components/Card'
+import { ErrorState } from '@/components/ErrorState'
 import { Input } from '@/components/Input'
 import TruckLoader from '@/components/truck-loader/TruckLoader'
 import * as driverService from '@/services/driver/driverService'
@@ -121,7 +122,7 @@ export function AddTripPage() {
       </Card>
     )
   }
-  if (data.error) return <Alert>{data.error}</Alert>
+  if (data.error) return <ErrorState message={data.error} onRetry={() => void data.reload()} />
 
   if (trucks.length === 0) {
     return (

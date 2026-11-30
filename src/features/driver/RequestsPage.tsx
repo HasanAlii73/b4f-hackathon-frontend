@@ -5,6 +5,7 @@ import { Button } from '@/components/Button'
 import { ButtonLink } from '@/components/ButtonLink'
 import { Card } from '@/components/Card'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
+import { ErrorState } from '@/components/ErrorState'
 import TruckLoader from '@/components/truck-loader/TruckLoader'
 import * as driverService from '@/services/driver/driverService'
 import { formatDateTime, formatKg, formatSyp } from '@/lib/format'
@@ -91,7 +92,7 @@ export function RequestsPage() {
         <TruckLoader size={120} label="جارٍ تحميل الطلبات" />
       </Card>
     )
-  if (data.error) return <Alert>{data.error}</Alert>
+  if (data.error) return <ErrorState message={data.error} onRetry={() => void data.reload()} />
 
   return (
     <div className="space-y-5">

@@ -1,5 +1,6 @@
 import { Alert } from '@/components/Alert'
 import { Card } from '@/components/Card'
+import { ErrorState } from '@/components/ErrorState'
 import TruckLoader from '@/components/truck-loader/TruckLoader'
 import { formatKg, formatSyp } from '@/lib/format'
 import { getCorridorStats } from '@/services/statsService'
@@ -40,7 +41,7 @@ export function StatsPage() {
         <TruckLoader size={120} label="جارٍ تحميل الإحصائيات" />
       </Card>
     )
-  if (stats.error) return <Alert>{stats.error}</Alert>
+  if (stats.error) return <ErrorState message={stats.error} onRetry={() => void stats.reload()} />
   const data = stats.data
   if (!data) return <Alert>لا توجد بيانات</Alert>
 

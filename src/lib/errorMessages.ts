@@ -20,13 +20,15 @@ export const ERROR_MESSAGES: Record<ErrorCode, string> = {
   INVALID_DELIVERY_CODE: 'رمز التسليم غير صحيح',
   NOT_DELIVERED: 'لا يمكن التقييم قبل تسليم الطلب',
   ALREADY_RATED: 'لقد قيّمت هذا الطلب مسبقًا',
+  ACCOUNT_DISABLED: 'Your account is disabled, contact support',
 }
 
 export const STATUS_MESSAGES: Partial<Record<number, string>> = {
   401: 'انتهت الجلسة، يرجى تسجيل الدخول مجددًا',
   403: 'ليس لديك صلاحية لتنفيذ هذا الإجراء',
   404: 'العنصر المطلوب غير موجود',
-  429: 'محاولات كثيرة، حاول مجددًا بعد 15 دقيقة',
+  408: 'انتهت مهلة الطلب. أعد المحاولة للقراءة، وتحقق من حالة العملية قبل تكرارها.',
+  429: 'محاولات كثيرة، يرجى الانتظار قليلًا قبل المحاولة مجددًا',
   500: 'حدث خطأ في الخادم، حاول مجددًا لاحقًا',
 }
 

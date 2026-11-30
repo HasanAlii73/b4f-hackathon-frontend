@@ -8,12 +8,13 @@ const API_URL = configuredApiUrl.endsWith('/api')
 const NO_REFRESH_ENDPOINTS = ['/auth/login', '/auth/register', '/auth/refresh', '/auth/logout']
 
 type RetriableConfig = InternalAxiosRequestConfig & { _retried?: boolean }
+export type UnauthorizedReason = 'account-disabled'
 
-let unauthorizedHandler: (() => void) | null = null
+let unauthorizedHandler: ((reason?: UnauthorizedReason) => void) | null = null
 let refreshHandler: (() => Promise<unknown>) | null = null
 let refreshPromise: Promise<unknown> | null = null
 
-export function setUnauthorizedHandler(fn: (() => void) | null) {
+export function setUnauthorizedHandler(fn: ((reason?: UnauthorizedReason) => void) | null) {
   unauthorizedHandler = fn
 }
 
@@ -52,15 +53,25 @@ function refreshOnce() {
   return refreshPromise
 }
 
-function endSession() {
+function endSession(reason?: UnauthorizedReason) {
   clearTokens()
-  unauthorizedHandler?.()
+  unauthorizedHandler?.(reason)
 }
 
 http.interceptors.response.use(
   (response) => response,
   async (error: unknown) => {
-    if (!isAxiosError(error) || error.response?.status !== 401 || !error.config) throw error
+    if (!isAxiosError(error)) throw error
+
+    if (
+      error.response?.status === 403 &&
+      error.response.data?.code === 'ACCOUNT_DISABLED'
+    ) {
+      endSession('account-disabled')
+      throw error
+    }
+
+    if (error.response?.status !== 401 || !error.config) throw error
 
     const config: RetriableConfig = error.config
     const url = config.url ?? ''

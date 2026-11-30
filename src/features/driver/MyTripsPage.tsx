@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { Alert } from '@/components/Alert'
 import { ButtonLink } from '@/components/ButtonLink'
 import { Card } from '@/components/Card'
+import { ErrorState } from '@/components/ErrorState'
 import TruckLoader from '@/components/truck-loader/TruckLoader'
 import * as driverService from '@/services/driver/driverService'
 import { formatDateTime, formatKg } from '@/lib/format'
@@ -28,7 +28,7 @@ export function MyTripsPage() {
       </Card>
     )
   }
-  if (trips.error) return <Alert>{trips.error}</Alert>
+  if (trips.error) return <ErrorState message={trips.error} onRetry={() => void trips.reload()} />
 
   const list = trips.data ?? []
   return (

@@ -4,6 +4,7 @@ import { Alert } from '@/components/Alert'
 import { Button } from '@/components/Button'
 import { ButtonLink } from '@/components/ButtonLink'
 import { Card } from '@/components/Card'
+import { ErrorState } from '@/components/ErrorState'
 import TruckLoader from '@/components/truck-loader/TruckLoader'
 import * as driverService from '@/services/driver/driverService'
 import { formatDateTime, formatKg } from '@/lib/format'
@@ -61,7 +62,7 @@ export function TripDetailsPage() {
         <TruckLoader size={120} label="جارٍ تحميل الرحلة" />
       </Card>
     )
-  if (trip.error) return <Alert>{trip.error}</Alert>
+  if (trip.error) return <ErrorState message={trip.error} onRetry={() => void trip.reload()} />
   const data = trip.data
   if (!data) return <Alert>الرحلة غير موجودة</Alert>
 
