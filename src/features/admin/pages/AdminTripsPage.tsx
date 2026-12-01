@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import { Card } from '@/components/Card'
+import { FilterLoadingStatus } from '@/components/FilterLoadingStatus'
 import TruckLoader from '@/components/truck-loader/TruckLoader'
 import { StatusBadge } from '@/components/StatusBadge'
 import { formatDateTime, formatKg, formatSyp } from '@/lib/format'
@@ -103,9 +104,15 @@ export function AdminTripsPage() {
             options={TRIP_STATUS_OPTIONS}
             className="w-40"
           />
+          <FilterLoadingStatus />
         </FilterBar>
 
-        <ResultsSummary total={data?.total ?? 0} page={query.page} limit={query.limit} loading={loading} />
+        <ResultsSummary
+          total={data?.total ?? 0}
+          page={query.page}
+          limit={query.limit}
+          loading={loading}
+        />
 
         {error ? (
           <AdminErrorState error={error} onRetry={() => void reload()} />
@@ -125,7 +132,10 @@ export function AdminTripsPage() {
             renderCard={(trip) => (
               <div className="space-y-3">
                 <div className="flex items-start justify-between gap-3">
-                  <Link to={`/admin/trips/${trip.id}`} className="font-semibold text-primary hover:underline">
+                  <Link
+                    to={`/admin/trips/${trip.id}`}
+                    className="font-semibold text-primary hover:underline"
+                  >
                     {routeLabel(trip)}
                   </Link>
                   <StatusBadge status={trip.status} />
@@ -145,7 +155,9 @@ export function AdminTripsPage() {
                   </div>
                   <div className="flex justify-between gap-3">
                     <dt className="text-muted">السعة / سعر الكيلو</dt>
-                    <dd>{formatKg(trip.capacityKg)} · {formatSyp(trip.pricePerKg)}</dd>
+                    <dd>
+                      {formatKg(trip.capacityKg)} · {formatSyp(trip.pricePerKg)}
+                    </dd>
                   </div>
                 </dl>
               </div>

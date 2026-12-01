@@ -6,6 +6,7 @@ import { ButtonLink } from '@/components/ButtonLink'
 import { Card } from '@/components/Card'
 import { ErrorState } from '@/components/ErrorState'
 import { Input } from '@/components/Input'
+import { PageHeader } from '@/components/PageHeader'
 import TruckLoader from '@/components/truck-loader/TruckLoader'
 import { RequestRatingPanel } from '@/features/ratings/RequestRatingPanel'
 import * as driverService from '@/services/driver/driverService'
@@ -114,41 +115,40 @@ export function DeliverPage() {
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold">تأكيد التسليم</h1>
-          <p className="mt-2 text-sm text-muted">أدخل رمز التسليم الذي أعطاه المستلم.</p>
-        </div>
-        <RequestStatusBadge status={data.status} />
-      </div>
+      <PageHeader
+        eyebrow="لوحة السائق"
+        title="تأكيد التسليم"
+        description="أدخل رمز التسليم الذي أعطاه المستلم."
+        actions={<RequestStatusBadge status={data.status} />}
+      />
 
       <Card className="p-5">
         <dl className="grid gap-3 text-sm sm:grid-cols-2">
-          <div>
+          <div className="rounded-lg border border-border-muted/40 bg-surface-dark/30 p-2.5">
             <dt className="text-xs text-muted">الشاحن</dt>
-            <dd className="font-semibold">{data.shipper.name}</dd>
+            <dd className="mt-0.5 font-semibold">{data.shipper.name}</dd>
           </div>
-          <div>
+          <div className="rounded-lg border border-border-muted/40 bg-surface-dark/30 p-2.5">
             <dt className="text-xs text-muted">المنتج</dt>
-            <dd className="font-semibold">
+            <dd className="mt-0.5 font-semibold">
               {data.productType} • {formatKg(data.weightKg)}
             </dd>
           </div>
-          <div>
+          <div className="rounded-lg border border-border-muted/40 bg-surface-dark/30 p-2.5">
             <dt className="text-xs text-muted">الاستلام</dt>
-            <dd className="font-semibold">{data.pickupStop.cityName}</dd>
+            <dd className="mt-0.5 font-semibold">{data.pickupStop.cityName}</dd>
           </div>
-          <div>
+          <div className="rounded-lg border border-border-muted/40 bg-surface-dark/30 p-2.5">
             <dt className="text-xs text-muted">التسليم</dt>
-            <dd className="font-semibold">{data.dropoffStop.cityName}</dd>
+            <dd className="mt-0.5 font-semibold">{data.dropoffStop.cityName}</dd>
           </div>
-          <div>
+          <div className="rounded-lg border border-border-muted/40 bg-surface-dark/30 p-2.5">
             <dt className="text-xs text-muted">السعر</dt>
-            <dd className="font-semibold">{formatSyp(data.totalPrice)}</dd>
+            <dd className="mt-0.5 font-semibold tabular-nums">{formatSyp(data.totalPrice)}</dd>
           </div>
-          <div>
+          <div className="rounded-lg border border-border-muted/40 bg-surface-dark/30 p-2.5">
             <dt className="text-xs text-muted">وقت الطلب</dt>
-            <dd className="font-semibold">{formatDateTime(data.createdAt)}</dd>
+            <dd className="mt-0.5 font-semibold">{formatDateTime(data.createdAt)}</dd>
           </div>
         </dl>
         {data.shipper.phone && (
@@ -177,6 +177,8 @@ export function DeliverPage() {
             autoComplete="one-time-code"
             maxLength={6}
             placeholder="000000"
+            dir="ltr"
+            className="h-14 text-center text-2xl font-bold tracking-[0.45em] tabular-nums"
             error={codeError}
             required
           />

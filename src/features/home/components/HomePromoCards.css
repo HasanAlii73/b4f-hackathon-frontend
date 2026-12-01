@@ -1,0 +1,32 @@
+@keyframes home-promo-marquee {
+  to {
+    transform: translateX(50%);
+  }
+}
+
+.home-promo-viewport {
+  scrollbar-width: none;
+}
+
+.home-promo-viewport::-webkit-scrollbar {
+  display: none;
+}
+
+.home-promo-track {
+  animation: home-promo-marquee 45s linear infinite;
+  will-change: transform;
+}
+
+.home-promo-viewport:hover .home-promo-track,
+.home-promo-viewport:focus-within .home-promo-track,
+.home-promo-viewport:active .home-promo-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-promo-track {
+    animation: none;
+    transform: none;
+    will-change: auto;
+  }
+}

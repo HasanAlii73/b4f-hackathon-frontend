@@ -5,6 +5,8 @@ import { ButtonLink } from '@/components/ButtonLink'
 import { Card } from '@/components/Card'
 import { EmptyState } from '@/components/EmptyState'
 import { ErrorState } from '@/components/ErrorState'
+import { PageHeader } from '@/components/PageHeader'
+import { StatusBadge } from '@/components/StatusBadge'
 import TruckLoader from '@/components/truck-loader/TruckLoader'
 import { MatchCard } from '@/features/shipper/components/MatchCard'
 import { getErrorMessage, parseApiError } from '@/lib/errors'
@@ -78,39 +80,48 @@ export function MatchResultsPage() {
   const loadClosed = loadData.status !== 'open'
 
   return (
-    <div className="space-y-5">
-      <div>
-        <ButtonLink to="/shipper/loads" variant="secondary" size="sm" className="mb-4">
-          رجوع إلى حمولاتي
-        </ButtonLink>
-        <Card>
-          <h1 className="text-2xl font-bold">الشاحنات المناسبة</h1>
-          <dl className="mt-4 grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
-            <div>
-              <dt className="text-xs text-muted">المنتج</dt>
-              <dd className="font-semibold">{loadData.productType}</dd>
-            </div>
-            <div>
-              <dt className="text-xs text-muted">الوزن</dt>
-              <dd className="font-semibold">{formatKg(loadData.weightKg)}</dd>
-            </div>
-            <div>
-              <dt className="text-xs text-muted">المسار</dt>
-              <dd className="font-semibold">
-                {loadData.pickupCityName}{' '}
-                <span className="text-muted" aria-hidden="true">
-                  ←
-                </span>{' '}
-                {loadData.dropoffCityName}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-xs text-muted">وقت الجاهزية</dt>
-              <dd className="font-semibold">{formatDateTime(loadData.readyTime)}</dd>
-            </div>
-          </dl>
-        </Card>
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        eyebrow="لوحة الشاحن"
+        title="الشاحنات المناسبة"
+        description="قارن الشاحنات المسافرة على مسارك واختر الأنسب لحمولتك."
+        actions={
+          <ButtonLink to="/shipper/loads" variant="secondary" size="sm">
+            رجوع إلى حمولاتي
+          </ButtonLink>
+        }
+      />
+
+      <Card className="p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-lg font-bold">ملخص الحمولة</h2>
+          <StatusBadge status={loadData.status} />
+        </div>
+        <dl className="mt-4 grid grid-cols-1 gap-2.5 text-sm sm:grid-cols-2">
+          <div className="rounded-lg border border-border-muted/40 bg-surface-dark/30 p-2.5">
+            <dt className="text-xs text-muted">المنتج</dt>
+            <dd className="mt-0.5 font-semibold">{loadData.productType}</dd>
+          </div>
+          <div className="rounded-lg border border-border-muted/40 bg-surface-dark/30 p-2.5">
+            <dt className="text-xs text-muted">الوزن</dt>
+            <dd className="mt-0.5 font-semibold tabular-nums">{formatKg(loadData.weightKg)}</dd>
+          </div>
+          <div className="rounded-lg border border-border-muted/40 bg-surface-dark/30 p-2.5">
+            <dt className="text-xs text-muted">المسار</dt>
+            <dd className="mt-0.5 font-semibold">
+              {loadData.pickupCityName}{' '}
+              <span className="text-muted" aria-hidden="true">
+                ←
+              </span>{' '}
+              {loadData.dropoffCityName}
+            </dd>
+          </div>
+          <div className="rounded-lg border border-border-muted/40 bg-surface-dark/30 p-2.5">
+            <dt className="text-xs text-muted">وقت الجاهزية</dt>
+            <dd className="mt-0.5 font-semibold">{formatDateTime(loadData.readyTime)}</dd>
+          </div>
+        </dl>
+      </Card>
 
       {loadClosed ? (
         <Alert>

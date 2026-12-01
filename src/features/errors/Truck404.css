@@ -1,9 +1,9 @@
 /* 404 Page */
 
 .truck404-page {
-  --truck404-primary: var(--foreground, #142833);
-  --truck404-muted: var(--muted-foreground, #75828c);
-  --truck404-background: var(--background, #f4f6ff);
+  --truck404-primary: var(--color-foreground, #eceef2);
+  --truck404-muted: var(--color-muted, #b8c5c9);
+  --truck404-background: var(--color-background, #1f4f4f);
 
   min-height: 100vh;
   width: 100%;
@@ -13,7 +13,9 @@
   overflow: hidden;
   padding: 24px;
   box-sizing: border-box;
-  background: var(--truck404-background);
+  background:
+    radial-gradient(60% 50% at 50% 0%, rgba(95, 228, 143, 0.1), transparent 70%),
+    var(--truck404-background);
 }
 
 .truck404-content {
@@ -48,23 +50,23 @@
   position: relative;
   width: clamp(100px, 19vw, 235px);
   aspect-ratio: 1;
-  border: clamp(12px, 2.4vw, 28px) solid #263238;
+  border: clamp(12px, 2.4vw, 28px) solid #0b2b28;
   border-radius: 50%;
-  background: #424b50;
+  background: #10332f;
   display: grid;
   place-items: center;
   box-sizing: border-box;
   animation: truck404-spin 12s linear infinite;
   box-shadow:
-    inset 0 0 0 5px #151d21,
-    0 12px 25px rgba(0, 0, 0, 0.16);
+    inset 0 0 0 5px #06211f,
+    0 12px 25px rgba(0, 0, 0, 0.35);
 }
 
 .truck404-wheel::before {
   content: '';
   position: absolute;
   inset: -13px;
-  border: 5px dashed #20292e;
+  border: 5px dashed #0f3a35;
   border-radius: 50%;
   pointer-events: none;
 }
@@ -73,12 +75,12 @@
   width: 68%;
   aspect-ratio: 1;
   border-radius: 50%;
-  border: clamp(7px, 1.2vw, 14px) solid #aeb8bf;
-  background: #687780;
+  border: clamp(7px, 1.2vw, 14px) solid #60a88f;
+  background: #0a3b36;
   display: grid;
   place-items: center;
   box-sizing: border-box;
-  box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.3);
+  box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.45);
 }
 
 .truck404-wheel-hub {
@@ -86,8 +88,8 @@
   aspect-ratio: 1;
   position: relative;
   border-radius: 50%;
-  background: #dce2e6;
-  border: 5px solid #89969e;
+  background: #eceef2;
+  border: 5px solid #468f73;
   box-sizing: border-box;
 }
 
@@ -95,7 +97,7 @@
   position: absolute;
   width: 12%;
   aspect-ratio: 1;
-  background: #35434b;
+  background: #002c2a;
   border-radius: 50%;
 }
 
@@ -151,6 +153,12 @@
   font-size: 15px;
   line-height: 1.6;
   font-weight: 500;
+}
+
+.truck404-action {
+  margin-top: 24px;
+  display: flex;
+  justify-content: center;
 }
 
 /* Animation */

@@ -1,15 +1,18 @@
 import type { ReactNode } from 'react'
 import { Navigate } from 'react-router'
+import { CorridorRoute } from '@/components/decor/CorridorRoute'
 import { RoadDivider } from '@/components/decor/RoadDivider'
 import { RoadPattern } from '@/components/decor/RoadPattern'
 import { PageLoader } from '@/components/PageLoader'
-import { APP_NAME } from '@/lib/constants'
+import { useRevealOnScroll } from '@/lib/useRevealOnScroll'
 import { useAuth } from '@/features/auth/useAuth'
 import { RoleCard } from './components/RoleCard'
 import { CrateIcon, TruckIcon } from './components/roleIcons'
 import { HowItWorks } from './components/HowItWorks'
-import { VideoBackground } from './components/VideoBackground'
-import { GlassPanel } from './components/GlassPanel'
+import { HomePromoCards } from './components/HomePromoCards'
+import { MotionGraphicsHero } from './components/MotionGraphicsHero'
+import { HeroVideo } from './components/HeroVideo'
+import { useDampedWheelScroll } from './useDampedWheelScroll'
 import type { RegisterRole } from '@/types/domain'
 
 const ROLE_CARDS: {
@@ -37,6 +40,9 @@ const ROLE_CARDS: {
 
 export function HomePage() {
   const { user, status } = useAuth()
+  const routeReveal = useRevealOnScroll<HTMLElement>()
+  const roleCardsReveal = useRevealOnScroll<HTMLElement>()
+  const mainRef = useDampedWheelScroll(status !== 'loading' && !user)
 
   if (status === 'loading') return <PageLoader />
   if (user) {
@@ -50,29 +56,73 @@ export function HomePage() {
   }
 
   return (
-    <main className="relative flex min-h-svh flex-col overflow-hidden">
-      <VideoBackground />
+    <main ref={mainRef} className="relative flex min-h-svh flex-col overflow-hidden">
       <RoadPattern />
       <RoadDivider className="absolute inset-x-0 top-0" />
-      <div className="relative z-10 mx-auto flex w-full max-w-5xl flex-1 flex-col items-center gap-12 px-4 pb-20 pt-6 sm:px-6">
-        <GlassPanel className="px-6 py-4 text-center">
-          <h1 className="text-3xl font-bold">{APP_NAME}</h1>
-          <p className="mt-2 text-muted">نوصل حمولتك إلى شاحنة مسافرة أصلًا على الممر</p>
-        </GlassPanel>
-        <div className="grid w-full max-w-2xl gap-4 sm:grid-cols-2">
-          {ROLE_CARDS.map((card) => (
-            <RoleCard
-              key={card.role}
-              icon={card.icon}
-              title={card.title}
-              description={card.description}
-              to="/register"
-              state={{ role: card.role }}
-              segments={card.segments}
-            />
-          ))}
-        </div>
-        <RoadDivider className="w-full max-w-3xl" />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-24 start-1/2 size-[32rem] -translate-x-1/2 rounded-full bg-primary/10 blur-3xl"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-24 end-0 size-72 rounded-full bg-secondary/40 blur-3xl"
+      />
+      <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col items-center gap-12 px-4 pb-16 pt-8 sm:gap-16 sm:px-6 sm:pb-20 lg:gap-20 lg:pt-12">
+        <MotionGraphicsHero />
+
+        <section
+          ref={routeReveal}
+          id="home-route"
+          data-reveal
+          aria-labelledby="home-route-title"
+          className="w-full max-w-5xl"
+        >
+          <div className="mb-6 text-center">
+            <p className="mb-2 text-sm font-semibold text-primary">ممر اللاذقية – دمشق</p>
+            <h2 id="home-route-title" className="text-2xl font-bold tracking-tight sm:text-3xl">
+              مسارنا
+            </h2>
+            <p className="mx-auto mt-3 max-w-2xl text-sm leading-7 text-muted sm:text-base">
+              شاهد الطريق الذي يجمع الحمولات بالشاحنات المسافرة بين مدن الساحل ودمشق.
+            </p>
+          </div>
+          <HeroVideo />
+          <CorridorRoute variant="path" className="mx-auto mt-5 w-full max-w-5xl" />
+        </section>
+
+        <section
+          ref={roleCardsReveal}
+          id="home-accounts"
+          data-reveal
+          aria-label="اختر نوع الحساب"
+          className="w-full max-w-5xl"
+        >
+          <div className="mb-6 text-center">
+            <p className="mb-2 text-sm font-semibold text-primary">انضم إلى كاسكال</p>
+            <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">اختر نوع الحساب</h2>
+          </div>
+          <div className="grid gap-5 sm:grid-cols-2">
+            {ROLE_CARDS.map((card, index) => (
+              <div
+                key={card.role}
+                className="animate-enter"
+                style={{ animationDelay: `${120 + index * 90}ms` }}
+              >
+                <RoleCard
+                  icon={card.icon}
+                  title={card.title}
+                  description={card.description}
+                  to="/register"
+                  state={{ role: card.role }}
+                  segments={card.segments}
+                />
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <HomePromoCards />
+        <RoadDivider className="w-full max-w-5xl opacity-40" />
         <HowItWorks />
       </div>
     </main>

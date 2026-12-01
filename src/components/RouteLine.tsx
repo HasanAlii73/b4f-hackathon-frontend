@@ -25,16 +25,16 @@ export function RouteLine({ cities, highlightCityIds, stopCityIds, className }: 
         const next = ordered[index + 1]
         const segmentActive = next !== undefined && active && highlighted.has(next.id)
         return (
-          <li key={city.id} className="flex min-w-14 flex-1 items-start">
-            <div className="flex flex-col items-center gap-1.5">
+          <li key={city.id} className="flex min-w-16 flex-1 items-start">
+            <div className="flex flex-col items-center gap-2">
               <span
                 aria-hidden="true"
                 className={cn(
-                  'size-3 rounded-full border-2',
+                  'size-3.5 rounded-full border-2 transition-colors duration-300',
                   active
-                    ? 'border-primary bg-primary'
+                    ? 'border-primary bg-primary ring-4 ring-primary/15'
                     : dimmed
-                      ? 'border-border-muted bg-transparent'
+                      ? 'border-border-muted/70 bg-transparent'
                       : stops !== null
                         ? 'border-border bg-border'
                         : 'border-border-muted bg-surface-dark',
@@ -42,11 +42,11 @@ export function RouteLine({ cities, highlightCityIds, stopCityIds, className }: 
               />
               <span
                 className={cn(
-                  'max-w-16 text-center text-xs leading-tight',
+                  'max-w-16 text-center text-xs leading-tight transition-colors duration-300',
                   active
                     ? 'font-semibold text-foreground'
                     : dimmed || stops === null
-                      ? 'text-muted'
+                      ? 'text-muted/80'
                       : 'text-foreground',
                 )}
               >
@@ -57,8 +57,10 @@ export function RouteLine({ cities, highlightCityIds, stopCityIds, className }: 
               <span
                 aria-hidden="true"
                 className={cn(
-                  'mx-1 mt-1.5 h-0.5 flex-1 rounded-full',
-                  segmentActive ? 'bg-primary' : 'bg-border-muted',
+                  'mx-1.5 mt-1.5 h-0.5 flex-1 rounded-full transition-colors duration-300',
+                  segmentActive
+                    ? 'bg-gradient-to-l from-primary to-primary/40'
+                    : 'bg-border-muted/60',
                 )}
               />
             )}

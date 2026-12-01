@@ -5,6 +5,7 @@ import { Button } from '@/components/Button'
 import { Card } from '@/components/Card'
 import { ErrorState } from '@/components/ErrorState'
 import { Input } from '@/components/Input'
+import { PageHeader } from '@/components/PageHeader'
 import TruckLoader from '@/components/truck-loader/TruckLoader'
 import { getErrorMessage } from '@/lib/errors'
 import { useAsyncData } from '@/features/driver/useAsyncData'
@@ -124,12 +125,13 @@ export function AddLoadPage() {
 
   const options = cityOptions(cities.data ?? [])
   return (
-    <div className="mx-auto max-w-2xl">
-      <h1 className="mb-2 text-2xl font-bold">إضافة حمولة</h1>
-      <p className="mb-6 text-sm text-muted">
-        صف حمولتك وسنطابقها مع الشاحنات المسافرة على ممر اللاذقية – دمشق.
-      </p>
-      <Card>
+    <div className="mx-auto max-w-2xl space-y-6">
+      <PageHeader
+        eyebrow="لوحة الشاحن"
+        title="إضافة حمولة"
+        description="صف حمولتك وسنطابقها مع الشاحنات المسافرة على ممر اللاذقية – دمشق."
+      />
+      <Card className="p-5 sm:p-6">
         <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-4">
           <Input
             label="نوع المنتج"
@@ -206,8 +208,8 @@ export function AddLoadPage() {
             error={errors.readyTime}
             hint="متى تصبح الحمولة جاهزة للشحن"
           />
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="load-notes" className="text-sm font-semibold text-foreground">
+          <div className="flex flex-col gap-2">
+            <label htmlFor="load-notes" className="text-sm font-semibold text-foreground/90">
               ملاحظات
             </label>
             <textarea
@@ -218,7 +220,7 @@ export function AddLoadPage() {
               value={values.notes}
               onChange={handleChange}
               placeholder="مثال: كراتين، يُحفظ في الظل"
-              className="w-full rounded-lg border border-border bg-surface-dark px-3 py-2 text-start text-foreground placeholder:text-muted transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:border-primary"
+              className="w-full rounded-xl border border-border/70 bg-surface-dark/80 px-3.5 py-2.5 text-start text-foreground shadow-[inset_0_1px_0_0_rgba(255,255,255,0.03)] placeholder:text-muted/70 transition-[border-color,box-shadow,background-color] duration-200 ease-out hover:border-border focus-visible:border-primary focus-visible:bg-surface-dark focus-visible:outline-hidden focus-visible:ring-4 focus-visible:ring-primary/15"
             />
             {errors.notes && (
               <p role="alert" className="text-sm text-danger">
@@ -227,7 +229,12 @@ export function AddLoadPage() {
             )}
           </div>
           {submitError && <Alert>{submitError}</Alert>}
-          <Button type="submit" loading={submitting} className="w-full sm:w-auto sm:self-end">
+          <Button
+            type="submit"
+            size="lg"
+            loading={submitting}
+            className="w-full sm:w-auto sm:self-end"
+          >
             نشر الحمولة
           </Button>
         </form>

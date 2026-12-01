@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { ButtonLink } from '@/components/ButtonLink'
 import { Card } from '@/components/Card'
 import { ErrorState } from '@/components/ErrorState'
+import { FilterLoadingStatus } from '@/components/FilterLoadingStatus'
+import { PageHeader } from '@/components/PageHeader'
 import TruckLoader from '@/components/truck-loader/TruckLoader'
 import * as driverService from '@/services/driver/driverService'
 import { formatDateTime, formatKg } from '@/lib/format'
@@ -21,7 +23,7 @@ export function MyTripsPage() {
   const [status, setStatus] = useState<'' | TripStatus>('')
   const trips = useAsyncData(() => driverService.getMyTrips(status || undefined), [status])
 
-  if (trips.loading) {
+  if (trips.loading && !trips.data) {
     return (
       <Card className="flex min-h-64 items-center justify-center p-6">
         <TruckLoader size={120} label="جارٍ تحميل الرحلات" />
@@ -32,25 +34,31 @@ export function MyTripsPage() {
 
   const list = trips.data ?? []
   return (
-    <div className="space-y-5">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold">رحلاتي</h1>
-          <p className="mt-2 text-sm text-muted">متابعة رحلاتك مرتبة حسب وقت المغادرة.</p>
-        </div>
-        <div className="w-full sm:w-56">
-          <SelectField
-            label="تصفية حسب الحالة"
-            value={status}
-            onChange={(event) => setStatus(event.target.value as '' | TripStatus)}
-          >
-            {STATUS_OPTIONS.map((option) => (
-              <option key={option.value || 'all'} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </SelectField>
-        </div>
+    <div className="space-y-6">
+      <PageHeader
+        eyebrow="لوحة السائق"
+        title="رحلاتي"
+        description="متابعة رحلاتك مرتبة حسب وقت المغادرة."
+        actions={
+          <ButtonLink to="/driver/trips/new" size="lg">
+            إضافة رحلة
+          </ButtonLink>
+        }
+      />
+
+      <div className="flex items-end gap-3">
+        <SelectField
+          label="تصفية حسب الحالة"
+          value={status}
+          onChange={(event) => setStatus(event.target.value as '' | TripStatus)}
+        >
+          {STATUS_OPTIONS.map((option) => (
+            <option key={option.value || 'all'} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </SelectField>
+        <FilterLoadingStatus />
       </div>
 
       {list.length === 0 ? (
@@ -66,34 +74,38 @@ export function MyTripsPage() {
       ) : (
         <div className="space-y-4">
           {list.map((trip) => (
-            <Card key={trip.id} className="p-5">
+            <Card key={trip.id} className="card-hover p-5">
               <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                 <div className="min-w-0 flex-1 space-y-3">
                   <div className="flex flex-wrap items-center gap-2">
                     <StatusBadge status={trip.status} />
                     {trip.returnOfTripId && (
-                      <span className="rounded-full bg-surface-dark px-3 py-1 text-xs font-bold text-muted">
+                      <span className="rounded-full border border-border-muted/60 bg-surface-dark/70 px-3 py-1 text-xs font-bold text-muted">
                         رحلة عودة
                       </span>
                     )}
                   </div>
                   <RouteLine stops={trip.stops.map((stop) => ({ cityName: stop.cityName }))} />
-                  <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
-                    <div>
+                  <dl className="grid grid-cols-2 gap-2.5 text-sm sm:grid-cols-4">
+                    <div className="rounded-lg border border-border-muted/40 bg-surface-dark/30 p-2.5">
                       <dt className="text-xs text-muted">المغادرة</dt>
-                      <dd className="font-semibold">{formatDateTime(trip.departureTime)}</dd>
+                      <dd className="mt-0.5 font-semibold">{formatDateTime(trip.departureTime)}</dd>
                     </div>
-                    <div>
+                    <div className="rounded-lg border border-border-muted/40 bg-surface-dark/30 p-2.5">
                       <dt className="text-xs text-muted">الشاحنة</dt>
-                      <dd className="font-semibold">{trip.truck.plateNumber}</dd>
+                      <dd className="mt-0.5 font-semibold">{trip.truck.plateNumber}</dd>
                     </div>
-                    <div>
+                    <div className="rounded-lg border border-border-muted/40 bg-surface-dark/30 p-2.5">
                       <dt className="text-xs text-muted">السعة</dt>
-                      <dd className="font-semibold">{formatKg(trip.capacityKg)}</dd>
+                      <dd className="mt-0.5 font-semibold tabular-nums">
+                        {formatKg(trip.capacityKg)}
+                      </dd>
                     </div>
-                    <div>
+                    <div className="rounded-lg border border-border-muted/40 bg-surface-dark/30 p-2.5">
                       <dt className="text-xs text-muted">سعر الكيلو</dt>
-                      <dd className="font-semibold">{formatNumber(trip.pricePerKg)} ل.س</dd>
+                      <dd className="mt-0.5 font-semibold tabular-nums">
+                        {formatNumber(trip.pricePerKg)} ل.س
+                      </dd>
                     </div>
                   </dl>
                 </div>

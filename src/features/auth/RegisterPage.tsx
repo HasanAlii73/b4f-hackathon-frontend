@@ -66,7 +66,28 @@ export function RegisterPage() {
 
   return (
     <>
-      <h2 className="mb-6 text-xl font-semibold">إنشاء حساب</h2>
+      <div className="mb-6">
+        <span
+          aria-hidden="true"
+          className="mb-4 flex size-11 items-center justify-center rounded-2xl border border-primary/25 bg-primary/10 text-primary"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            className="size-5"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <path d="M19 8v6M22 11h-6" />
+          </svg>
+        </span>
+        <h2 className="text-2xl font-bold tracking-tight">إنشاء حساب</h2>
+        <p className="mt-1.5 text-sm text-muted">أنشئ حسابك وابدأ على الممر.</p>
+      </div>
       <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-4">
         <Input
           label="الاسم"
@@ -125,12 +146,12 @@ export function RegisterPage() {
           error={errors.confirmPassword}
         />
         <fieldset aria-describedby={errors.role ? roleErrorId : undefined}>
-          <legend className="mb-1.5 text-sm font-semibold text-foreground">نوع الحساب</legend>
+          <legend className="mb-2 text-sm font-semibold text-foreground/90">نوع الحساب</legend>
           <div className="grid grid-cols-2 gap-2">
             {ROLE_OPTIONS.map((option) => (
               <label
                 key={option.value}
-                className="flex cursor-pointer items-center justify-center rounded-lg border border-border-muted bg-surface-dark px-3 py-2.5 text-center text-sm text-muted transition-colors hover:text-foreground has-[:checked]:border-primary has-[:checked]:bg-surface has-[:checked]:font-semibold has-[:checked]:text-foreground has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-background"
+                className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-border-muted/70 bg-surface-dark/70 px-3 py-3 text-sm text-muted transition-[border-color,background-color,color] duration-200 hover:text-foreground has-[:checked]:border-primary has-[:checked]:bg-primary/10 has-[:checked]:font-semibold has-[:checked]:text-foreground has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-background"
               >
                 <input
                   type="radio"
@@ -138,31 +159,34 @@ export function RegisterPage() {
                   value={option.value}
                   checked={values.role === option.value}
                   onChange={handleChange}
-                  className="peer sr-only"
+                  className="size-4 shrink-0 accent-primary"
                 />
                 {option.label}
               </label>
             ))}
           </div>
           {errors.role && (
-            <p id={roleErrorId} role="alert" className="mt-1.5 text-sm text-danger">
+            <p id={roleErrorId} role="alert" className="mt-2 text-sm text-danger">
               {errors.role}
             </p>
           )}
         </fieldset>
         {submitError && <Alert>{submitError}</Alert>}
-        <Button type="submit" loading={submitting} className="w-full">
+        <Button type="submit" size="lg" loading={submitting} className="w-full">
           إنشاء حساب
         </Button>
       </form>
       <p className="mt-6 text-center text-sm text-muted">
         لديك حساب بالفعل؟{' '}
-        <Link to="/login" className="text-primary hover:underline">
+        <Link
+          to="/login"
+          className="font-semibold text-primary underline-offset-4 transition-colors hover:text-primary/80 hover:underline"
+        >
           تسجيل الدخول
         </Link>
       </p>
       {USE_MOCK && (
-        <p className="mt-4 text-center text-xs text-muted">
+        <p className="mt-4 rounded-xl border border-border-muted/40 bg-surface-dark/40 p-3 text-center text-xs leading-relaxed text-muted">
           وضع تجريبي: لا تستخدم كلمة مرور حقيقية، تُحفظ البيانات في المتصفح فقط
         </p>
       )}

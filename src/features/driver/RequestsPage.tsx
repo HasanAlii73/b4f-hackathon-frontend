@@ -6,6 +6,8 @@ import { ButtonLink } from '@/components/ButtonLink'
 import { Card } from '@/components/Card'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { ErrorState } from '@/components/ErrorState'
+import { FilterLoadingStatus } from '@/components/FilterLoadingStatus'
+import { PageHeader } from '@/components/PageHeader'
 import TruckLoader from '@/components/truck-loader/TruckLoader'
 import * as driverService from '@/services/driver/driverService'
 import { formatDateTime, formatKg, formatSyp } from '@/lib/format'
@@ -86,7 +88,7 @@ export function RequestsPage() {
     await Promise.allSettled([data.reload()])
   }
 
-  if (data.loading)
+  if (data.loading && !data.data)
     return (
       <Card className="flex min-h-64 items-center justify-center p-6">
         <TruckLoader size={120} label="جارٍ تحميل الطلبات" />
@@ -95,39 +97,43 @@ export function RequestsPage() {
   if (data.error) return <ErrorState message={data.error} onRetry={() => void data.reload()} />
 
   return (
-    <div className="space-y-5">
-      <div>
-        <h1 className="text-2xl font-bold">الطلبات الواردة</h1>
-        <p className="mt-2 text-sm text-muted">
-          راجع طلبات الشاحنين واقبل أو ارفض مع إعادة فحص السعة.
-        </p>
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        eyebrow="لوحة السائق"
+        title="الطلبات الواردة"
+        description="راجع طلبات الشاحنين واقبل أو ارفض مع إعادة فحص السعة."
+      />
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <SelectField
-          label="الحالة"
-          value={status}
-          onChange={(event) => setStatus(event.target.value as StatusFilter)}
-        >
-          {STATUS_OPTIONS.map((option) => (
-            <option key={option.value || 'all'} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </SelectField>
-        <SelectField
-          label="الرحلة"
-          value={tripId}
-          onChange={(event) => setTripId(event.target.value)}
-        >
-          <option value="">كل الرحلات</option>
-          {trips.map((trip) => (
-            <option key={trip.id} value={trip.id}>
-              {trip.stops[0]?.cityName} ← {trip.stops[trip.stops.length - 1]?.cityName}
-            </option>
-          ))}
-        </SelectField>
-      </div>
+      <Card className="p-4">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <SelectField
+            label="الحالة"
+            value={status}
+            onChange={(event) => setStatus(event.target.value as StatusFilter)}
+          >
+            {STATUS_OPTIONS.map((option) => (
+              <option key={option.value || 'all'} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </SelectField>
+          <SelectField
+            label="الرحلة"
+            value={tripId}
+            onChange={(event) => setTripId(event.target.value)}
+          >
+            <option value="">كل الرحلات</option>
+            {trips.map((trip) => (
+              <option key={trip.id} value={trip.id}>
+                {trip.stops[0]?.cityName} ← {trip.stops[trip.stops.length - 1]?.cityName}
+              </option>
+            ))}
+          </SelectField>
+        </div>
+        <div className="mt-3 flex justify-end">
+          <FilterLoadingStatus />
+        </div>
+      </Card>
 
       {actionError && <Alert>{actionError}</Alert>}
 
@@ -136,7 +142,7 @@ export function RequestsPage() {
       ) : (
         <div className="space-y-4">
           {requests.map((request) => (
-            <Card key={request.id} className="p-5">
+            <Card key={request.id} className="card-hover p-5">
               <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                 <div className="min-w-0 flex-1 space-y-3">
                   <div className="flex flex-wrap items-center gap-2">
@@ -149,14 +155,16 @@ export function RequestsPage() {
                       {request.productType} • {formatKg(request.weightKg)}
                     </p>
                   </div>
-                  <p className="text-sm font-semibold">
+                  <p className="inline-flex items-center gap-2 rounded-lg border border-border-muted/40 bg-surface-dark/30 px-3 py-1.5 text-sm font-semibold">
                     {request.pickupStop.cityName}{' '}
                     <span className="text-muted" aria-hidden="true">
                       ←
                     </span>{' '}
                     {request.dropoffStop.cityName}
                   </p>
-                  <p className="text-lg font-bold text-primary">{formatSyp(request.totalPrice)}</p>
+                  <p className="text-lg font-bold tabular-nums text-primary">
+                    {formatSyp(request.totalPrice)}
+                  </p>
                 </div>
 
                 <div className="flex flex-col gap-2 sm:flex-row lg:flex-col">

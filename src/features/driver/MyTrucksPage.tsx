@@ -4,6 +4,7 @@ import { Button } from '@/components/Button'
 import { Card } from '@/components/Card'
 import { ErrorState } from '@/components/ErrorState'
 import { Input } from '@/components/Input'
+import { PageHeader } from '@/components/PageHeader'
 import TruckLoader from '@/components/truck-loader/TruckLoader'
 import * as driverService from '@/services/driver/driverService'
 import { formatKg } from '@/lib/format'
@@ -69,21 +70,53 @@ export function MyTrucksPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold">شاحناتي</h1>
-        <p className="mt-2 text-sm text-muted">أضف شاحناتك واستخدمها لنشر رحلات على الممر.</p>
-      </div>
+      <PageHeader
+        eyebrow="لوحة السائق"
+        title="شاحناتي"
+        description="أضف شاحناتك واستخدمها لنشر رحلات على الممر."
+      />
 
       <div className="grid gap-6 xl:grid-cols-[0.85fr_1.15fr]">
         <Card className="h-fit p-5">
-          <h2 className="text-lg font-bold">إضافة شاحنة</h2>
-          <form onSubmit={handleSubmit} className="mt-4 space-y-4" noValidate>
+          <div className="mb-4 flex items-center gap-2.5">
+            <span
+              aria-hidden="true"
+              className="flex size-9 items-center justify-center rounded-xl border border-primary/25 bg-primary/10 text-primary"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                className="size-5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.7"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M3 7h10v8H3z" />
+                <path d="M13 10h4l3 3v2h-7z" />
+                <circle cx="7.5" cy="17.5" r="1.7" />
+                <circle cx="17" cy="17.5" r="1.7" />
+              </svg>
+            </span>
+            <h2 className="text-lg font-bold">إضافة شاحنة</h2>
+          </div>
+          <form onSubmit={handleSubmit} className="space-y-4" noValidate>
             {submitError && <Alert>{submitError}</Alert>}
             {notice && (
               <div
                 role="status"
-                className="rounded-lg border border-primary/40 bg-primary/10 p-3 text-sm font-semibold text-primary"
+                className="animate-fade-in flex items-center gap-2 rounded-xl border border-primary/40 bg-primary/10 p-3 text-sm font-semibold text-primary"
               >
+                <svg
+                  viewBox="0 0 20 20"
+                  className="size-4 shrink-0"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  aria-hidden="true"
+                >
+                  <path d="m4 10 4 4 8-8" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
                 {notice}
               </div>
             )}
@@ -134,7 +167,7 @@ export function MyTrucksPage() {
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-lg font-bold">الشاحنات المسجلة</h2>
             {trucks.data && (
-              <span className="rounded-full border border-border-muted px-3 py-1 text-xs font-bold text-muted">
+              <span className="rounded-full border border-border-muted/60 bg-surface/60 px-3 py-1 text-xs font-bold tabular-nums text-muted">
                 {truckList.length}
               </span>
             )}
@@ -154,16 +187,39 @@ export function MyTrucksPage() {
           ) : (
             <div className="grid gap-4">
               {truckList.map((truck) => (
-                <Card key={truck.id} className="p-5">
+                <Card key={truck.id} className="card-hover p-5">
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                    <div>
-                      <h3 className="text-lg font-bold">{truck.plateNumber}</h3>
-                      <p className="mt-1 text-sm text-muted">السعة: {formatKg(truck.capacityKg)}</p>
-                      <p className="mt-1 text-xs text-muted" dir="ltr">
-                        {truck.id}
-                      </p>
+                    <div className="flex items-center gap-3">
+                      <span
+                        aria-hidden="true"
+                        className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-border-muted/50 bg-surface-dark/60 text-primary"
+                      >
+                        <svg
+                          viewBox="0 0 24 24"
+                          className="size-6"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.7"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        >
+                          <path d="M3 7h10v8H3z" />
+                          <path d="M13 10h4l3 3v2h-7z" />
+                          <circle cx="7.5" cy="17.5" r="1.7" />
+                          <circle cx="17" cy="17.5" r="1.7" />
+                        </svg>
+                      </span>
+                      <div>
+                        <h3 className="text-lg font-bold">{truck.plateNumber}</h3>
+                        <p className="mt-1 text-sm text-muted">
+                          السعة: {formatKg(truck.capacityKg)}
+                        </p>
+                        <p className="mt-1 text-xs text-muted/80" dir="ltr">
+                          {truck.id}
+                        </p>
+                      </div>
                     </div>
-                    <span className="inline-flex w-fit rounded-full border border-border-muted px-3 py-1 text-xs font-bold text-muted">
+                    <span className="inline-flex w-fit rounded-full border border-border-muted/60 bg-surface-dark/50 px-3 py-1 text-xs font-bold text-muted">
                       {TRUCK_TYPE_LABELS[truck.type]}
                     </span>
                   </div>

@@ -5,6 +5,8 @@ import { Card } from '@/components/Card'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { ErrorState } from '@/components/ErrorState'
 import { EmptyState } from '@/components/EmptyState'
+import { FilterLoadingStatus } from '@/components/FilterLoadingStatus'
+import { PageHeader } from '@/components/PageHeader'
 import { StatusBadge } from '@/components/StatusBadge'
 import TruckLoader from '@/components/truck-loader/TruckLoader'
 import { getErrorMessage } from '@/lib/errors'
@@ -52,30 +54,41 @@ export function MyLoadsPage() {
   }
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="text-2xl font-bold">حمولاتي</h1>
-        <ButtonLink to="/shipper/loads/new" size="lg">
-          إضافة حمولة
-        </ButtonLink>
+    <div className="space-y-6">
+      <PageHeader
+        eyebrow="لوحة الشاحن"
+        title="حمولاتي"
+        description="أضف حمولاتك وتابع حالتها ومطابقتها مع الشاحنات."
+        actions={
+          <ButtonLink to="/shipper/loads/new" size="lg">
+            إضافة حمولة
+          </ButtonLink>
+        }
+      />
+
+      <div className="flex flex-wrap items-center gap-3">
+        <div
+          className="flex flex-wrap gap-2 rounded-xl border border-border-muted/40 bg-surface/40 p-2"
+          role="group"
+          aria-label="تصفية حسب الحالة"
+        >
+          {STATUS_FILTERS.map((filter) => (
+            <Button
+              key={filter.value || 'all'}
+              type="button"
+              size="sm"
+              variant={status === filter.value ? 'primary' : 'ghost'}
+              aria-pressed={status === filter.value}
+              onClick={() => setStatus(filter.value)}
+            >
+              {filter.label}
+            </Button>
+          ))}
+        </div>
+        <FilterLoadingStatus />
       </div>
 
-      <div className="flex flex-wrap gap-2" role="group" aria-label="تصفية حسب الحالة">
-        {STATUS_FILTERS.map((filter) => (
-          <Button
-            key={filter.value || 'all'}
-            type="button"
-            size="sm"
-            variant={status === filter.value ? 'primary' : 'secondary'}
-            aria-pressed={status === filter.value}
-            onClick={() => setStatus(filter.value)}
-          >
-            {filter.label}
-          </Button>
-        ))}
-      </div>
-
-      {loads.loading ? (
+      {loads.loading && !loads.data ? (
         <Card className="flex min-h-64 items-center justify-center p-6">
           <TruckLoader size={120} label="جارٍ تحميل الحمولات" />
         </Card>
@@ -94,7 +107,7 @@ export function MyLoadsPage() {
       ) : (
         <div className="space-y-4">
           {(loads.data ?? []).map((load) => (
-            <Card key={load.id} className="p-5">
+            <Card key={load.id} className="card-hover p-5">
               <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                 <div className="min-w-0 flex-1 space-y-3">
                   <div className="flex flex-wrap items-center gap-2">
@@ -102,19 +115,19 @@ export function MyLoadsPage() {
                   </div>
                   <div>
                     <p className="text-lg font-bold">{load.productType}</p>
-                    <p className="text-sm text-muted">{formatKg(load.weightKg)}</p>
+                    <p className="text-sm tabular-nums text-muted">{formatKg(load.weightKg)}</p>
                   </div>
-                  <p className="text-sm font-semibold">
+                  <p className="inline-flex items-center gap-2 rounded-lg border border-border-muted/40 bg-surface-dark/30 px-3 py-1.5 text-sm font-semibold">
                     {load.pickupCityName}{' '}
                     <span className="text-muted" aria-hidden="true">
                       ←
                     </span>{' '}
                     {load.dropoffCityName}
                   </p>
-                  <dl className="grid grid-cols-2 gap-3 text-sm">
-                    <div>
+                  <dl className="grid grid-cols-2 gap-2.5 text-sm">
+                    <div className="rounded-lg border border-border-muted/40 bg-surface-dark/30 p-2.5">
                       <dt className="text-xs text-muted">وقت الجاهزية</dt>
-                      <dd className="font-semibold">{formatDateTime(load.readyTime)}</dd>
+                      <dd className="mt-0.5 font-semibold">{formatDateTime(load.readyTime)}</dd>
                     </div>
                   </dl>
                   {load.notes && <p className="text-sm text-muted">{load.notes}</p>}

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { Button } from '@/components/Button'
 import { Card } from '@/components/Card'
+import { FilterLoadingStatus } from '@/components/FilterLoadingStatus'
 import TruckLoader from '@/components/truck-loader/TruckLoader'
 import { listUsers, updateUserActive } from '@/services/admin/adminService'
 import { getAdminErrorMessages } from '../adminErrors'
@@ -129,7 +130,10 @@ export function AdminUsersPage() {
       </div>
 
       {notice && (
-        <div aria-live="polite" className="rounded-lg border border-primary/40 bg-primary/10 p-3 text-sm text-primary">
+        <div
+          aria-live="polite"
+          className="rounded-lg border border-primary/40 bg-primary/10 p-3 text-sm text-primary"
+        >
           {notice}
         </div>
       )}
@@ -157,9 +161,15 @@ export function AdminUsersPage() {
             options={ACTIVE_OPTIONS}
             className="w-36"
           />
+          <FilterLoadingStatus />
         </FilterBar>
 
-        <ResultsSummary total={data?.total ?? 0} page={query.page} limit={query.limit} loading={loading} />
+        <ResultsSummary
+          total={data?.total ?? 0}
+          page={query.page}
+          limit={query.limit}
+          loading={loading}
+        />
 
         {error ? (
           <AdminErrorState error={error} onRetry={() => void reload()} />
@@ -180,10 +190,15 @@ export function AdminUsersPage() {
               <div className="space-y-3">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <Link to={`/admin/users/${user.id}`} className="font-semibold text-primary hover:underline">
+                    <Link
+                      to={`/admin/users/${user.id}`}
+                      className="font-semibold text-primary hover:underline"
+                    >
                       {user.name}
                     </Link>
-                    <p dir="ltr" className="text-xs text-muted">{user.email}</p>
+                    <p dir="ltr" className="text-xs text-muted">
+                      {user.email}
+                    </p>
                   </div>
                   <div className="flex flex-col items-end gap-1">
                     <RoleBadge role={user.role} />
@@ -191,9 +206,18 @@ export function AdminUsersPage() {
                   </div>
                 </div>
                 <dl className="grid gap-2 text-sm">
-                  <div className="flex justify-between gap-3"><dt className="text-muted">الهاتف</dt><dd dir="ltr">{user.phone ?? '—'}</dd></div>
-                  <div className="flex justify-between gap-3"><dt className="text-muted">التقييم</dt><dd>{ratingLabel(user)}</dd></div>
-                  <div className="flex justify-between gap-3"><dt className="text-muted">تاريخ الإنشاء</dt><dd>{formatDate(user.createdAt)}</dd></div>
+                  <div className="flex justify-between gap-3">
+                    <dt className="text-muted">الهاتف</dt>
+                    <dd dir="ltr">{user.phone ?? '—'}</dd>
+                  </div>
+                  <div className="flex justify-between gap-3">
+                    <dt className="text-muted">التقييم</dt>
+                    <dd>{ratingLabel(user)}</dd>
+                  </div>
+                  <div className="flex justify-between gap-3">
+                    <dt className="text-muted">تاريخ الإنشاء</dt>
+                    <dd>{formatDate(user.createdAt)}</dd>
+                  </div>
                 </dl>
                 <Button
                   size="sm"
@@ -236,7 +260,9 @@ export function AdminUsersPage() {
           action && (
             <div className="space-y-1">
               <p className="font-semibold">{action.user.name}</p>
-              <p dir="ltr" className="text-xs text-muted">{action.user.email}</p>
+              <p dir="ltr" className="text-xs text-muted">
+                {action.user.email}
+              </p>
               <div className="flex gap-2 pt-1">
                 <RoleBadge role={action.user.role} />
                 <ActiveBadge isActive={action.user.isActive} />

@@ -1,9 +1,11 @@
 import { Alert } from '@/components/Alert'
 import { Card } from '@/components/Card'
 import { ErrorState } from '@/components/ErrorState'
+import { PageHeader } from '@/components/PageHeader'
 import TruckLoader from '@/components/truck-loader/TruckLoader'
 import { formatKg, formatNumber, formatSyp } from '@/lib/format'
 import { useAsyncData } from '@/lib/useAsyncData'
+import { useRevealOnScroll } from '@/lib/useRevealOnScroll'
 import { getCorridorStats } from '@/services/statsService'
 
 function Tile({
@@ -18,22 +20,38 @@ function Tile({
   large?: boolean
 }) {
   return (
-    <Card className="p-5">
-      <p className="text-sm font-semibold text-muted">{label}</p>
+    <Card
+      className={
+        large
+          ? 'card-hover relative overflow-hidden border-primary/30 bg-gradient-to-b from-primary/10 to-surface p-5'
+          : 'card-hover p-5'
+      }
+    >
+      {large && (
+        <span
+          aria-hidden="true"
+          className="absolute -end-8 -top-8 size-28 rounded-full bg-primary/10 blur-2xl"
+        />
+      )}
+      <p className="relative text-sm font-semibold text-muted">{label}</p>
       <p
         className={
-          large ? 'mt-2 text-4xl font-bold text-primary sm:text-5xl' : 'mt-2 text-3xl font-bold'
+          large
+            ? 'relative mt-2 text-4xl font-bold tabular-nums text-primary sm:text-5xl'
+            : 'relative mt-2 text-3xl font-bold tabular-nums'
         }
       >
         {value}
       </p>
-      {hint && <p className="mt-2 text-xs text-muted">{hint}</p>}
+      {hint && <p className="relative mt-2 text-xs text-muted">{hint}</p>}
     </Card>
   )
 }
 
 export function StatsPage() {
   const stats = useAsyncData(() => getCorridorStats(), [])
+  const primaryStatsReveal = useRevealOnScroll<HTMLDivElement>()
+  const secondaryStatsReveal = useRevealOnScroll<HTMLDivElement>()
 
   if (stats.loading)
     return (
@@ -47,14 +65,17 @@ export function StatsPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold">إحصائيات الممر</h1>
-        <p className="mt-2 text-sm text-muted">
-          أثر مشاركة الشاحنات على تكلفة الكيلو والسعة على ممر اللاذقية ↔ دمشق.
-        </p>
-      </div>
+      <PageHeader
+        eyebrow="مؤشرات المنصة"
+        title="إحصائيات الممر"
+        description="أثر مشاركة الشاحنات على تكلفة الكيلو والسعة على ممر اللاذقية ↔ دمشق."
+      />
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div
+        ref={primaryStatsReveal}
+        data-reveal-stagger
+        className="grid gap-4 lg:grid-cols-3"
+      >
         <Tile
           large
           label="توفير في تكلفة الكيلو"
@@ -75,7 +96,11 @@ export function StatsPage() {
         />
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div
+        ref={secondaryStatsReveal}
+        data-reveal-stagger
+        className="grid gap-4 sm:grid-cols-3"
+      >
         <Tile label="كغ تم تسليمها" value={formatKg(data.deliveredKg)} />
         <Tile label="طلبات مسلّمة" value={formatNumber(data.deliveredRequests)} />
         <Tile label="رحلات عودة محمّلة" value={formatNumber(data.returnTripsWithLoad)} />
