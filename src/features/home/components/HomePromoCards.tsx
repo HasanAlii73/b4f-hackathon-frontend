@@ -86,7 +86,7 @@ export function HomePromoCards() {
       aria-labelledby={headingId}
       className="w-full max-w-7xl"
     >
-      <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="mb-2 text-sm font-semibold text-primary">كاسكال على الممر</p>
           <h2 id={headingId} className="text-2xl font-bold tracking-tight sm:text-3xl">

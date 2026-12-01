@@ -1,4 +1,5 @@
 import { Card } from '@/components/Card'
+import { FilterLoadingStatus } from '@/components/FilterLoadingStatus'
 import TruckLoader from '@/components/truck-loader/TruckLoader'
 import { formatDateTime } from '@/lib/format'
 import { listAuditLog } from '@/services/admin/adminService'
@@ -43,8 +44,12 @@ export function AdminAuditLogPage() {
       header: 'المدير',
       render: (entry) => (
         <div className="space-y-1">
-          <p dir="ltr" className="text-sm font-semibold">{entry.adminEmail}</p>
-          <p dir="ltr" className="text-xs text-muted">{entry.adminId}</p>
+          <p dir="ltr" className="text-sm font-semibold">
+            {entry.adminEmail}
+          </p>
+          <p dir="ltr" className="text-xs text-muted">
+            {entry.adminId}
+          </p>
         </div>
       ),
     },
@@ -57,7 +62,11 @@ export function AdminAuditLogPage() {
     {
       id: 'targetId',
       header: 'الهدف',
-      render: (entry) => <span dir="ltr" className="text-xs text-muted">{entry.targetId}</span>,
+      render: (entry) => (
+        <span dir="ltr" className="text-xs text-muted">
+          {entry.targetId}
+        </span>
+      ),
     },
     { id: 'reason', header: 'السبب', render: (entry) => entry.reason },
     {
@@ -83,9 +92,15 @@ export function AdminAuditLogPage() {
             options={AUDIT_ACTION_OPTIONS}
             className="w-64"
           />
+          <FilterLoadingStatus />
         </FilterBar>
 
-        <ResultsSummary total={data?.total ?? 0} page={query.page} limit={query.limit} loading={loading} />
+        <ResultsSummary
+          total={data?.total ?? 0}
+          page={query.page}
+          limit={query.limit}
+          loading={loading}
+        />
 
         {error ? (
           <AdminErrorState error={error} onRetry={() => void reload()} />
@@ -106,12 +121,16 @@ export function AdminAuditLogPage() {
               <div className="space-y-3">
                 <div className="flex items-start justify-between gap-3">
                   <p className="font-semibold">{ACTION_LABELS[entry.action] ?? entry.action}</p>
-                  <span dir="ltr" className="text-xs text-muted">{entry.adminEmail}</span>
+                  <span dir="ltr" className="text-xs text-muted">
+                    {entry.adminEmail}
+                  </span>
                 </div>
                 <dl className="grid gap-2 text-sm">
                   <div className="flex justify-between gap-3">
                     <dt className="text-muted">النوع / الهدف</dt>
-                    <dd dir="ltr">{entry.targetType} · {entry.targetId}</dd>
+                    <dd dir="ltr">
+                      {entry.targetType} · {entry.targetId}
+                    </dd>
                   </div>
                   <div className="flex justify-between gap-3">
                     <dt className="text-muted">السبب</dt>

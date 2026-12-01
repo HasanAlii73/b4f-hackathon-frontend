@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { getErrorMessage } from '@/lib/errors'
+import { beginLoadingStatus } from '@/lib/loadingStatus'
 
 type AsyncDataState<T> = {
   data: T | null
@@ -18,6 +19,7 @@ export function useAsyncData<T>(fetcher: () => Promise<T>, deps: unknown[] = [])
   useEffect(() => {
     fetcherRef.current = fetcher
     let cancelled = false
+    const finishLoading = beginLoadingStatus()
 
     fetcherRef
       .current()
@@ -29,14 +31,18 @@ export function useAsyncData<T>(fetcher: () => Promise<T>, deps: unknown[] = [])
           setState({ data: null, error: getErrorMessage(error), loading: false })
         }
       })
+      .finally(finishLoading)
 
     return () => {
       cancelled = true
+      finishLoading()
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps)
 
   const reload = useCallback(async () => {
+    const finishLoading = beginLoadingStatus()
+    setState((current) => ({ ...current, loading: true, error: null }))
     try {
       const data = await fetcherRef.current()
       setState({ data, error: null, loading: false })
@@ -44,6 +50,8 @@ export function useAsyncData<T>(fetcher: () => Promise<T>, deps: unknown[] = [])
     } catch (error) {
       setState({ data: null, error: getErrorMessage(error), loading: false })
       throw error
+    } finally {
+      finishLoading()
     }
   }, [])
 

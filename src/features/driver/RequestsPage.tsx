@@ -6,6 +6,7 @@ import { ButtonLink } from '@/components/ButtonLink'
 import { Card } from '@/components/Card'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { ErrorState } from '@/components/ErrorState'
+import { FilterLoadingStatus } from '@/components/FilterLoadingStatus'
 import { PageHeader } from '@/components/PageHeader'
 import TruckLoader from '@/components/truck-loader/TruckLoader'
 import * as driverService from '@/services/driver/driverService'
@@ -87,7 +88,7 @@ export function RequestsPage() {
     await Promise.allSettled([data.reload()])
   }
 
-  if (data.loading)
+  if (data.loading && !data.data)
     return (
       <Card className="flex min-h-64 items-center justify-center p-6">
         <TruckLoader size={120} label="جارٍ تحميل الطلبات" />
@@ -128,6 +129,9 @@ export function RequestsPage() {
               </option>
             ))}
           </SelectField>
+        </div>
+        <div className="mt-3 flex justify-end">
+          <FilterLoadingStatus />
         </div>
       </Card>
 

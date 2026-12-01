@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { driverErrorMessage } from './errorMessages'
 import type { RequestStatus, TripStatus, TruckType } from '@/types/domain'
+import { beginLoadingStatus } from '@/lib/loadingStatus'
 export { formatNumber } from '@/lib/format'
 
 // TODO: swap for shared helpers once a common lib exists
@@ -30,6 +31,7 @@ export function useAsyncData<T>(fetcher: () => Promise<T>, deps: unknown[] = [])
   useEffect(() => {
     fetcherRef.current = fetcher
     let cancelled = false
+    const finishLoading = beginLoadingStatus()
     fetcherRef
       .current()
       .then((data) => {
@@ -38,12 +40,16 @@ export function useAsyncData<T>(fetcher: () => Promise<T>, deps: unknown[] = [])
       .catch((error: unknown) => {
         if (!cancelled) setState({ data: null, error: driverErrorMessage(error), loading: false })
       })
+      .finally(finishLoading)
     return () => {
       cancelled = true
+      finishLoading()
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps)
   const reload = useCallback(async () => {
+    const finishLoading = beginLoadingStatus()
+    setState((current) => ({ ...current, loading: true, error: null }))
     try {
       const data = await fetcherRef.current()
       setState({ data, error: null, loading: false })
@@ -51,6 +57,8 @@ export function useAsyncData<T>(fetcher: () => Promise<T>, deps: unknown[] = [])
     } catch (error) {
       setState({ data: null, error: driverErrorMessage(error), loading: false })
       throw error
+    } finally {
+      finishLoading()
     }
   }, [])
   return { ...state, reload }

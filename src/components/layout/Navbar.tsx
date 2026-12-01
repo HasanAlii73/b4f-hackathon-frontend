@@ -1,18 +1,21 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react'
 import { NavLink, useLocation } from 'react-router'
 import { ButtonLink } from '@/components/ButtonLink'
+import TruckLoader from '@/components/truck-loader/TruckLoader'
 import { cn } from '@/lib/cn'
 import { useAuth } from '@/features/auth/useAuth'
 import { homeSectionNavItems, visibleNavItems } from '@/layouts/navItems'
+import { getLoadingStatus, subscribeToLoadingStatus } from '@/lib/loadingStatus'
 import { BrandLink } from './BrandLink'
 import { MobileMenu } from './MobileMenu'
 import { UserMenu } from './UserMenu'
 
 export function Navbar() {
   const { user, status } = useAuth()
+  const isLoading = useSyncExternalStore(subscribeToLoadingStatus, getLoadingStatus, () => false)
   const { pathname } = useLocation()
   const isHomePage = !user && pathname === '/'
-  const [activeHomeSection, setActiveHomeSection] = useState(homeSectionNavItems[0].to)
+  const [activeHomeSection, setActiveHomeSection] = useState<string>(homeSectionNavItems[0].to)
   const items = visibleNavItems(user)
   const [menuOpen, setMenuOpen] = useState(false)
   const menuButtonRef = useRef<HTMLButtonElement>(null)
@@ -29,7 +32,7 @@ export function Navbar() {
     function updateActiveSection() {
       frame = 0
       const activationLine = window.innerHeight * 0.35
-      let nextSection = homeSectionNavItems[0].to
+      let nextSection: string = homeSectionNavItems[0].to
 
       for (const item of homeSectionNavItems) {
         const section = document.getElementById(item.to.slice(1))
@@ -119,6 +122,9 @@ export function Navbar() {
           )}
 
           <div className="ms-auto flex items-center gap-2">
+            {(status === 'loading' || isLoading) && (
+              <TruckLoader size={40} label="جارٍ تحميل الصفحة" className="shrink-0 text-primary" />
+            )}
             <button
               ref={menuButtonRef}
               type="button"
@@ -139,9 +145,7 @@ export function Navbar() {
                 <path d="M3 6h14M3 10h14M3 14h14" strokeLinecap="round" />
               </svg>
             </button>
-            {status === 'loading' ? (
-              <div className="shimmer h-10 w-28 rounded-xl bg-surface" aria-hidden="true" />
-            ) : user ? (
+            {status === 'loading' ? null : user ? (
               <UserMenu user={user} />
             ) : (
               <div className="hidden items-center gap-2 sm:flex">

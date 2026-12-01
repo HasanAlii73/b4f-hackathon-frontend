@@ -14,16 +14,37 @@ type RoleCardProps = {
 }
 
 export function RoleCard({ icon, title, description, to, state, segments }: RoleCardProps) {
+  const isShipper = state.role === 'shipper'
+
   return (
-    <GlassPanel className="group relative flex h-full min-h-56 flex-col gap-6 overflow-hidden p-5 text-start transition-[transform,border-color,box-shadow] duration-300 ease-out hover:-translate-y-1 hover:border-primary/50 hover:shadow-glow focus-within:-translate-y-1 focus-within:border-primary/50 motion-reduce:hover:translate-y-0 motion-reduce:focus-within:translate-y-0 sm:p-6">
+    <GlassPanel
+      className={cn(
+        'group relative flex h-full min-h-56 flex-col gap-6 overflow-hidden p-5 text-start transition-[transform,border-color,box-shadow] duration-300 ease-out hover:-translate-y-1 hover:shadow-glow focus-within:-translate-y-1 motion-reduce:hover:translate-y-0 motion-reduce:focus-within:translate-y-0 sm:p-6',
+        isShipper
+          ? 'border-primary/45 from-primary/10 to-surface-dark/75 hover:border-primary/60 focus-within:border-primary/60'
+          : 'border-secondary/80 from-secondary/40 to-surface-dark/85 hover:border-primary/35 focus-within:border-primary/35',
+      )}
+    >
       <span
         aria-hidden="true"
         className="pointer-events-none absolute -end-12 -top-16 size-40 rounded-full bg-primary/10 blur-2xl transition-opacity duration-300 group-hover:opacity-100"
       />
+      <span
+        aria-hidden="true"
+        className={cn(
+          'absolute inset-y-6 start-0 w-1 rounded-full',
+          isShipper ? 'bg-primary/80' : 'bg-secondary',
+        )}
+      />
       <div className="relative flex items-start gap-4">
         <span
           aria-hidden="true"
-          className="flex size-14 shrink-0 items-center justify-center rounded-2xl border border-primary/25 bg-gradient-to-br from-primary/20 to-surface-dark text-primary shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08)] transition-transform duration-300 group-hover:scale-105"
+          className={cn(
+            'flex size-14 shrink-0 items-center justify-center rounded-2xl border bg-gradient-to-br shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08)] transition-transform duration-300 group-hover:scale-105',
+            isShipper
+              ? 'border-primary/35 from-primary/20 to-surface-dark text-primary'
+              : 'border-secondary/70 from-secondary/70 to-surface-dark text-primary',
+          )}
         >
           {icon}
         </span>
@@ -37,7 +58,7 @@ export function RoleCard({ icon, title, description, to, state, segments }: Role
         state={state}
         className="mt-auto inline-flex h-11 items-center justify-center gap-1.5 rounded-xl bg-primary px-4 font-semibold text-primary-foreground shadow-[0_12px_28px_-16px_rgba(95,228,143,0.9)] transition-[background-color,transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:bg-primary/90 hover:shadow-[0_16px_32px_-14px_rgba(95,228,143,0.75)] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background active:translate-y-0"
       >
-        ابدأ الآن
+        {isShipper ? 'ابدأ كشاحن' : 'ابدأ كسائق'}
         <svg
           viewBox="0 0 20 20"
           className="size-4 transition-transform duration-200 group-hover:-translate-x-0.5"

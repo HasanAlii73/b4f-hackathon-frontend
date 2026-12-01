@@ -49,7 +49,7 @@ export function HowItWorks() {
           كيف يعمل {APP_NAME}؟
         </h2>
       </div>
-      <div className="relative mt-10">
+      <div className="relative mt-8">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-y-0 inset-x-0 flex justify-center sm:hidden"

@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import { Card } from '@/components/Card'
+import { FilterLoadingStatus } from '@/components/FilterLoadingStatus'
 import TruckLoader from '@/components/truck-loader/TruckLoader'
 import { StatusBadge } from '@/components/StatusBadge'
 import { formatDateTime, formatKg, formatSyp } from '@/lib/format'
@@ -66,7 +67,11 @@ export function AdminRequestsPage() {
       header: 'السائق',
       render: (request) => <span className="font-semibold">{request.driver.name}</span>,
     },
-    { id: 'status', header: 'الحالة', render: (request) => <StatusBadge status={request.status} /> },
+    {
+      id: 'status',
+      header: 'الحالة',
+      render: (request) => <StatusBadge status={request.status} />,
+    },
     {
       id: 'price',
       header: 'السعر',
@@ -102,9 +107,15 @@ export function AdminRequestsPage() {
             options={LOCKED_OPTIONS}
             className="w-40"
           />
+          <FilterLoadingStatus />
         </FilterBar>
 
-        <ResultsSummary total={data?.total ?? 0} page={query.page} limit={query.limit} loading={loading} />
+        <ResultsSummary
+          total={data?.total ?? 0}
+          page={query.page}
+          limit={query.limit}
+          loading={loading}
+        />
 
         {error ? (
           <AdminErrorState error={error} onRetry={() => void reload()} />
@@ -124,7 +135,10 @@ export function AdminRequestsPage() {
             renderCard={(request) => (
               <div className="space-y-3">
                 <div className="flex items-start justify-between gap-3">
-                  <Link to={`/admin/requests/${request.id}`} className="font-semibold text-primary hover:underline">
+                  <Link
+                    to={`/admin/requests/${request.id}`}
+                    className="font-semibold text-primary hover:underline"
+                  >
                     {request.productType}
                   </Link>
                   <StatusBadge status={request.status} />
@@ -132,15 +146,21 @@ export function AdminRequestsPage() {
                 <dl className="grid gap-2 text-sm">
                   <div className="flex justify-between gap-3">
                     <dt className="text-muted">المسار</dt>
-                    <dd>{request.pickupStop.cityName} ← {request.dropoffStop.cityName}</dd>
+                    <dd>
+                      {request.pickupStop.cityName} ← {request.dropoffStop.cityName}
+                    </dd>
                   </div>
                   <div className="flex justify-between gap-3">
                     <dt className="text-muted">الشاحن / السائق</dt>
-                    <dd>{request.shipper.name} · {request.driver.name}</dd>
+                    <dd>
+                      {request.shipper.name} · {request.driver.name}
+                    </dd>
                   </div>
                   <div className="flex justify-between gap-3">
                     <dt className="text-muted">الوزن / السعر</dt>
-                    <dd>{formatKg(request.weightKg)} · {formatSyp(request.totalPrice)}</dd>
+                    <dd>
+                      {formatKg(request.weightKg)} · {formatSyp(request.totalPrice)}
+                    </dd>
                   </div>
                 </dl>
               </div>

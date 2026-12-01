@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import { Card } from '@/components/Card'
+import { FilterLoadingStatus } from '@/components/FilterLoadingStatus'
 import TruckLoader from '@/components/truck-loader/TruckLoader'
 import { StatusBadge } from '@/components/StatusBadge'
 import { formatDateTime, formatKg } from '@/lib/format'
@@ -57,7 +58,9 @@ export function AdminLoadsPage() {
       render: (load) => (
         <div className="space-y-1">
           <p className="font-semibold">{load.owner.name}</p>
-          <p dir="ltr" className="text-xs text-muted">{load.owner.phone ?? '—'}</p>
+          <p dir="ltr" className="text-xs text-muted">
+            {load.owner.phone ?? '—'}
+          </p>
         </div>
       ),
     },
@@ -92,9 +95,15 @@ export function AdminLoadsPage() {
             options={LOAD_STATUS_OPTIONS}
             className="w-40"
           />
+          <FilterLoadingStatus />
         </FilterBar>
 
-        <ResultsSummary total={data?.total ?? 0} page={query.page} limit={query.limit} loading={loading} />
+        <ResultsSummary
+          total={data?.total ?? 0}
+          page={query.page}
+          limit={query.limit}
+          loading={loading}
+        />
 
         {error ? (
           <AdminErrorState error={error} onRetry={() => void reload()} />
@@ -114,7 +123,10 @@ export function AdminLoadsPage() {
             renderCard={(load) => (
               <div className="space-y-3">
                 <div className="flex items-start justify-between gap-3">
-                  <Link to={`/admin/loads/${load.id}`} className="font-semibold text-primary hover:underline">
+                  <Link
+                    to={`/admin/loads/${load.id}`}
+                    className="font-semibold text-primary hover:underline"
+                  >
                     {load.productType}
                   </Link>
                   <StatusBadge status={load.status} />
@@ -126,7 +138,9 @@ export function AdminLoadsPage() {
                   </div>
                   <div className="flex justify-between gap-3">
                     <dt className="text-muted">المسار</dt>
-                    <dd>{load.pickupCityName} ← {load.dropoffCityName}</dd>
+                    <dd>
+                      {load.pickupCityName} ← {load.dropoffCityName}
+                    </dd>
                   </div>
                   <div className="flex justify-between gap-3">
                     <dt className="text-muted">المالك</dt>

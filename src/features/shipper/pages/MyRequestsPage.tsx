@@ -5,6 +5,7 @@ import { Card } from '@/components/Card'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { ErrorState } from '@/components/ErrorState'
 import { EmptyState } from '@/components/EmptyState'
+import { FilterLoadingStatus } from '@/components/FilterLoadingStatus'
 import { PageHeader } from '@/components/PageHeader'
 import { PriceTag } from '@/components/PriceTag'
 import { StatusBadge } from '@/components/StatusBadge'
@@ -86,26 +87,29 @@ export function MyRequestsPage() {
         description="متابعة طلباتك على الشاحنات المسافرة."
       />
 
-      <div
-        className="flex flex-wrap gap-2 rounded-xl border border-border-muted/40 bg-surface/40 p-2"
-        role="group"
-        aria-label="تصفية حسب الحالة"
-      >
-        {STATUS_FILTERS.map((filter) => (
-          <Button
-            key={filter.value || 'all'}
-            type="button"
-            size="sm"
-            variant={status === filter.value ? 'primary' : 'ghost'}
-            aria-pressed={status === filter.value}
-            onClick={() => setStatus(filter.value)}
-          >
-            {filter.label}
-          </Button>
-        ))}
+      <div className="flex flex-wrap items-center gap-3">
+        <div
+          className="flex flex-wrap gap-2 rounded-xl border border-border-muted/40 bg-surface/40 p-2"
+          role="group"
+          aria-label="تصفية حسب الحالة"
+        >
+          {STATUS_FILTERS.map((filter) => (
+            <Button
+              key={filter.value || 'all'}
+              type="button"
+              size="sm"
+              variant={status === filter.value ? 'primary' : 'ghost'}
+              aria-pressed={status === filter.value}
+              onClick={() => setStatus(filter.value)}
+            >
+              {filter.label}
+            </Button>
+          ))}
+        </div>
+        <FilterLoadingStatus />
       </div>
 
-      {requests.loading ? (
+      {requests.loading && !requests.data ? (
         <Card className="flex min-h-64 items-center justify-center p-6">
           <TruckLoader size={120} label="جارٍ تحميل الطلبات" />
         </Card>

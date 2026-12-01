@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { ButtonLink } from '@/components/ButtonLink'
 import { Card } from '@/components/Card'
 import { ErrorState } from '@/components/ErrorState'
+import { FilterLoadingStatus } from '@/components/FilterLoadingStatus'
 import { PageHeader } from '@/components/PageHeader'
 import TruckLoader from '@/components/truck-loader/TruckLoader'
 import * as driverService from '@/services/driver/driverService'
@@ -22,7 +23,7 @@ export function MyTripsPage() {
   const [status, setStatus] = useState<'' | TripStatus>('')
   const trips = useAsyncData(() => driverService.getMyTrips(status || undefined), [status])
 
-  if (trips.loading) {
+  if (trips.loading && !trips.data) {
     return (
       <Card className="flex min-h-64 items-center justify-center p-6">
         <TruckLoader size={120} label="جارٍ تحميل الرحلات" />
@@ -45,7 +46,7 @@ export function MyTripsPage() {
         }
       />
 
-      <div className="w-full sm:max-w-xs">
+      <div className="flex items-end gap-3">
         <SelectField
           label="تصفية حسب الحالة"
           value={status}
@@ -57,6 +58,7 @@ export function MyTripsPage() {
             </option>
           ))}
         </SelectField>
+        <FilterLoadingStatus />
       </div>
 
       {list.length === 0 ? (

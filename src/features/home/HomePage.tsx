@@ -67,7 +67,7 @@ export function HomePage() {
         aria-hidden="true"
         className="pointer-events-none absolute bottom-24 end-0 size-72 rounded-full bg-secondary/40 blur-3xl"
       />
-      <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col items-center gap-16 px-4 pb-20 pt-10 sm:gap-20 sm:px-6 sm:pb-24 lg:gap-24 lg:pt-16">
+      <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col items-center gap-12 px-4 pb-16 pt-8 sm:gap-16 sm:px-6 sm:pb-20 lg:gap-20 lg:pt-12">
         <MotionGraphicsHero />
 
         <section
@@ -77,7 +77,7 @@ export function HomePage() {
           aria-labelledby="home-route-title"
           className="w-full max-w-5xl"
         >
-          <div className="mb-7 text-center">
+          <div className="mb-6 text-center">
             <p className="mb-2 text-sm font-semibold text-primary">ممر اللاذقية – دمشق</p>
             <h2 id="home-route-title" className="text-2xl font-bold tracking-tight sm:text-3xl">
               مسارنا
@@ -87,9 +87,7 @@ export function HomePage() {
             </p>
           </div>
           <HeroVideo />
-          <div className="mx-auto mt-5 w-full max-w-3xl border-t border-border-muted/35 pt-5">
-            <CorridorRoute className="justify-center" />
-          </div>
+          <CorridorRoute variant="path" className="mx-auto mt-5 w-full max-w-5xl" />
         </section>
 
         <section
@@ -99,7 +97,7 @@ export function HomePage() {
           aria-label="اختر نوع الحساب"
           className="w-full max-w-5xl"
         >
-          <div className="mb-7 text-center">
+          <div className="mb-6 text-center">
             <p className="mb-2 text-sm font-semibold text-primary">انضم إلى كاسكال</p>
             <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">اختر نوع الحساب</h2>
           </div>
