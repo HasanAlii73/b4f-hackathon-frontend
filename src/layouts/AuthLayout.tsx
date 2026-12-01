@@ -21,11 +21,11 @@ export function AuthLayout() {
       <RoadPattern className="opacity-[0.045]" />
       <main
         dir="ltr"
-        className="relative isolate grid flex-1 place-items-center overflow-hidden p-4 sm:p-6 lg:min-h-0 lg:grid-cols-2 lg:grid-rows-[minmax(0,1fr)] lg:place-items-stretch lg:bg-background lg:p-0"
+        className="relative isolate grid flex-1 place-items-center overflow-hidden p-4 sm:p-6 lg:min-h-0 lg:grid-cols-2 lg:grid-rows-[minmax(0,1fr)] lg:place-items-stretch lg:p-0"
       >
         <div
           ref={containerRef}
-          className="auth-video-panel absolute inset-0 z-0 overflow-hidden bg-surface-dark lg:relative lg:inset-auto lg:col-start-1 lg:row-start-1 lg:h-full lg:w-full"
+          className="absolute inset-0 z-0 overflow-hidden bg-surface-dark lg:relative lg:inset-auto lg:col-start-1 lg:row-start-1 lg:h-full lg:w-full"
         >
           <img
             src="/homepageCardsImages/trucks.jpg"
@@ -53,7 +53,7 @@ export function AuthLayout() {
           />
           <div
             dir="rtl"
-            className="absolute inset-x-8 top-10 z-30 hidden max-w-xl text-start lg:block xl:top-16 xl:inset-x-12"
+            className="absolute inset-x-8 top-10 hidden max-w-xl text-start lg:block xl:top-16 xl:inset-x-12"
           >
             <img
               src={kaskalMarkGreen}
