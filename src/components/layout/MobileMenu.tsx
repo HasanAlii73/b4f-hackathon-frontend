@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type MouseEvent as ReactMouseEvent } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router'
 import { cn } from '@/lib/cn'
 import { useAuth } from '@/features/auth/useAuth'
@@ -50,6 +50,26 @@ export function MobileMenu({ open, onClose, id, activeHomeSection }: MobileMenuP
     logout()
     onClose()
     navigate('/login', { replace: true })
+  }
+
+  function navigateToHomeSection(event: ReactMouseEvent<HTMLAnchorElement>, to: string) {
+    const section = document.getElementById(to.slice(1))
+    if (!section) return
+
+    event.preventDefault()
+    onClose()
+    if (window.location.hash !== to) window.history.pushState(null, '', to)
+
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        section.scrollIntoView({
+          behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
+            ? 'instant'
+            : 'smooth',
+          block: 'start',
+        })
+      })
+    })
   }
 
   if (!open) return null
@@ -104,7 +124,7 @@ export function MobileMenu({ open, onClose, id, activeHomeSection }: MobileMenuP
                     <a
                       href={item.to}
                       aria-current={isActive ? 'location' : undefined}
-                      onClick={onClose}
+                      onClick={(event) => navigateToHomeSection(event, item.to)}
                       className={cn(
                         'flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary',
                         isActive

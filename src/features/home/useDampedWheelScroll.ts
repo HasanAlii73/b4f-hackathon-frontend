@@ -104,16 +104,24 @@ export function useDampedWheelScroll(enabled: boolean) {
       }
     }
 
+    function handleAnchorNavigation(event: MouseEvent) {
+      if (event.target instanceof Element && event.target.closest('a[href^="#"]')) {
+        stopEasing()
+      }
+    }
+
     function handleMotionPreferenceChange(event: MediaQueryListEvent) {
       if (event.matches) stopEasing()
     }
 
     main.addEventListener('wheel', handleWheel, { passive: false })
+    window.addEventListener('click', handleAnchorNavigation, true)
     window.addEventListener('keydown', handleKeyDown)
     motionPreference.addEventListener('change', handleMotionPreferenceChange)
 
     return () => {
       main.removeEventListener('wheel', handleWheel)
+      window.removeEventListener('click', handleAnchorNavigation, true)
       window.removeEventListener('keydown', handleKeyDown)
       motionPreference.removeEventListener('change', handleMotionPreferenceChange)
       stopEasing()
