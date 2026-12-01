@@ -25,7 +25,7 @@ export function AuthLayout() {
       >
         <div
           ref={containerRef}
-          className="absolute inset-0 z-0 overflow-hidden bg-surface-dark lg:relative lg:inset-auto lg:col-start-1 lg:row-start-1 lg:h-full lg:w-full"
+          className="absolute inset-0 z-0 overflow-hidden bg-surface-dark after:pointer-events-none after:absolute after:inset-y-0 after:right-0 after:hidden after:w-[45%] after:bg-gradient-to-l after:from-surface after:to-transparent after:content-[''] lg:relative lg:inset-auto lg:col-start-1 lg:row-start-1 lg:h-full lg:w-full lg:after:block"
         >
           <img
             src="/homepageCardsImages/trucks.jpg"
@@ -53,7 +53,7 @@ export function AuthLayout() {
           />
           <div
             dir="rtl"
-            className="absolute inset-x-8 top-10 hidden max-w-xl text-start lg:block xl:top-16 xl:inset-x-12"
+            className="absolute inset-x-8 top-10 z-10 hidden max-w-xl text-start lg:block xl:top-16 xl:inset-x-12"
           >
             <img
               src={kaskalMarkGreen}
