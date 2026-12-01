@@ -48,9 +48,7 @@ export function AuthLayout() {
               onError={markFailed}
             />
           )}
-          <div
-            className="absolute inset-0 bg-surface-dark/75 lg:bg-surface-dark/60"
-          />
+          <div className="absolute inset-0 bg-surface-dark/80 lg:bg-surface-dark/70" />
           <div
             dir="rtl"
             className="absolute inset-x-8 top-10 z-10 hidden max-w-xl text-start lg:block xl:top-16 xl:inset-x-12"
