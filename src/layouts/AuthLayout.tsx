@@ -1,39 +1,89 @@
 import { lazy, Suspense } from 'react'
-import { Link, Outlet,useLocation } from 'react-router'
+import { Link, Outlet, useLocation } from 'react-router'
 import { Card } from '@/components/Card'
 import { RoadPattern } from '@/components/decor/RoadPattern'
 import { BrandLink } from '@/components/layout/BrandLink'
+import { APP_NAME, APP_TAGLINE } from '@/lib/constants'
+import { useVideoPlayback } from '@/features/home/components/useVideoPlayback'
+import kaskalMarkGreen from '@/assets/brand/kaskal-mark-green.svg'
 
 const KaskalLogo = lazy(() => import('@/components/Kaskallogo'))
 
 export function AuthLayout() {
   const isRegisterPage = useLocation().pathname === '/register'
+  const { containerRef, videoRef, showVideo, markFailed } = useVideoPlayback()
+  const formSectionLayout = isRegisterPage
+    ? 'lg:max-h-full lg:overflow-y-auto'
+    : 'lg:flex lg:h-full lg:flex-col lg:justify-center lg:overflow-hidden'
 
   return (
-    <div className="relative isolate flex min-h-svh flex-col items-center justify-center overflow-hidden p-4 sm:p-6">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-32 start-1/2 size-[34rem] -translate-x-1/2 rounded-full bg-primary/10 blur-3xl"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -bottom-40 end-0 size-[28rem] rounded-full bg-secondary/40 blur-3xl"
-      />
+    <div className="relative isolate flex min-h-svh flex-col overflow-hidden bg-background lg:h-svh">
       <RoadPattern className="opacity-[0.045]" />
-      <div className="relative flex w-full flex-col items-center gap-6">
-        <Suspense fallback={<BrandLink className="animate-enter" />}>
-          <Link
-            to="/"
-            aria-label="العودة إلى الصفحة الرئيسية"
-            className="block w-full max-w-xs rounded-lg focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+      <main
+        dir="ltr"
+        className="relative isolate grid flex-1 place-items-center overflow-hidden p-4 sm:p-6 lg:min-h-0 lg:grid-cols-2 lg:grid-rows-[minmax(0,1fr)] lg:place-items-stretch lg:p-0"
+      >
+        <div
+          ref={containerRef}
+          className="absolute inset-0 z-0 overflow-hidden bg-surface-dark lg:relative lg:inset-auto lg:col-start-1 lg:row-start-1 lg:h-full lg:w-full"
+        >
+          <img
+            src="/homepageCardsImages/trucks.jpg"
+            alt=""
+            decoding="async"
+            className="absolute inset-0 size-full object-cover"
+          />
+          {showVideo && (
+            <video
+              ref={videoRef}
+              aria-hidden="true"
+              src="/videos/truckvid.mp4"
+              className="absolute inset-0 size-full object-cover"
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="metadata"
+              poster="/homepageCardsImages/trucks.jpg"
+              onError={markFailed}
+            />
+          )}
+          <div
+            className="absolute inset-0 bg-surface-dark/75 lg:bg-surface-dark/60"
+          />
+          <div
+            dir="rtl"
+            className="absolute inset-x-8 top-10 hidden max-w-xl text-start lg:block xl:top-16 xl:inset-x-12"
           >
-            <KaskalLogo loop className="w-full bg-transparent text-primary" />
-          </Link>
-        </Suspense>
-        <Card className="animate-enter stagger-1 w-full max-w-md border-border/50 bg-gradient-to-b from-surface to-surface-dark/80 p-6 shadow-[0_40px_90px_-40px_rgba(0,0,0,0.95)] sm:p-8">
-          <Outlet />
-        </Card>
-      </div>
+            <img
+              src={kaskalMarkGreen}
+              alt=""
+              className="animate-enter mb-5 size-12 drop-shadow-[0_0_16px_rgba(95,228,143,0.3)]"
+            />
+            <p className="animate-enter text-sm font-semibold text-primary">{APP_NAME}</p>
+            <h1 className="animate-enter stagger-1 mt-2 text-3xl font-extrabold leading-relaxed text-foreground xl:text-5xl">
+              {APP_TAGLINE}
+            </h1>
+          </div>
+        </div>
+        <section
+          dir="rtl"
+          className={`relative z-10 mx-auto w-full ${isRegisterPage ? 'max-w-2xl' : 'max-w-lg'} ${formSectionLayout} lg:col-start-2 lg:row-start-1 lg:px-8 lg:py-4 lg:justify-self-center`}
+        >
+          <Suspense fallback={<BrandLink className="animate-enter" />}>
+            <Link
+              to="/"
+              aria-label="العودة إلى الصفحة الرئيسية"
+              className="mx-auto mb-3 block w-full max-w-[14rem] rounded-lg focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:mb-4 lg:mb-2 lg:max-w-[11rem]"
+            >
+              <KaskalLogo loop className="w-full bg-transparent text-primary" />
+            </Link>
+          </Suspense>
+          <Card className="animate-enter stagger-1 w-full border-border/50 bg-none bg-surface/95 p-5 shadow-2xl backdrop-blur-sm sm:p-7 lg:p-5">
+            <Outlet />
+          </Card>
+        </section>
+      </main>
     </div>
   )
 }
