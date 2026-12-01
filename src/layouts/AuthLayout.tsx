@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { Link, Outlet } from 'react-router'
+import { Link, Outlet,useLocation } from 'react-router'
 import { Card } from '@/components/Card'
 import { RoadPattern } from '@/components/decor/RoadPattern'
 import { BrandLink } from '@/components/layout/BrandLink'
@@ -7,6 +7,8 @@ import { BrandLink } from '@/components/layout/BrandLink'
 const KaskalLogo = lazy(() => import('@/components/Kaskallogo'))
 
 export function AuthLayout() {
+  const isRegisterPage = useLocation().pathname === '/register'
+
   return (
     <div className="relative isolate flex min-h-svh flex-col items-center justify-center overflow-hidden p-4 sm:p-6">
       <div

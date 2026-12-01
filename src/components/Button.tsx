@@ -1,4 +1,5 @@
-import type { ComponentProps } from 'react'
+import { useEffect, type ComponentProps } from 'react'
+import { beginLoadingStatus } from '@/lib/loadingStatus'
 import { buttonStyles, type ButtonSize, type ButtonVariant } from './buttonStyles'
 
 type ButtonProps = ComponentProps<'button'> & {
@@ -36,6 +37,11 @@ export function Button({
   children,
   ...props
 }: ButtonProps) {
+  useEffect(() => {
+    if (!loading) return
+    return beginLoadingStatus()
+  }, [loading])
+
   return (
     <button
       {...props}
