@@ -66,10 +66,10 @@ export function RegisterPage() {
 
   return (
     <>
-      <div className="mb-6">
+      <div className="mb-4 flex items-center gap-3">
         <span
           aria-hidden="true"
-          className="mb-4 flex size-11 items-center justify-center rounded-2xl border border-primary/25 bg-primary/10 text-primary"
+          className="flex size-10 shrink-0 items-center justify-center rounded-2xl border border-primary/25 bg-primary/10 text-primary"
         >
           <svg
             viewBox="0 0 24 24"
@@ -85,73 +85,87 @@ export function RegisterPage() {
             <path d="M19 8v6M22 11h-6" />
           </svg>
         </span>
-        <h2 className="text-2xl font-bold tracking-tight">إنشاء حساب</h2>
-        <p className="mt-1.5 text-sm text-muted">أنشئ حسابك وابدأ على الممر.</p>
+        <div>
+          <h2 className="text-xl font-bold tracking-tight">إنشاء حساب</h2>
+          <p className="mt-0.5 text-sm text-muted">أنشئ حسابك وابدأ على الممر.</p>
+        </div>
       </div>
-      <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-4">
-        <Input
-          label="الاسم"
-          name="name"
-          autoComplete="name"
-          required
-          value={values.name}
-          onChange={handleChange}
-          error={errors.name}
-        />
-        <Input
-          label="البريد الإلكتروني"
-          name="email"
-          type="email"
-          dir="ltr"
-          autoComplete="email"
-          inputMode="email"
-          required
-          value={values.email}
-          onChange={handleChange}
-          error={errors.email}
-        />
-        <Input
-          label="رقم الهاتف"
-          name="phone"
-          type="tel"
-          dir="ltr"
-          autoComplete="tel"
-          inputMode="tel"
-          required
-          hint="مثال: 0944123456"
-          value={values.phone}
-          onChange={handleChange}
-          error={errors.phone}
-        />
-        <Input
-          label="كلمة المرور"
-          name="password"
-          type="password"
-          dir="ltr"
-          autoComplete="new-password"
-          required
-          value={values.password}
-          onChange={handleChange}
-          error={errors.password}
-        />
-        <Input
-          label="تأكيد كلمة المرور"
-          name="confirmPassword"
-          type="password"
-          dir="ltr"
-          autoComplete="new-password"
-          required
-          value={values.confirmPassword}
-          onChange={handleChange}
-          error={errors.confirmPassword}
-        />
+      <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-3">
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Input
+            label="الاسم"
+            name="name"
+            autoComplete="name"
+            required
+            containerClassName="gap-1.5"
+            className="h-10"
+            value={values.name}
+            onChange={handleChange}
+            error={errors.name}
+          />
+          <Input
+            label="البريد الإلكتروني"
+            name="email"
+            type="email"
+            dir="ltr"
+            autoComplete="email"
+            inputMode="email"
+            required
+            containerClassName="gap-1.5"
+            className="h-10"
+            value={values.email}
+            onChange={handleChange}
+            error={errors.email}
+          />
+          <Input
+            label="رقم الهاتف"
+            name="phone"
+            type="tel"
+            dir="ltr"
+            autoComplete="tel"
+            inputMode="tel"
+            required
+            hint="مثال: 0944123456"
+            containerClassName="gap-1.5"
+            className="h-10"
+            value={values.phone}
+            onChange={handleChange}
+            error={errors.phone}
+          />
+          <Input
+            label="كلمة المرور"
+            name="password"
+            type="password"
+            dir="ltr"
+            autoComplete="new-password"
+            required
+            containerClassName="gap-1.5"
+            className="h-10"
+            value={values.password}
+            onChange={handleChange}
+            error={errors.password}
+          />
+          <Input
+            label="تأكيد كلمة المرور"
+            name="confirmPassword"
+            type="password"
+            dir="ltr"
+            autoComplete="new-password"
+            required
+            containerClassName="gap-1.5"
+            className="h-10"
+            value={values.confirmPassword}
+            onChange={handleChange}
+            error={errors.confirmPassword}
+          />
+        </div>
         <fieldset aria-describedby={errors.role ? roleErrorId : undefined}>
-          <legend className="mb-2 text-sm font-semibold text-foreground/90">نوع الحساب</legend>
+          <legend className="mb-1.5 text-sm font-semibold text-foreground/90">نوع الحساب</legend>
           <div className="grid grid-cols-2 gap-2">
             {ROLE_OPTIONS.map((option) => (
               <label
                 key={option.value}
-                className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-border-muted/70 bg-surface-dark/70 px-3 py-3 text-sm text-muted transition-[border-color,background-color,color] duration-200 hover:text-foreground has-[:checked]:border-primary has-[:checked]:bg-primary/10 has-[:checked]:font-semibold has-[:checked]:text-foreground has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-background"
+                className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-border-muted/70 bg-surface-dark/70 px-3 py-2.5 text-sm text-muted transition-[border-color,background-color,color] duration-200 hover:text-foreground has-[:checked]:border-primary has-[:checked]:bg-primary/10 has-[:checked]:font-semibold has-[:checked]:text-foreground has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-background"
               >
                 <input
                   type="radio"
@@ -172,11 +186,11 @@ export function RegisterPage() {
           )}
         </fieldset>
         {submitError && <Alert>{submitError}</Alert>}
-        <Button type="submit" size="lg" loading={submitting} className="w-full">
+        <Button type="submit" size="md" loading={submitting} className="w-full">
           إنشاء حساب
         </Button>
       </form>
-      <p className="mt-6 text-center text-sm text-muted">
+      <p className="mt-4 text-center text-sm text-muted">
         لديك حساب بالفعل؟{' '}
         <Link
           to="/login"
@@ -186,7 +200,7 @@ export function RegisterPage() {
         </Link>
       </p>
       {USE_MOCK && (
-        <p className="mt-4 rounded-xl border border-border-muted/40 bg-surface-dark/40 p-3 text-center text-xs leading-relaxed text-muted">
+        <p className="mt-3 rounded-xl border border-border-muted/40 bg-surface-dark/40 p-3 text-center text-xs leading-relaxed text-muted">
           وضع تجريبي: لا تستخدم كلمة مرور حقيقية، تُحفظ البيانات في المتصفح فقط
         </p>
       )}
